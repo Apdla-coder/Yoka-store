@@ -1,0 +1,992 @@
+:root {
+    --ds-page: #fdfcfb;
+    --ds-ink: #4d3533;
+    --ds-hairline: rgb(77 53 51 / 0.1);
+    --ds-ink-2: rgb(77 53 51 / 0.7);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+    padding: 0;
+    background: #f3ece7;
+}
+
+.file-card {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 24px;
+    background: var(--ds-page);
+    color: var(--ds-ink);
+    font-size: 16px;
+    line-height: 24px;
+    overflow-wrap: break-word;
+}
+
+@media (min-width: 720px) {
+    .file-card {
+        padding: 36px;
+    }
+}
+
+.file-closing {
+    margin: 0;
+    color: var(--ds-ink-2);
+}
+
+a {
+    color: inherit;
+}
+
+html,
+body,
+#root {
+    margin: 0;
+    min-height: 100%;
+}
+body {
+    background: var(--ds-page);
+}
+
+.yoka-page {
+    --plum: #8c2a4a;
+    --rose: #b33f63;
+    --cream: #fbf5f1;
+    --blush: #faeaf0;
+    font-family: 'SF Arabic', 'Geeza Pro', 'Segoe UI', Tahoma, 'Noto Naskh Arabic', 'Noto Sans Arabic', Arial, sans-serif !important;
+    color: var(--ds-ink);
+    text-align: start;
+    padding-bottom: 8px;
+}
+.yoka-page * {
+    font-family: inherit !important;
+}
+.yoka-page svg {
+    flex: 0 0 auto;
+}
+
+/* demo notice strip */
+.yoka-note {
+    margin: 0 -24px;
+    padding: 7px 24px;
+    background: #3f2b33;
+    color: #f7e6ec;
+    font-size: 11.5px;
+    font-weight: 700;
+    text-align: center;
+    letter-spacing: 0.01em;
+}
+
+/* header */
+.yoka-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--ds-hairline);
+}
+.yoka-brand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    text-decoration: none;
+    color: var(--plum);
+    min-height: 44px;
+}
+.yoka-brand img {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: 50% 42%;
+    border: 1px solid #efdde5;
+}
+.yoka-brand span {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.05;
+    font-size: 16px;
+    letter-spacing: 0.2em;
+    font-weight: 800;
+}
+.yoka-brand em {
+    font-style: normal;
+    font-size: 8.5px;
+    letter-spacing: 0.34em;
+    color: var(--rose);
+    margin-top: 3px;
+}
+.yoka-cartbtn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 42px;
+    padding: 8px 15px;
+    border-radius: 999px;
+    background: var(--blush);
+    color: var(--plum);
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+}
+.yoka-cartbtn b {
+    display: grid;
+    place-items: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: var(--plum);
+    color: #fff;
+    font-size: 11px;
+}
+
+/* search */
+.yoka-search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--cream);
+    border: 1px solid var(--ds-hairline);
+    border-radius: 999px;
+    padding: 0 16px;
+    min-height: 46px;
+    margin-top: 12px;
+    color: #9a8891;
+}
+.yoka-search input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    font-size: 14px;
+    color: var(--ds-ink);
+    outline: none;
+    padding: 12px 0;
+}
+
+/* category nav */
+.yoka-nav {
+    display: flex;
+    gap: 16px;
+    overflow-x: auto;
+    margin-top: 12px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--ds-hairline);
+    scrollbar-width: none;
+}
+.yoka-nav::-webkit-scrollbar {
+    display: none;
+}
+.yoka-navitem {
+    flex: 0 0 auto;
+    border: 0;
+    background: transparent;
+    padding: 4px 0 8px;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--ds-ink-2);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+}
+.yoka-navitem[aria-pressed='true'] {
+    color: var(--plum);
+    border-bottom-color: var(--plum);
+}
+.yoka-navdeal {
+    color: var(--rose);
+}
+
+/* hero */
+.yoka-hero {
+    margin-top: 14px;
+    border-radius: 22px;
+    overflow: hidden;
+    background: linear-gradient(165deg, #fdf0f4 0%, #fbf5f1 58%, #faf0e6 100%);
+}
+.yoka-herofig {
+    margin: 0;
+}
+.yoka-herofig img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 11;
+    object-fit: cover;
+    object-position: 50% 45%;
+}
+.yoka-herotext {
+    padding: 16px 18px 4px;
+}
+.yoka-hero h1 {
+    font-size: clamp(23px, 6.4vw, 34px);
+    line-height: 1.3;
+    margin: 0;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+}
+.yoka-hero h1 em {
+    font-style: normal;
+    color: var(--rose);
+}
+.yoka-lede {
+    font-size: 14px;
+    line-height: 1.9;
+    color: var(--ds-ink-2);
+    margin: 8px 0 0;
+}
+.yoka-herotext .yoka-cta {
+    margin-top: 13px;
+}
+.yoka-dots {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 12px 18px 16px;
+}
+.yoka-dot {
+    width: 8px;
+    height: 8px;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: #dcc3cd;
+    cursor: pointer;
+}
+.yoka-dot[aria-pressed='true'] {
+    width: 22px;
+    background: var(--plum);
+}
+.yoka-dotnav {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    margin: 0 4px;
+    border-radius: 999px;
+    border: 1px solid #ecd9e1;
+    background: #fff;
+    color: var(--plum);
+    cursor: pointer;
+}
+.yoka-dotnext svg {
+    transform: scaleX(-1);
+}
+
+/* buttons */
+.yoka-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 46px;
+    padding: 12px 20px;
+    border-radius: 14px;
+    border: 0;
+    background: linear-gradient(140deg, #c1506f, #8c2a4a);
+    color: #fff;
+    font-size: 14.5px;
+    font-weight: 800;
+    cursor: pointer;
+    text-decoration: none;
+}
+.yoka-cta:active {
+    transform: translateY(1px);
+}
+.yoka-cta-ghost {
+    background: #fff;
+    color: var(--plum);
+    border: 1px solid #ebd9e1;
+}
+.yoka-cta-grow {
+    flex: 1;
+}
+.yoka-ctablock {
+    width: 100%;
+    margin-top: 14px;
+}
+.yoka-buynow {
+    width: 100%;
+    margin-top: 10px;
+}
+
+/* trust strip */
+.yoka-trust {
+    list-style: none;
+    margin: 14px 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: var(--ds-hairline);
+    border: 1px solid var(--ds-hairline);
+    border-radius: 16px;
+    overflow: hidden;
+}
+.yoka-trust li {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    background: #fff;
+    padding: 11px 12px;
+}
+.yoka-trustico {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    background: var(--blush);
+    color: var(--plum);
+}
+.yoka-trust b {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 800;
+    line-height: 1.4;
+}
+.yoka-trust i {
+    display: block;
+    font-style: normal;
+    font-size: 10.5px;
+    color: #9a8891;
+    line-height: 1.4;
+    margin-top: 1px;
+}
+
+/* sections */
+.yoka-sec {
+    margin-top: 24px;
+}
+.yoka-sechead {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+}
+.yoka-h1 {
+    font-size: clamp(23px, 6.2vw, 32px);
+    font-weight: 800;
+    margin: 0;
+}
+.yoka-h2 {
+    font-size: clamp(18px, 4.8vw, 24px);
+    font-weight: 800;
+    margin: 0;
+}
+.yoka-sub {
+    font-size: 12px;
+    color: #9a8891;
+    font-weight: 700;
+    text-decoration: none;
+}
+.yoka-eyebrow {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    color: var(--rose);
+}
+
+/* category circles */
+.yoka-closewrap {
+    margin-top: 24px;
+}
+.yoka-circle img {
+    max-width: 190px;
+    margin-inline: auto;
+}
+.yoka-circles {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 12px;
+}
+.yoka-circle {
+    border: 0;
+    background: transparent;
+    padding: 0;
+    cursor: pointer;
+    display: grid;
+    justify-items: center;
+    gap: 7px;
+}
+.yoka-circle img {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    border-radius: 50%;
+    object-fit: cover;
+    display: block;
+    border: 3px solid #fff;
+    box-shadow: 0 0 0 1px #f0dfe6;
+}
+.yoka-circle span {
+    font-size: 12.5px;
+    font-weight: 800;
+    color: var(--ds-ink);
+}
+
+/* product cards */
+.yoka-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 10px;
+    margin-top: 12px;
+}
+.yoka-strip {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 12px;
+}
+.yoka-tile {
+    display: block;
+    min-width: 0;
+    text-decoration: none;
+    color: inherit;
+}
+.yoka-fig {
+    position: relative;
+    border-radius: 14px;
+    overflow: hidden;
+    background: var(--cream);
+    aspect-ratio: 1 / 1;
+}
+.yoka-fig img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.yoka-off {
+    position: absolute;
+    inset-block-start: 8px;
+    inset-inline-start: 8px;
+    font-size: 10.5px;
+    font-weight: 800;
+    color: #fff;
+    background: var(--rose);
+    border-radius: 999px;
+    padding: 4px 9px;
+}
+.yoka-off-plain {
+    background: rgba(255, 255, 255, 0.94);
+    color: var(--plum);
+}
+.yoka-brandline {
+    font-size: 10.5px;
+    color: #9a8891;
+    font-weight: 700;
+    margin-top: 8px;
+}
+.yoka-name {
+    font-size: 13px;
+    overflow-wrap: anywhere;
+    font-weight: 700;
+    line-height: 1.5;
+    margin-top: 3px;
+}
+.yoka-tile:hover .yoka-name {
+    text-decoration: underline;
+}
+.yoka-priceline {
+    display: flex;
+    align-items: baseline;
+    gap: 7px;
+    flex-wrap: wrap;
+    margin-top: 5px;
+}
+.yoka-now {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--plum);
+}
+.yoka-now i {
+    font-style: normal;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ds-ink-2);
+}
+.yoka-was {
+    font-size: 11.5px;
+    color: #9a8891;
+    text-decoration: line-through;
+}
+
+/* empty states */
+.yoka-empty {
+    text-align: center;
+    padding: 24px 16px;
+    background: var(--cream);
+    border-radius: 20px;
+    margin-top: 14px;
+}
+.yoka-empty img {
+    width: 92px;
+    height: 92px;
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: 50% 42%;
+    margin: 0 auto 10px;
+    display: block;
+}
+.yoka-emptytitle {
+    font-size: 16px;
+    font-weight: 800;
+    margin: 0;
+}
+.yoka-empty .yoka-lede {
+    margin: 6px 0 14px;
+}
+
+/* breadcrumb */
+.yoka-crumb {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+    font-size: 11.5px;
+    color: #9a8891;
+}
+.yoka-crumb a {
+    color: #9a8891;
+    text-decoration: none;
+}
+.yoka-crumb b {
+    color: var(--ds-ink);
+    font-weight: 700;
+}
+
+/* product page */
+.yoka-product {
+    display: grid;
+    gap: 16px;
+    margin-top: 12px;
+}
+.yoka-pfig {
+    position: relative;
+    margin: 0;
+    border-radius: 20px;
+    overflow: hidden;
+    background: var(--cream);
+}
+.yoka-pfig img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+}
+.yoka-off-big {
+    font-size: 12px;
+    padding: 6px 12px;
+}
+.yoka-ptitle {
+    font-size: clamp(21px, 5.8vw, 30px);
+    font-weight: 800;
+    line-height: 1.35;
+    margin: 6px 0 0;
+}
+.yoka-priceline-big {
+    margin-top: 8px;
+    gap: 10px;
+}
+.yoka-priceline-big .yoka-now {
+    font-size: 24px;
+}
+.yoka-priceline-big .yoka-now i {
+    font-size: 13px;
+}
+.yoka-priceline-big .yoka-was {
+    font-size: 13px;
+}
+.yoka-stock {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #3f6e5a;
+    margin: 10px 0 0;
+}
+.yoka-dotok {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #4f9b7c;
+}
+.yoka-vars {
+    margin-top: 16px;
+}
+.yoka-varlabel {
+    font-size: 12px;
+    font-weight: 700;
+    color: #9a8891;
+    margin-bottom: 7px;
+}
+.yoka-varbtns {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.yoka-var {
+    min-height: 42px;
+    padding: 8px 15px;
+    border-radius: 12px;
+    border: 1px solid var(--ds-hairline);
+    background: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ds-ink);
+    cursor: pointer;
+}
+.yoka-var[aria-pressed='true'] {
+    border-color: var(--plum);
+    color: var(--plum);
+    background: var(--blush);
+    box-shadow: inset 0 0 0 1px var(--plum);
+}
+.yoka-buyrow {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 18px;
+}
+.yoka-qty {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    background: #fff;
+    border: 1px solid var(--ds-hairline);
+    border-radius: 12px;
+    padding: 3px;
+    flex: 0 0 auto;
+}
+.yoka-qty button {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    border: 0;
+    background: transparent;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--plum);
+    cursor: pointer;
+    line-height: 1;
+}
+.yoka-qty span {
+    min-width: 24px;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 700;
+}
+.yoka-added {
+    margin-top: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #2f5b48;
+    background: #e6efea;
+    border-radius: 12px;
+    padding: 10px 13px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+.yoka-added a {
+    color: #2f5b48;
+    font-weight: 800;
+}
+.yoka-facts {
+    list-style: none;
+    margin: 18px 0 0;
+    padding: 0;
+    border-top: 1px solid var(--ds-hairline);
+}
+.yoka-facts li {
+    display: flex;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--ds-hairline);
+    font-size: 13.5px;
+}
+.yoka-facts b {
+    font-weight: 700;
+}
+.yoka-facts span {
+    color: var(--ds-ink-2);
+    text-align: end;
+}
+.yoka-panels {
+    list-style: none;
+    margin: 16px 0 0;
+    padding: 0;
+    display: grid;
+    gap: 1px;
+    background: var(--ds-hairline);
+    border: 1px solid var(--ds-hairline);
+    border-radius: 16px;
+    overflow: hidden;
+}
+.yoka-panels li {
+    display: flex;
+    gap: 10px;
+    background: #fff;
+    padding: 12px 13px;
+    color: var(--plum);
+}
+.yoka-panels span {
+    color: var(--ds-ink);
+}
+.yoka-panels b {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 800;
+}
+.yoka-panels i {
+    display: block;
+    font-style: normal;
+    font-size: 11.5px;
+    line-height: 1.7;
+    color: var(--ds-ink-2);
+    margin-top: 2px;
+}
+
+/* cart */
+.yoka-carthead {
+    margin-top: 14px;
+    align-items: center;
+}
+.yoka-lines {
+    list-style: none;
+    margin: 12px 0 0;
+    padding: 0;
+    display: grid;
+    gap: 10px;
+}
+.yoka-line {
+    display: grid;
+    grid-template-columns: 74px 1fr;
+    gap: 10px 12px;
+    background: #fff;
+    border: 1px solid var(--ds-hairline);
+    border-radius: 16px;
+    padding: 12px;
+}
+.yoka-line > img {
+    width: 74px;
+    height: 74px;
+    border-radius: 12px;
+    object-fit: cover;
+    display: block;
+}
+.yoka-lname {
+    font-size: 13.5px;
+    font-weight: 700;
+    line-height: 1.45;
+}
+.yoka-lvar {
+    font-size: 11.5px;
+    color: #9a8891;
+    margin-top: 2px;
+}
+.yoka-lprice {
+    font-size: 13.5px;
+    font-weight: 800;
+    color: var(--plum);
+    margin-top: 6px;
+}
+.yoka-lprice span {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ds-ink-2);
+}
+.yoka-linefoot {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+.yoka-remove {
+    border: 0;
+    background: transparent;
+    color: #9a8891;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 8px 2px;
+    cursor: pointer;
+    text-decoration: underline;
+}
+.yoka-free {
+    margin: 12px 0 0;
+    font-size: 12px;
+    font-weight: 700;
+    color: #8a6526;
+    background: #fbf1e3;
+    border-radius: 10px;
+    padding: 9px 12px;
+}
+.yoka-sum {
+    margin-top: 12px;
+    background: var(--cream);
+    border-radius: 16px;
+    padding: 14px 16px;
+    display: grid;
+    gap: 9px;
+}
+.yoka-sumrow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 13.5px;
+    color: var(--ds-ink-2);
+}
+.yoka-sumrow b {
+    color: var(--ds-ink);
+    font-weight: 800;
+}
+.yoka-sumrow.total {
+    border-top: 1px solid #e7dad5;
+    padding-top: 10px;
+    font-size: 15px;
+    color: var(--ds-ink);
+}
+.yoka-keepshopping {
+    display: block;
+    text-align: center;
+    margin-top: 12px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--plum);
+}
+.yoka-done {
+    margin-top: 16px;
+    text-align: center;
+    background: linear-gradient(165deg, #fdf0f4, #fbf5f1);
+    border-radius: 20px;
+    padding: 20px 16px;
+}
+.yoka-done img {
+    width: 84px;
+    height: 84px;
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: 50% 42%;
+    margin: 0 auto 10px;
+    display: block;
+}
+.yoka-done .yoka-lede {
+    margin: 6px 0 14px;
+}
+
+@media (min-width: 720px) {
+    .yoka-note {
+        margin: 0 -36px;
+        padding: 8px 36px;
+        font-size: 12px;
+    }
+    .yoka-brand span {
+        font-size: 18px;
+    }
+    .yoka-hero {
+        display: grid;
+        grid-template-columns: 1.05fr 1fr;
+        grid-template-areas: 'text fig' 'dots fig';
+        align-items: center;
+        column-gap: 8px;
+    }
+    .yoka-herofig {
+        grid-area: fig;
+        align-self: stretch;
+    }
+    .yoka-herofig img {
+        height: 100%;
+        aspect-ratio: auto;
+        min-height: 320px;
+    }
+    .yoka-herotext {
+        grid-area: text;
+        padding: 24px 26px 0;
+        align-self: end;
+    }
+    .yoka-dots {
+        grid-area: dots;
+        justify-content: flex-start;
+        padding: 16px 26px 24px;
+    }
+    .yoka-trust {
+        grid-template-columns: repeat(4, 1fr);
+    }
+    .yoka-closewrap {
+    margin-top: 24px;
+}
+.yoka-circle img {
+    max-width: 190px;
+    margin-inline: auto;
+}
+.yoka-circles {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 18px;
+    }
+    .yoka-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 24px 16px;
+    }
+    .yoka-strip {
+        gap: 16px;
+    }
+    .yoka-product {
+        grid-template-columns: 1fr 1fr;
+        gap: 34px;
+        align-items: start;
+    }
+    .yoka-pfig img {
+        max-height: 620px;
+    }
+    .yoka-line {
+        grid-template-columns: 84px 1fr auto;
+        align-items: center;
+        padding: 14px;
+    }
+    .yoka-line > img {
+        width: 84px;
+        height: 84px;
+    }
+    .yoka-linefoot {
+        grid-column: 3;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 6px;
+    }
+    .yoka-cartbody {
+        max-width: 760px;
+        margin-inline: auto;
+    }
+    .yoka-ctablock {
+        max-width: 340px;
+        margin-inline: auto;
+    }
+    .yoka-name {
+        font-size: 13.5px;
+    }
+}
+
+.yoka-search input:focus-visible,
+.yoka-var:focus-visible,
+.yoka-qty button:focus-visible,
+.yoka-cta:focus-visible,
+.yoka-circle:focus-visible,
+.yoka-navitem:focus-visible,
+.yoka-remove:focus-visible,
+.yoka-keepshopping:focus-visible,
+.yoka-brand:focus-visible,
+.yoka-cartbtn:focus-visible {
+    outline: 2px solid var(--rose);
+    outline-offset: 2px;
+}
