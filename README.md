@@ -12,8 +12,12 @@ npm run build    # يطلع الموقع جاهز في dist/
 ```
 
 ## النشر
-`npm run build` وارفع محتويات `dist/` على أي استضافة ثابتة (GitHub Pages، Netlify، Cloudflare Pages، Vercel).
-لو هتنشر على GitHub Pages عن طريق Actions، محتاج تضيف workflow بيبني وينشر مجلد `dist`.
+`npm run build` بيطلع الموقع الجاهز في مجلد `docs/`، والمجلد ده متكوميت في الريبو.
+GitHub Pages بيخدم `docs/` من فرع `main` على طول، من غير أي build على السيرفر.
+
+لو حبيت تبني تلقائيًا بـ Actions بدل كده، محتاج توكن فيه صلاحية `workflow` عشان تضيف الـworkflow، وبعدين تغيّر Pages → Source لـ GitHub Actions.
+
+أي استضافة ثابتة تانية (Netlify، Cloudflare Pages، Vercel): ارفع محتويات `docs/` زي ما هي.
 
 ## المحتوى
 - `src/App.tsx` — الشاشات الثلاثة والسلة
