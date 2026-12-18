@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { Closing, FileCard, Link, usePath } from './kit';
+import { BrandSeal } from './Brand';
 import { CATS, CAT_LABEL, FREE_OVER, PRODUCTS, SHIPPING, money, type Product } from './data';
 
 import mascot from './photos/mascot.jpg';
@@ -106,7 +107,7 @@ function Header() {
     return (
         <header className="yoka-head">
             <Link to="/" className="yoka-brand">
-                <img src={mascot} alt="" />
+                <BrandSeal />
                 <span>
                     YOKA
                     <em>STORE</em>
