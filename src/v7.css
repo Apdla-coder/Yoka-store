@@ -1397,6 +1397,7 @@
 }
 .rk-cotop {
     margin-bottom: 16px;
+    padding: 0 18px;
 }
 .rk-coback {
     font-size: 12.5px;
@@ -1574,4 +1575,60 @@
 }
 .rk-conote-sm {
     margin-top: 14px;
+}
+
+/* ---------- the store's own pages ---------- */
+.rk-doc {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 18px 20px 56px;
+    color: #6e2438;
+}
+.rk-dochead {
+    padding: 0 18px;
+}
+.rk-dochead h1 {
+    margin: 10px 0 8px;
+    font-size: clamp(26px, 7.4vw, 36px);
+}
+.rk-doclede {
+    margin: 0 0 16px;
+    font-size: 14px;
+    line-height: 1.7;
+    opacity: 0.86;
+}
+.rk-docbody {
+    color: #fbf5f1;
+    padding: 20px 18px;
+}
+.rk-docbody section + section {
+    margin-top: 18px;
+}
+.rk-docbody h2 {
+    margin: 0 0 6px;
+    font-size: 15px;
+}
+.rk-docbody p {
+    margin: 0 0 8px;
+    font-size: 13.5px;
+    line-height: 1.8;
+}
+.rk-docbody ul {
+    margin: 0;
+    padding-inline-start: 18px;
+    font-size: 13.5px;
+    line-height: 1.9;
+}
+.rk-doclinks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    margin: 18px 0 8px;
+    font-size: 12.5px;
+}
+.rk-doclinks a {
+    color: #8c2a4a;
+    text-decoration: none;
+    border-bottom: 1px solid rgb(140 42 74 / 0.3);
+    padding-bottom: 1px;
 }

@@ -5,6 +5,7 @@ import { Hero, type HeroSlide } from './Hero';
 import { useReveal } from './useReveal';
 import { useCart } from './cart';
 import { CheckoutPage } from './checkout';
+import { StorePage, DOCS } from './pages';
 import { FREE_OVER, SHIPPING, money, toView } from './data';
 import { useCatalogue, useProduct } from './data/useCatalogue';
 
@@ -674,6 +675,7 @@ export function View() {
     );
     else if (path === '/shop') page = <Shop />;
     else if (path === '/checkout') page = <CheckoutPage />;
+    else if (DOCS.some((d) => d.slug === path)) page = <StorePage slug={path} />;
     else {
         const m = /^\/product\/([^/?#]+)/.exec(path);
         if (m) page = <ProductPage id={m[1]} />;
