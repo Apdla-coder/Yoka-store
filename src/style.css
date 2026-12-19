@@ -1423,7 +1423,7 @@ body {
         margin: 0 -36px;
     }
     .yoka-herofig img {
-        height: min(62vh, 560px);
+        height: min(52vh, 500px);
     }
     .yoka-herotext {
         margin: -56px 44px 0;
