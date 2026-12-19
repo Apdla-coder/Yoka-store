@@ -13,6 +13,14 @@ p.on('response', async (r) => {
     }
 });
 await p.setViewport({ width: 390, height: 844 });
+let js='';
+for (let i=0;i<12;i++){
+  await p.goto(B + '/checkout/?cb=' + Math.random(), { waitUntil: 'networkidle0' });
+  js = await p.evaluate(()=>[...performance.getEntriesByType('resource')].map(r=>r.name).filter(n=>/index-.*\.js/.test(n)).map(n=>n.split('/').pop()).join(','));
+  if (js.includes('DUDM7UV3')) break;
+  await new Promise(r=>setTimeout(r,5000));
+}
+console.log('LIVE JS:', js);
 await p.goto(B + '/product/cream/?cb=' + Math.random(), { waitUntil: 'networkidle0' });
 await p.evaluate(() => document.fonts.ready);
 await p.evaluate(() => {

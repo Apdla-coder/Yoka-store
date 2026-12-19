@@ -13,7 +13,6 @@ const post = (path: string, body: unknown) =>
         method: 'POST',
         headers: {
             apikey: KEY,
-            Authorization: `Bearer ${KEY}`,
             'Content-Type': 'application/json',
             Prefer: 'return=minimal',
         },
