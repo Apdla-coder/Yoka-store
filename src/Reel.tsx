@@ -16,7 +16,7 @@ import { BUDGETS, GOALS, SKINS, consult, detect, replyTo, type Budget, type Conc
 import { askModel, compose, modelReady, read, type Turn } from './advisor';
 import { AdminPage } from './admin';
 import { useContent } from './data/content';
-import { Bauble, Gift, GiftCluster, HangingBaubles, ShopOrn, StarIcon, useXmas } from './xmas';
+import { StarIcon, useXmas } from './xmas';
 
 import mascot from './photos/mascot.jpg';
 import flatlay from './photos/flatlay.jpg';
@@ -221,11 +221,8 @@ export function Shop() {
             <Head />
 
             <section className="rk-shop">
-                <header className={'rk-shop-head' + (xmas ? ' is-xmas' : '')}>
-                    <div className="rk-shop-title">
-                        <h1 className="rk-shop-h">المتجر</h1>
-                        {xmas ? <ShopOrn /> : null}
-                    </div>
+                <header className="rk-shop-head">
+                    <h1 className="rk-shop-h">المتجر</h1>
                     <span className="rk-caps" aria-live="polite">
                         {rows.length} {rows.length === 1 ? 'منتج' : 'منتجات'}
                     </span>
@@ -557,14 +554,12 @@ function Winter({
     if (rows.length === 0) return null;
     return (
         <section className={'rk-win' + (theme ? ' is-xmas' : '')} aria-label={title || 'أجواء الشتاء'}>
-            {theme ? <HangingBaubles /> : null}
             <div className="rk-win-head">
                 <div className="rk-win-copy">
                     <span className="rk-win-kick">أجواء الشتاء</span>
                     <h2 className="rk-win-title">{title || 'هدايا الشتا'}</h2>
                     {body ? <p className="rk-win-body">{body}</p> : null}
                 </div>
-                {theme ? <GiftCluster /> : null}
             </div>
             <div className="rk-win-row">
                 {rows.map(({ it, p }, i) => (
@@ -733,7 +728,6 @@ function WishlistPage() {
 
                 {saved.length === 0 ? (
                     <div className="rk-wish-empty">
-                        {xmasWish ? <Bauble h={54} tone="pine" className="rk-empty-art" /> : null}
                         <p>مفيش حاجة محفوظة لسه.</p>
                         <span>دوس على القلب في أي منتج وهتلاقيه هنا.</span>
                         <Link to="/shop" className="rk-wish-btn">
@@ -1119,7 +1113,6 @@ export function CartPanel() {
 
                 {rows.length === 0 ? (
                     <div className="rk-pempty">
-                        {xmasCart ? <Gift h={52} tone="pine" className="rk-empty-art" /> : null}
                         <img src={mascot} alt="" loading="lazy" decoding="async" />
                         <p className="rk-pemptytitle">السلة فاضية لسه</p>
                         <p className="rk-plede">اختار حاجة من المتجر، وهتلاقيها هنا.</p>

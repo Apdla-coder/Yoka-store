@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from './kit';
 import { money } from './data';
-import { HeroScene, Snow } from './xmas';
+import { Snow } from './xmas';
 
 export type HeroSlide = {
     id: string;
@@ -239,7 +239,6 @@ export function Hero({ slides, copy }: { slides: HeroSlide[]; copy?: Partial<Her
                 ))}
             </div>
 
-            {copy?.theme ? <HeroScene /> : null}
             {copy?.snow || copy?.theme ? <Snow /> : null}
 
             <div className="rk-h2-track" ref={track}>
