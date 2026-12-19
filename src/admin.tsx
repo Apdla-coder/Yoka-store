@@ -1,0 +1,571 @@
+/* لوحة إدارة YOKA STORE: المكان الوحيد اللي المتجر بيتدار منه.
+   كل قراءة وكتابة بتمر على Supabase بهوية المستخدم المسجّل، والزائر العادي
+   ما بيشوفش منها حاجة. لو الجلسة خلصت، الصفحة بترجّع لشاشة الدخول بهدوء. */
+
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Link } from './kit';
+import { money } from './data';
+import { categories } from './data/products';
+
+const URL = 'https://pzzurpnmcreiulrokqih.supabase.co';
+const KEY = 'sb_publishable_MeGwp37lV-gqvDCgRbz8pA_99RYl2x0';
+const BUCKET = 'product-images';
+const SESSION = 'yoka:admin';
+
+type Session = { token: string; refresh: string; email: string; at: number };
+
+type Row = {
+    id: string;
+    name: string;
+    category: string;
+    price: number;
+    description: string;
+    image: string;
+    stock: number;
+    sort: number;
+    active: boolean;
+};
+
+type OrderRow = {
+    id: string;
+    created_at: string;
+    customer_name: string;
+    phone: string;
+    address: string;
+    city: string;
+    notes: string;
+    subtotal: number;
+    shipping: number;
+    total: number;
+    status: string;
+};
+
+type ItemRow = { id: number; order_id: string; product_id: string; name: string; price: number; qty: number; variant: string };
+
+const STATUS: { id: string; label: string }[] = [
+    { id: 'new', label: 'جديد' },
+    { id: 'confirmed', label: 'مؤكد' },
+    { id: 'shipped', label: 'اتشحن' },
+    { id: 'delivered', label: 'اتسلّم' },
+    { id: 'cancelled', label: 'ملغي' },
+];
+
+const readSession = (): Session | null => {
+    try {
+        const raw = sessionStorage.getItem(SESSION);
+        return raw ? (JSON.parse(raw) as Session) : null;
+    } catch {
+        return null;
+    }
+};
+
+const saveSession = (s: Session | null) => {
+    try {
+        if (s) sessionStorage.setItem(SESSION, JSON.stringify(s));
+        else sessionStorage.removeItem(SESSION);
+    } catch {}
+};
+
+async function signIn(email: string, password: string): Promise<Session> {
+    const res = await fetch(`${URL}/auth/v1/token?grant_type=password`, {
+        method: 'POST',
+        headers: { apikey: KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password }),
+    });
+    const data = await res.json();
+    if (!res.ok || !data.access_token) {
+        const msg = String(data?.error_description || data?.msg || data?.error || '');
+        throw new Error(/invalid/i.test(msg) ? 'الإيميل أو كلمة السر غلط' : msg || 'مش عارفة أدخّلك دلوقتي');
+    }
+    return { token: data.access_token, refresh: data.refresh_token, email, at: Date.now() };
+}
+
+function useApi(session: Session | null, onExpire: () => void) {
+    return useCallback(
+        async (path: string, init: RequestInit = {}) => {
+            if (!session) throw new Error('no session');
+            const headers: Record<string, string> = {
+                apikey: KEY,
+                Authorization: `Bearer ${session.token}`,
+                ...(init.headers as Record<string, string> | undefined),
+            };
+            const res = await fetch(`${URL}${path}`, { ...init, headers });
+            if (res.status === 401) {
+                onExpire();
+                throw new Error('الجلسة خلصت، سجّلي الدخول تاني');
+            }
+            if (!res.ok) {
+                let msg = String(res.status);
+                try {
+                    const body = await res.json();
+                    msg = body.message || body.hint || msg;
+                } catch {}
+                throw new Error(msg);
+            }
+            return res;
+        },
+        [session, onExpire],
+    );
+}
+
+export function AdminPage() {
+    const [session, setSession] = useState<Session | null>(() => readSession());
+    const [tab, setTab] = useState<'products' | 'orders'>('products');
+    const [rows, setRows] = useState<Row[]>([]);
+    const [orders, setOrders] = useState<OrderRow[]>([]);
+    const [items, setItems] = useState<ItemRow[]>([]);
+    const [open, setOpen] = useState<OrderRow | null>(null);
+    const [busy, setBusy] = useState(false);
+    const [note, setNote] = useState<string | null>(null);
+    const [err, setErr] = useState<string | null>(null);
+    const [email, setEmail] = useState('');
+    const [pass, setPass] = useState('');
+    const [authErr, setAuthErr] = useState<string | null>(null);
+
+    const drop = useCallback(() => {
+        saveSession(null);
+        setSession(null);
+    }, []);
+    const api = useApi(session, drop);
+
+    const loadProducts = useCallback(async () => {
+        if (!session) return;
+        const res = await api('/rest/v1/products?select=*&order=sort.asc');
+        setRows((await res.json()) as Row[]);
+    }, [api, session]);
+
+    const loadOrders = useCallback(async () => {
+        if (!session) return;
+        const o = await api('/rest/v1/orders?select=*&order=created_at.desc&limit=100');
+        const list = (await o.json()) as OrderRow[];
+        setOrders(list);
+        if (list.length > 0) {
+            const it = await api(`/rest/v1/order_items?select=*&order_id=in.(${list.map((x) => x.id).join(',')})`);
+            setItems((await it.json()) as ItemRow[]);
+        } else {
+            setItems([]);
+        }
+    }, [api, session]);
+
+    useEffect(() => {
+        if (!session) return;
+        setErr(null);
+        (tab === 'products' ? loadProducts() : loadOrders()).catch((e: Error) => setErr(e.message));
+    }, [session, tab, loadProducts, loadOrders]);
+
+    const login = async (e: React.FormEvent) => {
+        e.preventDefault();
+        setAuthErr(null);
+        setBusy(true);
+        try {
+            const s = await signIn(email.trim(), pass);
+            saveSession(s);
+            setSession(s);
+            setPass('');
+        } catch (e) {
+            setAuthErr((e as Error).message);
+        } finally {
+            setBusy(false);
+        }
+    };
+
+    if (!session) {
+        return (
+            <main className="rk-adm rk-adm-login" dir="rtl">
+                <div className="rk-adm-card">
+                    <span className="rk-adm-kick">YOKA STORE</span>
+                    <h1>لوحة الإدارة</h1>
+                    <p>الدخول بحساب المتجر. كل حاجة هنا بتتكتب في الداتابيز على طول.</p>
+                    <form onSubmit={login}>
+                        <label>
+                            <span>الإيميل</span>
+                            <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="username" />
+                        </label>
+                        <label>
+                            <span>كلمة السر</span>
+                            <input type="password" value={pass} onChange={(e) => setPass(e.target.value)} required autoComplete="current-password" />
+                        </label>
+                        {authErr && <p className="rk-adm-err">{authErr}</p>}
+                        <button type="submit" className="rk-adm-primary" disabled={busy}>
+                            {busy ? 'بيدخل…' : 'دخول'}
+                        </button>
+                    </form>
+                    <Link to="/" className="rk-adm-back">
+                        → رجوع للمتجر
+                    </Link>
+                </div>
+            </main>
+        );
+    }
+
+    return (
+        <main className="rk-adm" dir="rtl">
+            <header className="rk-adm-top">
+                <div>
+                    <span className="rk-adm-kick">YOKA STORE</span>
+                    <h1>لوحة الإدارة</h1>
+                </div>
+                <div className="rk-adm-who">
+                    <span>{session.email}</span>
+                    <button type="button" onClick={drop}>
+                        خروج
+                    </button>
+                </div>
+            </header>
+
+            <nav className="rk-adm-tabs">
+                <button type="button" data-on={tab === 'products' ? '1' : '0'} onClick={() => setTab('products')}>
+                    المنتجات
+                </button>
+                <button type="button" data-on={tab === 'orders' ? '1' : '0'} onClick={() => setTab('orders')}>
+                    الأوردرات
+                </button>
+            </nav>
+
+            {note && <p className="rk-adm-note">{note}</p>}
+            {err && <p className="rk-adm-err">{err}</p>}
+
+            {tab === 'products' ? (
+                <ProductsTab rows={rows} api={api} reload={loadProducts} setNote={setNote} setErr={setErr} />
+            ) : (
+                <OrdersTab
+                    orders={orders}
+                    items={items}
+                    open={open}
+                    setOpen={setOpen}
+                    api={api}
+                    reload={loadOrders}
+                    setNote={setNote}
+                    setErr={setErr}
+                />
+            )}
+        </main>
+    );
+}
+
+/* ---------- products ---------- */
+
+type Editor = Partial<Row> & { id: string };
+
+function ProductsTab({
+    rows,
+    api,
+    reload,
+    setNote,
+    setErr,
+}: {
+    rows: Row[];
+    api: (path: string, init?: RequestInit) => Promise<Response>;
+    reload: () => Promise<void>;
+    setNote: (s: string | null) => void;
+    setErr: (s: string | null) => void;
+}) {
+    const [edit, setEdit] = useState<Editor | null>(null);
+    const [busy, setBusy] = useState(false);
+    const file = useRef<HTMLInputElement | null>(null);
+
+    const blank = (): Editor => ({ id: '', name: '', category: 'skincare', price: 0, description: '', image: '', stock: 0, sort: rows.length + 1, active: true });
+
+    const save = async () => {
+        if (!edit) return;
+        setErr(null);
+        setBusy(true);
+        try {
+            const body = {
+                id: edit.id.trim().toLowerCase().replace(/[^a-z0-9-]/g, ''),
+                name: (edit.name || '').trim(),
+                category: edit.category || 'skincare',
+                price: Number(edit.price) || 0,
+                description: (edit.description || '').trim(),
+                image: (edit.image || '').trim(),
+                stock: Number(edit.stock) || 0,
+                sort: Number(edit.sort) || 0,
+                active: edit.active !== false,
+            };
+            if (!body.id || !body.name || body.price <= 0) throw new Error('لازم ID واسم وسعر أكبر من صفر');
+            const exists = rows.some((r) => r.id === body.id);
+            await api(exists ? `/rest/v1/products?id=eq.${encodeURIComponent(body.id)}` : '/rest/v1/products', {
+                method: exists ? 'PATCH' : 'POST',
+                headers: { 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+                body: JSON.stringify(body),
+            });
+            await reload();
+            setEdit(null);
+            setNote(exists ? 'اتحفظت التعديلات' : 'اتضاف المنتج');
+        } catch (e) {
+            setErr((e as Error).message);
+        } finally {
+            setBusy(false);
+        }
+    };
+
+    const upload = async (f: File) => {
+        if (!edit) return;
+        setErr(null);
+        setBusy(true);
+        try {
+            const ext = (f.name.split('.').pop() || 'jpg').toLowerCase();
+            const path = `${(edit.id || 'product').toLowerCase()}-${Date.now()}.${ext}`;
+            const res = await api(`/storage/v1/object/${BUCKET}/${path}`, {
+                method: 'POST',
+                headers: { 'Content-Type': f.type || 'image/jpeg', 'x-upsert': 'true' },
+                body: f,
+            });
+            if (!res.ok) throw new Error('الصورة ما اترفعتش');
+            setEdit({ ...edit, image: `${URL}/storage/v1/object/public/${BUCKET}/${path}` });
+            setNote('اترفعت الصورة');
+        } catch (e) {
+            setErr((e as Error).message);
+        } finally {
+            setBusy(false);
+        }
+    };
+
+    const remove = async (id: string) => {
+        setErr(null);
+        setBusy(true);
+        try {
+            await api(`/rest/v1/products?id=eq.${encodeURIComponent(id)}`, { method: 'DELETE', headers: { Prefer: 'return=minimal' } });
+            await reload();
+            setNote('اتمسح المنتج');
+        } catch (e) {
+            setErr((e as Error).message);
+        } finally {
+            setBusy(false);
+        }
+    };
+
+    return (
+        <section className="rk-adm-pane">
+            <div className="rk-adm-bar">
+                <span>{rows.length} منتج</span>
+                <button type="button" className="rk-adm-primary" onClick={() => setEdit(blank())}>
+                    + منتج جديد
+                </button>
+            </div>
+
+            {edit && (
+                <div className="rk-adm-card rk-adm-form">
+                    <h2>{rows.some((r) => r.id === edit.id) ? 'تعديل منتج' : 'منتج جديد'}</h2>
+                    <div className="rk-adm-grid">
+                        <label>
+                            <span>ID (حروف إنجليزي)</span>
+                            <input value={edit.id} onChange={(e) => setEdit({ ...edit, id: e.target.value })} disabled={rows.some((r) => r.id === edit.id)} />
+                        </label>
+                        <label>
+                            <span>الاسم</span>
+                            <input value={edit.name || ''} onChange={(e) => setEdit({ ...edit, name: e.target.value })} />
+                        </label>
+                        <label>
+                            <span>السعر</span>
+                            <input type="number" value={edit.price ?? 0} onChange={(e) => setEdit({ ...edit, price: Number(e.target.value) })} />
+                        </label>
+                        <label>
+                            <span>المخزون</span>
+                            <input type="number" value={edit.stock ?? 0} onChange={(e) => setEdit({ ...edit, stock: Number(e.target.value) })} />
+                        </label>
+                        <label>
+                            <span>الصنف</span>
+                            <select value={edit.category || 'skincare'} onChange={(e) => setEdit({ ...edit, category: e.target.value })}>
+                                {categories.map((c) => (
+                                    <option key={c.id} value={c.id}>
+                                        {c.label}
+                                    </option>
+                                ))}
+                            </select>
+                        </label>
+                        <label>
+                            <span>الترتيب</span>
+                            <input type="number" value={edit.sort ?? 0} onChange={(e) => setEdit({ ...edit, sort: Number(e.target.value) })} />
+                        </label>
+                    </div>
+                    <label className="rk-adm-wide">
+                        <span>الوصف</span>
+                        <textarea rows={3} value={edit.description || ''} onChange={(e) => setEdit({ ...edit, description: e.target.value })} />
+                    </label>
+                    <div className="rk-adm-img">
+                        <div className="rk-adm-thumb">{edit.image ? <img src={edit.image} alt="" /> : <span>مفيش صورة</span>}</div>
+                        <div>
+                            <button type="button" onClick={() => file.current?.click()} disabled={busy}>
+                                ارفع صورة
+                            </button>
+                            <input
+                                ref={file}
+                                type="file"
+                                accept="image/*"
+                                hidden
+                                onChange={(e) => {
+                                    const f = e.target.files?.[0];
+                                    if (f) void upload(f);
+                                }}
+                            />
+                            <label className="rk-adm-check">
+                                <input type="checkbox" checked={edit.active !== false} onChange={(e) => setEdit({ ...edit, active: e.target.checked })} />
+                                <span>ظاهر في المتجر</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div className="rk-adm-actions">
+                        <button type="button" className="rk-adm-primary" onClick={save} disabled={busy}>
+                            حفظ
+                        </button>
+                        <button type="button" onClick={() => setEdit(null)}>
+                            إلغاء
+                        </button>
+                    </div>
+                </div>
+            )}
+
+            <div className="rk-adm-list">
+                {rows.map((r) => (
+                    <article className="rk-adm-row" key={r.id} data-hidden={r.active ? '0' : '1'}>
+                        <div className="rk-adm-thumb">{r.image ? <img src={r.image} alt="" loading="lazy" /> : <span>—</span>}</div>
+                        <div className="rk-adm-rowmain">
+                            <b>{r.name}</b>
+                            <span>
+                                {money(r.price)} ج.م · مخزون {r.stock} · {categories.find((c) => c.id === r.category)?.label || r.category}
+                                {r.active ? '' : ' · مخفي'}
+                            </span>
+                        </div>
+                        <div className="rk-adm-rowacts">
+                            <button type="button" onClick={() => setEdit(r)}>
+                                تعديل
+                            </button>
+                            <button type="button" className="rk-adm-danger" onClick={() => remove(r.id)} disabled={busy}>
+                                حذف
+                            </button>
+                        </div>
+                    </article>
+                ))}
+            </div>
+        </section>
+    );
+}
+
+/* ---------- orders ---------- */
+
+function OrdersTab({
+    orders,
+    items,
+    open,
+    setOpen,
+    api,
+    reload,
+    setNote,
+    setErr,
+}: {
+    orders: OrderRow[];
+    items: ItemRow[];
+    open: OrderRow | null;
+    setOpen: (o: OrderRow | null) => void;
+    api: (path: string, init?: RequestInit) => Promise<Response>;
+    reload: () => Promise<void>;
+    setNote: (s: string | null) => void;
+    setErr: (s: string | null) => void;
+}) {
+    const [busy, setBusy] = useState(false);
+    const byOrder = useMemo(() => {
+        const m = new Map<string, ItemRow[]>();
+        items.forEach((i) => m.set(i.order_id, [...(m.get(i.order_id) || []), i]));
+        return m;
+    }, [items]);
+
+    const setStatus = async (o: OrderRow, status: string) => {
+        setErr(null);
+        setBusy(true);
+        try {
+            await api(`/rest/v1/orders?id=eq.${o.id}`, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+                body: JSON.stringify({ status }),
+            });
+            await reload();
+            setNote('اتغيّرت حالة الأوردر');
+            setOpen({ ...o, status });
+        } catch (e) {
+            setErr((e as Error).message);
+        } finally {
+            setBusy(false);
+        }
+    };
+
+    const remove = async (o: OrderRow) => {
+        setErr(null);
+        setBusy(true);
+        try {
+            await api(`/rest/v1/order_items?order_id=eq.${o.id}`, { method: 'DELETE', headers: { Prefer: 'return=minimal' } });
+            await api(`/rest/v1/orders?id=eq.${o.id}`, { method: 'DELETE', headers: { Prefer: 'return=minimal' } });
+            await reload();
+            setOpen(null);
+            setNote('اتمسح الأوردر');
+        } catch (e) {
+            setErr((e as Error).message);
+        } finally {
+            setBusy(false);
+        }
+    };
+
+    return (
+        <section className="rk-adm-pane">
+            <div className="rk-adm-bar">
+                <span>{orders.length} أوردر</span>
+            </div>
+
+            {orders.length === 0 && <p className="rk-adm-empty">مفيش أوردرات لسه.</p>}
+
+            <div className="rk-adm-list">
+                {orders.map((o) => (
+                    <article className="rk-adm-row rk-adm-order" key={o.id}>
+                        <div className="rk-adm-rowmain">
+                            <b>{o.customer_name}</b>
+                            <span>
+                                {o.phone} · {o.city} · {money(o.total)} ج.م
+                            </span>
+                            <span className="rk-adm-when">{new Date(o.created_at).toLocaleString('ar-EG', { dateStyle: 'medium', timeStyle: 'short' })}</span>
+                        </div>
+                        <div className="rk-adm-rowacts">
+                            <span className="rk-adm-status" data-s={o.status}>
+                                {STATUS.find((s) => s.id === o.status)?.label || o.status}
+                            </span>
+                            <button type="button" onClick={() => setOpen(open?.id === o.id ? null : o)}>
+                                {open?.id === o.id ? 'إغلاق' : 'تفاصيل'}
+                            </button>
+                        </div>
+                        {open?.id === o.id && (
+                            <div className="rk-adm-detail">
+                                <p className="rk-adm-addr">{o.address}</p>
+                                {o.notes && <p className="rk-adm-addr">ملاحظات: {o.notes}</p>}
+                                <ul className="rk-adm-items">
+                                    {(byOrder.get(o.id) || []).map((i) => (
+                                        <li key={i.id}>
+                                            <span>{i.name}</span>
+                                            <span>
+                                                {i.qty} × {money(i.price)} ج.م
+                                            </span>
+                                        </li>
+                                    ))}
+                                </ul>
+                                <div className="rk-adm-statusrow">
+                                    {STATUS.map((s) => (
+                                        <button
+                                            key={s.id}
+                                            type="button"
+                                            data-on={o.status === s.id ? '1' : '0'}
+                                            onClick={() => setStatus(o, s.id)}
+                                            disabled={busy}
+                                        >
+                                            {s.label}
+                                        </button>
+                                    ))}
+                                </div>
+                                <button type="button" className="rk-adm-danger" onClick={() => remove(o)} disabled={busy}>
+                                    امسح الأوردر
+                                </button>
+                            </div>
+                        )}
+                    </article>
+                ))}
+            </div>
+        </section>
+    );
+}

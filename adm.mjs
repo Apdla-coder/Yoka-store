@@ -1,0 +1,12 @@
+import puppeteer from 'puppeteer-core';
+const b=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox','--disable-dev-shm-usage'],headless:'new'});
+const p=await b.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
+await p.setViewport({width:390,height:844,deviceScaleFactor:2});
+await p.goto('http://127.0.0.1:8099/Yoka-store/admin/?cb='+Math.random(),{waitUntil:'networkidle0'});
+await p.evaluate(()=>document.fonts.ready);
+await new Promise(r=>setTimeout(r,600));
+console.log('title',await p.title());
+console.log('has form',await p.evaluate(()=>!!document.querySelector('.rk-adm-card form')));
+await p.screenshot({path:'/downloads/logo/AD1-login.png',fullPage:true});
+console.log('errs',errs);
+await b.close();

@@ -14,6 +14,7 @@ import { pdpRenders } from './data/products';
 import { useCatalogue, useProduct } from './data/useCatalogue';
 import { BUDGETS, GOALS, SKINS, consult, detect, replyTo, type Budget, type Concern, type Goal, type Skin } from './consult';
 import { askModel, compose, modelReady, read, type Turn } from './advisor';
+import { AdminPage } from './admin';
 
 import mascot from './photos/mascot.jpg';
 import flatlay from './photos/flatlay.jpg';
@@ -1245,6 +1246,7 @@ export function View() {
     if (path === '/' || path === '') page = <Home />;
     else if (path === '/wishlist') page = <WishlistPage />;
     else if (path === '/consult') page = <ConsultPage />;
+    else if (path === '/admin') page = <AdminPage />;
     else if (path === '/cart') page = (
         <>
             <Home />
@@ -1263,7 +1265,7 @@ export function View() {
     return (
         <div className="rk-route" key={path}>
             {page}
-            {path === '/checkout' || path === '/consult' ? null : <Footer path={path} />}
+            {path === '/checkout' || path === '/consult' || path === '/admin' ? null : <Footer path={path} />}
         </div>
     );
 }

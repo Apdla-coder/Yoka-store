@@ -53,6 +53,34 @@ async function readRows(): Promise<Row[] | null> {
     }
 }
 
+/* A product added from the admin page has no design data in the seed, so it
+   gets the store's own defaults: the cream/plum palette, the uploaded photo and
+   a single variant. Nothing is invented about it beyond that. */
+function fromRow(r: Row, order: number): Product {
+    return {
+        id: r.id,
+        slug: r.id,
+        name: r.name || r.id,
+        tagline: r.name || r.id,
+        short: r.description || '',
+        description: r.description || '',
+        category: r.category || 'skincare',
+        price: r.price ?? 0,
+        compareAt: null,
+        currency: 'EGP',
+        images: r.image ? [{ url: r.image, alt: r.name || r.id, role: 'photo' }] : [],
+        colorway: { field: '#8C2A4A', fieldDeep: '#1F0F18', ink: '#E9A6BB', glow: '#F2A8BE', word: 'YOKA' },
+        variantLabel: 'الحجم',
+        variants: [{ id: 'one', label: 'قطعة واحدة' }],
+        available: (r.stock ?? 0) > 0,
+        stock: r.stock ?? 0,
+        featured: false,
+        order,
+        facts: [],
+        badge: null,
+    };
+}
+
 function merge(rows: Row[]): Product[] {
     const byId = new Map(rows.map((r) => [r.id, r]));
     const out: Product[] = [];
@@ -68,6 +96,11 @@ function merge(rows: Row[]): Product[] {
             description: r.description?.trim() || p.description,
             order: typeof r.sort === 'number' ? r.sort : p.order,
         });
+    }
+    // products that exist only in the database (added from the admin page)
+    for (const r of rows) {
+        if (seed.some((p) => p.id === r.id)) continue;
+        out.push(fromRow(r, typeof r.sort === 'number' ? r.sort : 99));
     }
     return out.length > 0 ? out.sort((a, b) => a.order - b.order) : [...seed].sort((a, b) => a.order - b.order);
 }
