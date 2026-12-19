@@ -3,6 +3,7 @@ import { Link } from './kit';
 import { useCart } from './cart';
 import { FREE_OVER, SHIPPING, money } from './data';
 import { useCatalogue } from './data/useCatalogue';
+import { placeOrder } from './data/orders';
 
 /* Checkout is a demo: no payment, no order leaves the browser. The shape below
    is the one an order will be posted to Supabase with later, so nothing has to
@@ -79,6 +80,12 @@ export function CheckoutPage() {
         } catch {}
         setOrder({ no, draft });
         setStep(3);
+        // the row is written in the background; the screen never waits on it
+        const names: Record<string, string> = {};
+        rows.forEach((r) => {
+            names[r.line.id] = r.product.name;
+        });
+        void placeOrder(draft, names);
         cart.clear();
     };
 
