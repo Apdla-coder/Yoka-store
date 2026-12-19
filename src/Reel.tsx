@@ -12,6 +12,7 @@ import { useMeta } from './meta';
 import { FREE_OVER, SHIPPING, money, toView } from './data';
 import { pdpRenders } from './data/products';
 import { useCatalogue, useProduct } from './data/useCatalogue';
+import { BUDGETS, GOALS, SKINS, consult, detect, replyTo, type Budget, type Concern, type Goal, type Skin } from './consult';
 
 import mascot from './photos/mascot.jpg';
 import flatlay from './photos/flatlay.jpg';
@@ -933,6 +934,246 @@ export function CartPanel() {
     );
 }
 
+/* ---------- مستشار YOKA: a chat that recommends from the catalogue ----------
+   Everything here runs in the browser against the products already loaded:
+   no key, no request, no waiting. Her words pick the concern, the concern
+   picks the products, and every reason is written for that concern. */
+
+const GREETING = 'أهلاً بيكي في مستشار YOKA. قوليلي مشكلتك في البشرة بأي كلام عادي، وأنا أرشحلك من السبعة اللي عندنا.';
+const CHIPS: string[] = ['جفاف', 'حبوب', 'تصبغات', 'هالات سودة', 'بشرة دهنية'];
+
+type ChatMsg = { id: number; who: 'bot' | 'me'; text: string; picks?: { id: string; why: string }[] };
+
+function ConsultPage() {
+    const cart = useCart();
+    const { byId, products } = useCatalogue();
+    const [msgs, setMsgs] = useState<ChatMsg[]>([{ id: 0, who: 'bot', text: GREETING }]);
+    const [input, setInput] = useState('');
+    const [seen, setSeen] = useState<Concern[]>([]);
+    const [sheet, setSheet] = useState(false);
+    const [step, setStep] = useState(0);
+    const [ans, setAns] = useState<{ skin?: Skin; goal?: Goal; budget?: Budget }>({});
+    const log = useRef<HTMLDivElement | null>(null);
+    const nextId = useRef(1);
+
+    useEffect(() => {
+        const el = log.current;
+        if (el) el.scrollTop = el.scrollHeight;
+    }, [msgs, sheet, step]);
+
+    const push = (m: Omit<ChatMsg, 'id'>) => setMsgs((v) => [...v, { ...m, id: nextId.current++ }]);
+
+    const send = (raw?: string) => {
+        const text = (raw ?? input).trim();
+        if (!text) return;
+        push({ who: 'me', text });
+        setInput('');
+        const found = detect(text);
+        if (found.length === 0) {
+            push({ who: 'bot', text: replyTo([]).lead });
+            return;
+        }
+        const all = [...seen];
+        found.forEach((c) => {
+            if (!all.includes(c)) all.push(c);
+        });
+        setSeen(all);
+        // a second message that adds a concern is answered for both
+        const asked = found.length === 1 && all.length > 1 ? [found[0], ...all.filter((c) => c !== found[0])] : found;
+        const r = replyTo(asked);
+        push({ who: 'bot', text: r.lead, picks: r.picks });
+    };
+
+    const reset = () => {
+        setMsgs([{ id: 0, who: 'bot', text: GREETING }]);
+        setSeen([]);
+        setInput('');
+        setSheet(false);
+        setStep(0);
+        setAns({});
+    };
+
+    const answer = (patch: { skin?: Skin; goal?: Goal; budget?: Budget }) => {
+        const next = { ...ans, ...patch };
+        setAns(next);
+        if (step < 2) {
+            setStep(step + 1);
+            return;
+        }
+        const skin = next.skin as Skin;
+        const goal = next.goal as Goal;
+        const budget = next.budget as Budget;
+        const prices: Record<string, number> = {};
+        products.forEach((p) => {
+            prices[p.id] = p.price;
+        });
+        const res = consult(skin, goal, budget, prices);
+        const skinLabel = SKINS.find((s) => s.id === skin)?.label ?? '';
+        const goalLabel = GOALS.find((g) => g.id === goal)?.label ?? '';
+        const budgetLabel = BUDGETS.find((b) => b.id === budget)?.label ?? '';
+        push({ who: 'me', text: `بشرتي ${skinLabel}، ومحتاجة ${goalLabel}، والميزانية ${budgetLabel}.` });
+        if (res.picks.length > 0) {
+            push({
+                who: 'bot',
+                text: `تمام، ${goalLabel} لبشرة ${skinLabel}، دي أقرب حاجة عندنا:`,
+                picks: res.picks,
+            });
+        } else {
+            const alt = res.outside ? byId(res.outside.id) : undefined;
+            const inBudget = budget === 'any' ? '' : 'جوه الميزانية دي ';
+            push({
+                who: 'bot',
+                text:
+                    `مفيش حاجة في السبعة ${inBudget}تناسب بشرة ${skinLabel} مع ${goalLabel}، ومش هحطلك حاجة غلط.` +
+                    (alt ? ` أقرب حاجة لطلبك ${alt.name} بـ ${money(alt.price)} ج.م، بس دي فوق الميزانية اللي حددتيها.` : '') +
+                    (alt ? ' جربي تاني بميزانية أوسع أو هدف مختلف.' : ' جربي هدف تاني، أو شوفي كل المنتجات.'),
+            });
+        }
+        setSheet(false);
+        setStep(0);
+        setAns({});
+    };
+
+    const QS = [
+        { q: 'نوع بشرتك؟', opts: SKINS.map((s) => ({ id: s.id, label: s.label, hint: s.hint })), key: 'skin' as const },
+        { q: 'محتاجة إيه؟', opts: GOALS.map((g) => ({ id: g.id, label: g.label, hint: g.hint })), key: 'goal' as const },
+        { q: 'الميزانية؟', opts: BUDGETS.map((b) => ({ id: b.id, label: b.label, hint: b.hint })), key: 'budget' as const },
+    ];
+    const now = QS[step];
+
+    return (
+        <>
+            <div className="rk-note">نسخة تجريبية · المستشار مش تشخيص طبي</div>
+            <Head />
+            <section className="rk-cons">
+                <div className="rk-cons-top">
+                    <Link to="/" className="rk-cons-back">
+                        → المتجر
+                    </Link>
+                    {msgs.length > 1 && (
+                        <button type="button" className="rk-cons-reset" onClick={reset}>
+                            جربي تاني
+                        </button>
+                    )}
+                </div>
+
+                <div className="rk-cons-log" ref={log}>
+                    {msgs.map((m) => (
+                        <React.Fragment key={m.id}>
+                            <div className={'rk-msg ' + (m.who === 'me' ? 'rk-msg-me' : 'rk-msg-bot')}>{m.text}</div>
+                            {m.picks && m.picks.length > 0 && (
+                                <div className="rk-cons-picks">
+                                    {m.picks.map((pick) => {
+                                        const pr = byId(pick.id);
+                                        if (!pr) return null;
+                                        const inCart = cart.lines.some((l) => l.id === pr.id);
+                                        return (
+                                            <div className="rk-cons-card" key={pick.id}>
+                                                <Link to={'/product/' + pr.id} className="rk-cons-pic">
+                                                    <Tile src={pdpRenders[pr.id] || pr.render} alt={pr.alt} />
+                                                </Link>
+                                                <div className="rk-cons-body">
+                                                    <Link to={'/product/' + pr.id} className="rk-cons-name">
+                                                        {pr.name}
+                                                    </Link>
+                                                    <span className="rk-cons-price">
+                                                        {money(pr.price)} <i>ج.م</i>
+                                                    </span>
+                                                    <p className="rk-cons-why">{pick.why}</p>
+                                                    <button
+                                                        type="button"
+                                                        className="rk-cons-add"
+                                                        data-on={inCart ? '1' : '0'}
+                                                        onClick={() => cart.add(pr.id, pr.variants[0] || pr.size, 1)}
+                                                    >
+                                                        {inCart ? 'في السلة ✓' : 'ضيف للسلة'}
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+                            )}
+                        </React.Fragment>
+                    ))}
+                    {msgs.length === 1 && (
+                        <button type="button" className="rk-cons-shortcut" onClick={() => setSheet(true)}>
+                            مش عارفة أكتب؟ جاوبي ٣ أسئلة
+                        </button>
+                    )}
+                </div>
+
+                {sheet ? (
+                    <div className="rk-cons-sheet">
+                        <div className="rk-cons-bar" aria-hidden="true">
+                            {[0, 1, 2].map((i) => (
+                                <span key={i} className={i <= step ? 'is-on' : ''} />
+                            ))}
+                        </div>
+                        <p className="rk-cons-step">سؤال {step + 1} من ٣</p>
+                        <h2 className="rk-cons-q">{now.q}</h2>
+                        <div className="rk-cons-opts">
+                            {now.opts.map((o) => (
+                                <button
+                                    key={o.id}
+                                    type="button"
+                                    className="rk-cons-opt"
+                                    onClick={() => answer({ [now.key]: o.id } as { skin?: Skin; goal?: Goal; budget?: Budget })}
+                                >
+                                    <span>
+                                        {o.label}
+                                        {o.hint ? <small>{o.hint}</small> : null}
+                                    </span>
+                                    <i aria-hidden="true">‹</i>
+                                </button>
+                            ))}
+                        </div>
+                        <div className="rk-cons-sheetnav">
+                            <button
+                                type="button"
+                                className="rk-cons-stepbtn"
+                                onClick={() => (step === 0 ? setSheet(false) : setStep(step - 1))}
+                            >
+                                → رجوع
+                            </button>
+                            <span>الأسئلة بتوصل لنفس النتيجة، بس أسرع</span>
+                        </div>
+                    </div>
+                ) : (
+                    <div className="rk-cons-compose">
+                        <div className="rk-cons-chips">
+                            {CHIPS.map((c) => (
+                                <button key={c} type="button" onClick={() => send(c)}>
+                                    {c}
+                                </button>
+                            ))}
+                        </div>
+                        <form
+                            className="rk-cons-form"
+                            onSubmit={(e) => {
+                                e.preventDefault();
+                                send();
+                            }}
+                        >
+                            <input
+                                className="rk-cons-input"
+                                value={input}
+                                onChange={(e) => setInput(e.target.value)}
+                                placeholder="اكتبي مشكلتك…"
+                                aria-label="رسالتك للمستشار"
+                                enterKeyHint="send"
+                            />
+                            <button type="submit" className="rk-cons-send" aria-label="ابعت" disabled={!input.trim()}>
+                                ↑
+                            </button>
+                        </form>
+                    </div>
+                )}
+            </section>
+        </>
+    );
+}
+
 /* ---------- routing ---------- */
 
 export function View() {
@@ -954,6 +1195,7 @@ export function View() {
     let page: React.ReactNode = <Home />;
     if (path === '/' || path === '') page = <Home />;
     else if (path === '/wishlist') page = <WishlistPage />;
+    else if (path === '/consult') page = <ConsultPage />;
     else if (path === '/cart') page = (
         <>
             <Home />
@@ -972,7 +1214,7 @@ export function View() {
     return (
         <div className="rk-route" key={path}>
             {page}
-            {path === '/checkout' ? null : <Footer path={path} />}
+            {path === '/checkout' || path === '/consult' ? null : <Footer path={path} />}
         </div>
     );
 }
