@@ -42,7 +42,7 @@ const info = await p.evaluate(() => {
     const n = performance.getEntriesByType('navigation')[0];
     return { dcl: Math.round(n.domContentLoadedEventEnd), load: Math.round(n.loadEventEnd),
         flakes: document.querySelectorAll('.rk-snow i').length,
-        scene: document.querySelectorAll('.rk-xmas-hero svg').length,
+        scene: document.querySelectorAll('.rk-xmas-hero img').length,
         win: !!document.querySelector('.rk-win.is-xmas'), baubles: document.querySelectorAll('.rk-win-baubles svg').length };
 });
 console.log('INFO', JSON.stringify({ ...info, nav: dcl }));
@@ -57,4 +57,7 @@ console.log('SHOP_ORN', await p.evaluate(() => document.querySelectorAll('.rk-sh
 await p.goto(B + '/cart?cb=' + Math.random(), { waitUntil: 'domcontentloaded' });
 await p.evaluate(() => document.fonts.ready); await new Promise((r) => setTimeout(r, 900));
 await p.screenshot({ path: '/downloads/logo/X4-cart.png' });
+await p.goto(B + '/wishlist?cb=' + Math.random(), { waitUntil: 'domcontentloaded' });
+await p.evaluate(() => document.fonts.ready); await new Promise((r) => setTimeout(r, 900));
+await p.screenshot({ path: '/downloads/logo/X7-wish.png' });
 await b.close();

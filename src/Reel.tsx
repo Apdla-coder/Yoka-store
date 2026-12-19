@@ -17,6 +17,7 @@ import { askModel, compose, modelReady, read, type Turn } from './advisor';
 import { AdminPage } from './admin';
 import { useContent } from './data/content';
 import { StarIcon, useXmas } from './xmas';
+import bandPhoto from './photos/xmas-band.webp';
 
 import mascot from './photos/mascot.jpg';
 import flatlay from './photos/flatlay.jpg';
@@ -553,7 +554,11 @@ function Winter({
         .filter((r): r is { it: { id: string; note: string }; p: NonNullable<(typeof products)[number]> } => Boolean(r.p));
     if (rows.length === 0) return null;
     return (
-        <section className={'rk-win' + (theme ? ' is-xmas' : '')} aria-label={title || 'أجواء الشتاء'}>
+        <section
+            className={'rk-win' + (theme ? ' is-xmas' : '')}
+            aria-label={title || 'أجواء الشتاء'}
+            style={theme ? ({ ['--xmas-band' as string]: `url(${bandPhoto})` } as React.CSSProperties) : undefined}
+        >
             <div className="rk-win-head">
                 <div className="rk-win-copy">
                     <span className="rk-win-kick">أجواء الشتاء</span>

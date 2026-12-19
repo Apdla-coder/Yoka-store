@@ -3469,7 +3469,7 @@
 .rk-xmas-hero {
     position: absolute;
     inset: 0;
-    z-index: 5;
+    z-index: 2;
     pointer-events: none;
 }
 .rk-xmas-hero > svg,
@@ -3623,4 +3623,38 @@
     font-size: 16px;
     line-height: 1;
     cursor: pointer;
+}
+
+/* ---------- صور الثيم ---------- */
+.rk-xmas-hero {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    overflow: hidden;
+}
+.rk-xmas-pine {
+    position: absolute;
+    left: -19%;
+    top: 0.5%;
+    width: 60%;
+    max-width: 340px;
+    height: auto;
+    transform: rotate(-7deg);
+    transform-origin: 20% 0%;
+    filter: drop-shadow(8px 20px 26px rgb(20 2 8 / 0.5)) saturate(0.94);
+}
+@media (min-width: 900px) {
+    .rk-xmas-pine {
+        left: -6%;
+        top: -6%;
+        width: 32%;
+        max-width: 430px;
+    }
+}
+.rk-win.is-xmas {
+    background-image: linear-gradient(180deg, rgb(13 48 34 / 0.38) 0%, rgb(13 48 34 / 0.84) 44%, #103b29 62%), var(--xmas-band);
+    background-size: 100% 100%, cover;
+    background-position: center, center 40%;
+    background-repeat: no-repeat, no-repeat;
 }
