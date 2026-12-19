@@ -2743,3 +2743,9 @@
         font-size: 13px;
     }
 }
+
+.rk-msg-typing {
+    opacity: 0.55;
+    font-style: normal;
+    letter-spacing: 0.02em;
+}

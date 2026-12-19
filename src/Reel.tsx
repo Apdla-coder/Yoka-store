@@ -13,6 +13,7 @@ import { FREE_OVER, SHIPPING, money, toView } from './data';
 import { pdpRenders } from './data/products';
 import { useCatalogue, useProduct } from './data/useCatalogue';
 import { BUDGETS, GOALS, SKINS, consult, detect, replyTo, type Budget, type Concern, type Goal, type Skin } from './consult';
+import { askModel, compose, modelReady, read, type Turn } from './advisor';
 
 import mascot from './photos/mascot.jpg';
 import flatlay from './photos/flatlay.jpg';
@@ -962,6 +963,8 @@ function ConsultPage() {
     const [msgs, setMsgs] = useState<ChatMsg[]>([{ id: 0, who: 'bot', text: GREETING }]);
     const [input, setInput] = useState('');
     const [seen, setSeen] = useState<Concern[]>([]);
+    const [typing, setTyping] = useState(false);
+    const turn = useRef(0);
     const [sheet, setSheet] = useState(false);
     const [step, setStep] = useState(0);
     const [ans, setAns] = useState<{ skin?: Skin; goal?: Goal; budget?: Budget }>({});
@@ -987,31 +990,49 @@ function ConsultPage() {
 
     const push = (m: Omit<ChatMsg, 'id'>) => setMsgs((v) => [...v, { ...m, id: nextId.current++ }]);
 
-    const send = (raw?: string) => {
+    const send = async (raw?: string) => {
         const text = (raw ?? input).trim();
         if (!text) return;
         push({ who: 'me', text });
         setInput('');
-        const found = detect(text);
-        if (found.length === 0) {
-            push({ who: 'bot', text: replyTo([]).lead });
-            return;
+        turn.current += 1;
+        const facts = read(text);
+        const found = facts.concerns;
+        // the rule engine is always kept warm: it answers if the model does not
+        const rule = (cs: Concern[]) => {
+            if (cs.length === 0) return replyTo([]);
+            const all = [...seen];
+            cs.forEach((c) => {
+                if (!all.includes(c)) all.push(c);
+            });
+            setSeen(all);
+            const asked = cs.length === 1 && all.length > 1 ? [cs[0], ...all.filter((c) => c !== cs[0])] : cs;
+            return replyTo(asked);
+        };
+        const local = compose(facts, { turn: turn.current, text, rule });
+        if (modelReady()) {
+            setTyping(true);
+            const history: Turn[] = [...msgs.map((m) => ({ who: m.who, text: m.text })), { who: 'me' as const, text }];
+            const answer = await askModel(
+                history,
+                products.map((p) => ({ id: p.id, name: p.name, price: p.price, blurb: p.blurb ?? '' }))
+            );
+            setTyping(false);
+            if (answer) {
+                const picks = answer.ids.map((id) => ({ id, why: byId(id)?.blurb ?? '' }));
+                push({ who: 'bot', text: answer.text, picks });
+                return;
+            }
         }
-        const all = [...seen];
-        found.forEach((c) => {
-            if (!all.includes(c)) all.push(c);
-        });
-        setSeen(all);
-        // a second message that adds a concern is answered for both
-        const asked = found.length === 1 && all.length > 1 ? [found[0], ...all.filter((c) => c !== found[0])] : found;
-        const r = replyTo(asked);
-        push({ who: 'bot', text: r.lead, picks: r.picks });
-        if (r.note) push({ who: 'bot', text: r.note });
+        push({ who: 'bot', text: local.lead, picks: local.picks });
+        if (local.note) push({ who: 'bot', text: local.note });
     };
 
     const reset = () => {
         setMsgs([{ id: 0, who: 'bot', text: GREETING }]);
         setSeen([]);
+        setTyping(false);
+        turn.current = 0;
         setInput('');
         setSheet(false);
         setStep(0);
@@ -1122,6 +1143,7 @@ function ConsultPage() {
                             )}
                         </React.Fragment>
                     ))}
+                    {typing && <div className="rk-msg rk-msg-bot rk-msg-typing">بكتب…</div>}
                     {msgs.length === 1 && (
                         <button type="button" className="rk-cons-shortcut" onClick={() => setSheet(true)}>
                             مش عارفة أكتب؟ جاوبي ٣ أسئلة

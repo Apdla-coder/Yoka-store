@@ -8,13 +8,14 @@ for(let i=0;i<15;i++){
   await p.goto(B+'/consult/?cb='+Math.random(),{waitUntil:'networkidle0'});
   js=await p.evaluate(()=>[...performance.getEntriesByType('resource')].map(r=>r.name).filter(n=>/index-.*\.js/.test(n)).map(n=>n.split('/').pop()).join(','));
   await p.close();
-  if(js.includes('DaTJWHb8')) break;
+  if(js.includes('Ww4bFCAh')) break;
   await new Promise(r=>setTimeout(r,5000));
 }
 console.log('LIVE JS:',js);
 const cases=[
   ['عندي مسام واسعة ورؤوس سودة','H4-pores'],
   ['عايزة مكياج سريع','H5-makeup'],
+  ['بشرتي جافة','H6-dry'],
 ];
 for(const [ph,name] of cases){
   const p=await b.newPage(); await p.setCacheEnabled(false);
