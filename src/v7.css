@@ -125,22 +125,21 @@
 
 .rk-h2-prod {
     position: absolute;
-    left: -25%;
-    right: -25%;
-    top: 24%;
-    bottom: auto;
+    left: -9%;
+    right: -9%;
+    bottom: -6%;
     z-index: 4;
     display: flex;
     justify-content: center;
     will-change: transform;
 }
-.rk-h2-prod canvas,
 .rk-h2-prod img {
     display: block;
     width: 100%;
     height: auto;
-    -webkit-mask-image: radial-gradient(closest-side, #000 56%, rgb(0 0 0 / 0.92) 72%, transparent 96%);
-    mask-image: radial-gradient(closest-side, #000 56%, rgb(0 0 0 / 0.92) 72%, transparent 96%);
+    mix-blend-mode: lighten;
+    -webkit-mask-image: radial-gradient(closest-side, #000 52%, rgb(0 0 0 / 0.9) 70%, transparent 94%);
+    mask-image: radial-gradient(closest-side, #000 52%, rgb(0 0 0 / 0.9) 70%, transparent 94%);
 }
 .rk-h2-float {
     width: 100%;
