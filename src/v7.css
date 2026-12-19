@@ -1277,7 +1277,11 @@
 .rk-pg-cta {
     background: #fbf5f1;
     color: #8c2a4a;
-    box-shadow: 0 12px 28px rgb(24 12 19 / 0.24);
+    /* a defined edge for the lightest field colours (green, gold), where cream
+       alone sits at 2.9:1 against the field */
+    box-shadow:
+        inset 0 0 0 1.5px rgb(140 42 74 / 0.22),
+        0 12px 28px rgb(24 12 19 / 0.24);
 }
 .rk-pg-cta:active {
     transform: translateY(1px);
