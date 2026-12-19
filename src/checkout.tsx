@@ -102,7 +102,7 @@ export function CheckoutPage() {
 
             {step === 3 && order ? (
                 <section className="rk-cocard rk-codone">
-                    <p className="rk-caps">اتسجل الأوردر</p>
+                    <p className="rk-coh">اتسجل الأوردر</p>
                     <p className="rk-coorder">{order.no}</p>
                     <p className="rk-plede">
                         التوصيل المتوقع من {dayName(from)} لـ {dayName(to)}.
@@ -139,12 +139,12 @@ export function CheckoutPage() {
                             <div className="rk-ptotal"><span>الإجمالي</span><b>{money(total)} ج.م</b></div>
                         </div>
                         <div className="rk-coaddr">
-                            <p className="rk-caps">التوصيل لـ</p>
+                            <p className="rk-coh">التوصيل لـ</p>
                             <b>{form.name}</b>
                             <p>{form.phone} · {form.governorate}</p>
                             <p>{form.address}</p>
                             {form.notes && <p className="rk-plede">ملاحظات: {form.notes}</p>}
-                            <p className="rk-caps">طريقة الدفع</p>
+                            <p className="rk-coh">طريقة الدفع</p>
                             <p>{pay === 'cod' ? 'الدفع عند الاستلام' : 'كارت عند الاستلام (تجريبي)'}</p>
                         </div>
                         <div className="rk-corow">

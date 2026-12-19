@@ -1732,3 +1732,18 @@
 .rk-doclinks a {
     white-space: nowrap;
 }
+
+/* section headings inside the dark cards: their own style, never .rk-caps,
+   which was clipping the Arabic glyphs against a tight line box */
+.rk-coh {
+    margin: 16px 0 4px;
+    font-size: 12.5px;
+    line-height: 1.9;
+    font-weight: 700;
+    letter-spacing: 0;
+    opacity: 0.8;
+    display: block;
+}
+.rk-codone .rk-coh {
+    margin-top: 0;
+}
