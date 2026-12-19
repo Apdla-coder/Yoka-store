@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useMemo, useState } from 'react';
+import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 
 export type Line = { id: string; variant: string; qty: number };
 
@@ -8,6 +8,7 @@ export type Cart = {
     add: (id: string, variant: string, qty?: number) => void;
     setQty: (id: string, variant: string, qty: number) => void;
     remove: (id: string, variant: string) => void;
+    clear: () => void;
 };
 
 const CartCtx = createContext<Cart | null>(null);
@@ -18,8 +19,28 @@ export function useCart() {
     return cart;
 }
 
+const KEY = 'yoka:cart';
+
+function read(): Line[] {
+    try {
+        const raw = window.localStorage.getItem(KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        if (!Array.isArray(parsed)) return [];
+        return parsed
+            .filter((l) => l && typeof l.id === 'string' && typeof l.variant === 'string' && Number(l.qty) > 0)
+            .map((l) => ({ id: l.id, variant: l.variant, qty: Math.min(99, Math.round(Number(l.qty))) }));
+    } catch {
+        return [];
+    }
+}
+
 export function CartProvider({ children }: { children: React.ReactNode }) {
-    const [lines, setLines] = useState<Line[]>([]);
+    const [lines, setLines] = useState<Line[]>(read);
+    useEffect(() => {
+        try {
+            window.localStorage.setItem(KEY, JSON.stringify(lines));
+        } catch {}
+    }, [lines]);
 
     const cart = useMemo<Cart>(() => {
         const add = (id: string, variant: string, qty = 1) =>
@@ -36,7 +57,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
             );
         const remove = (id: string, variant: string) =>
             setLines((prev) => prev.filter((l) => !(l.id === id && l.variant === variant)));
-        return { lines, count: lines.reduce((n, l) => n + l.qty, 0), add, setQty, remove };
+        const clear = () => setLines([]);
+        return { lines, count: lines.reduce((n, l) => n + l.qty, 0), add, setQty, remove, clear };
     }, [lines]);
 
     return <CartCtx.Provider value={cart}>{children}</CartCtx.Provider>;

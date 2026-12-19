@@ -1384,3 +1384,194 @@
         left: 20px;
     }
 }
+
+/* ---------- checkout: a walkable demo, nothing leaves the browser ---------- */
+.rk-co {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 18px 20px 60px;
+    color: #6e2438;
+}
+.rk-cocard {
+    color: #fbf5f1;
+}
+.rk-cotop {
+    margin-bottom: 16px;
+}
+.rk-coback {
+    font-size: 12.5px;
+    color: #8c2a4a;
+    text-decoration: none;
+    font-weight: 600;
+}
+.rk-cotop h1 {
+    margin: 8px 0 10px;
+    font-size: clamp(24px, 7vw, 32px);
+}
+.rk-costeps {
+    display: flex;
+    gap: 14px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 11.5px;
+    opacity: 0.6;
+}
+.rk-costeps li.on {
+    opacity: 1;
+    font-weight: 700;
+}
+.rk-cocard {
+    border-radius: 22px;
+    padding: 18px 16px;
+    background: radial-gradient(130% 90% at 50% 0%, #7a2a40 0%, #4a1728 100%);
+    box-shadow: 0 18px 40px rgb(110 36 56 / 0.18);
+}
+.rk-cocard h2 {
+    margin: 4px 0 12px;
+    font-size: 15px;
+}
+.rk-cofield {
+    display: block;
+    margin-bottom: 12px;
+}
+.rk-cofield > span {
+    display: block;
+    margin-bottom: 5px;
+    font-size: 12px;
+    opacity: 0.85;
+}
+.rk-cofield input,
+.rk-cofield select,
+.rk-cofield textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px 13px;
+    border: 1px solid rgb(255 255 255 / 0.16);
+    border-radius: 14px;
+    background: rgb(0 0 0 / 0.18);
+    color: inherit;
+    font: inherit;
+    font-size: 14px;
+}
+.rk-cofield textarea {
+    resize: vertical;
+}
+.rk-cofield.bad input,
+.rk-cofield.bad select,
+.rk-cofield.bad textarea {
+    border-color: #ff9aa8;
+}
+.rk-cofield i {
+    display: block;
+    margin-top: 5px;
+    font-size: 11.5px;
+    font-style: normal;
+    color: #ffb3bd;
+}
+.rk-copay {
+    display: grid;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+.rk-copay button {
+    text-align: right;
+    padding: 13px 14px;
+    border-radius: 16px;
+    border: 1px solid rgb(255 255 255 / 0.16);
+    background: rgb(0 0 0 / 0.14);
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+.rk-copay button.on {
+    border-color: var(--ink, #e9a6bb);
+    background: rgb(255 255 255 / 0.09);
+}
+.rk-copay b {
+    display: block;
+    font-size: 13.5px;
+}
+.rk-copay i {
+    font-style: normal;
+    font-size: 11.5px;
+    opacity: 0.72;
+}
+.rk-cosum {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 6px;
+}
+.rk-bar-inline {
+    width: auto;
+    padding: 12px 22px;
+}
+.rk-colines {
+    margin: 0 0 14px;
+    padding: 0;
+    list-style: none;
+}
+.rk-colines li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid rgb(255 255 255 / 0.08);
+}
+.rk-colines img {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    object-fit: cover;
+}
+.rk-colines div {
+    flex: 1;
+}
+.rk-colines b {
+    display: block;
+    font-size: 13px;
+}
+.rk-colines i {
+    font-style: normal;
+    font-size: 11.5px;
+    opacity: 0.72;
+}
+.rk-coaddr {
+    margin: 14px 0;
+    font-size: 13px;
+    line-height: 1.7;
+}
+.rk-coaddr b {
+    display: block;
+}
+.rk-corow {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    justify-content: space-between;
+}
+.rk-codone {
+    text-align: center;
+}
+.rk-coorder {
+    font-size: 30px;
+    letter-spacing: 0.06em;
+    margin: 6px 0 10px;
+    direction: ltr;
+}
+.rk-conote {
+    margin: 16px 0;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: rgb(0 0 0 / 0.2);
+    font-size: 12px;
+}
+.rk-conote b {
+    display: block;
+    margin-bottom: 4px;
+}
+.rk-conote-sm {
+    margin-top: 14px;
+}

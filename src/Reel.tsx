@@ -4,6 +4,7 @@ import { BrandSeal } from './Brand';
 import { Hero, type HeroSlide } from './Hero';
 import { useReveal } from './useReveal';
 import { useCart } from './cart';
+import { CheckoutPage } from './checkout';
 import { FREE_OVER, SHIPPING, money, toView } from './data';
 import { useCatalogue, useProduct } from './data/useCatalogue';
 
@@ -636,9 +637,9 @@ export function CartPanel() {
                                 </Link>
                             </div>
                         ) : (
-                            <button type="button" className="rk-bar" onClick={() => setPlaced(true)}>
+                            <Link to="/checkout" className="rk-bar">
                                 <span>إتمام الطلب</span>
-                            </button>
+                            </Link>
                         )}
                         <Link to="/" className="rk-pkeep">
                             أكمل تسوّق
@@ -672,6 +673,7 @@ export function View() {
         </>
     );
     else if (path === '/shop') page = <Shop />;
+    else if (path === '/checkout') page = <CheckoutPage />;
     else {
         const m = /^\/product\/([^/?#]+)/.exec(path);
         if (m) page = <ProductPage id={m[1]} />;

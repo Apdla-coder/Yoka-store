@@ -11,7 +11,7 @@ const html = readFileSync(join(DOCS, 'index.html'), 'utf8');
 const src = readFileSync('src/data/products.ts', 'utf8');
 const ids = [...src.matchAll(/^\s{8}id: '([a-z0-9-]+)'/gm)].map((m) => m[1]);
 
-const routes = ['shop', 'cart', ...ids.map((id) => `product/${id}`)];
+const routes = ['shop', 'cart', 'checkout', ...ids.map((id) => `product/${id}`)];
 
 writeFileSync(join(DOCS, '404.html'), html);
 for (const r of routes) {
