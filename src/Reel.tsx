@@ -329,9 +329,6 @@ export function Shop() {
                 </Link>
             </section>
 
-            <div className="rk-close">
-                <Closing>دي واجهة تجريبية بس: المنتجات والأسعار مؤقتة، ومفيش دفع ولا أوردر حقيقي.</Closing>
-            </div>
         </>
     );
 }
@@ -452,9 +449,6 @@ export function Home() {
                 </Link>
             </section>
 
-            <div className="rk-close">
-                <Closing>دي واجهة تجريبية بس: المنتجات والأسعار مؤقتة، ومفيش دفع ولا أوردر حقيقي.</Closing>
-            </div>
         </>
     );
 }
@@ -647,9 +641,6 @@ export function ProductPage({ id }: { id: string }) {
                 </Link>
             </section>
 
-            <div className="rk-close">
-                <Closing>دي واجهة تجريبية بس: المنتجات والأسعار مؤقتة، ومفيش دفع ولا أوردر حقيقي.</Closing>
-            </div>
         </>
     );
 }

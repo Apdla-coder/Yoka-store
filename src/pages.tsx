@@ -1,6 +1,5 @@
 import React from 'react';
 import { Link } from './kit';
-import { Closing } from './kit';
 import { FREE_OVER, SHIPPING, money } from './data';
 
 /* The store's own pages: same type system and the same calm field as the rest
@@ -176,7 +175,6 @@ export function StorePage({ slug }: { slug: string }) {
                     </section>
                 ))}
             </div>
-            <Closing>دي واجهة تجريبية بس: المنتجات والأسعار مؤقتة، ومفيش دفع ولا أوردر حقيقي.</Closing>
         </main>
     );
 }

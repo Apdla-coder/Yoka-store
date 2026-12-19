@@ -164,6 +164,8 @@
 /* copy block */
 .rk-h2-copy {
     position: absolute;
+    direction: rtl;
+    text-align: right;
     inset-inline: 0;
     top: 0;
     z-index: 5;
@@ -1856,4 +1858,25 @@
     font-size: 11px;
     line-height: 1.7;
     color: #fbf5f180;
+}
+
+
+/* desktop: the three store-page cards are a row, not three stranded bars,
+   and the footer sits on the same content width as the rest of the page */
+@media (min-width: 900px) {
+    .rk-hcards {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        max-width: 1080px;
+        margin: 26px auto 10px;
+        padding: 0 24px;
+        gap: 14px;
+    }
+    .rk-foot {
+        padding-inline: max(24px, calc((100% - 1080px) / 2));
+    }
+    .rk-footlinks {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        max-width: 620px;
+        gap: 12px 22px;
+    }
 }
