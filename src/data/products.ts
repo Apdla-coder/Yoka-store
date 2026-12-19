@@ -3,13 +3,13 @@
 
 import { type Product } from './schema';
 
-import renderCream from '../photos/cut-cream.webp';
-import renderSerum from '../photos/cut-serum.webp';
-import renderBlush from '../photos/cut-blush.webp';
-import renderLipstick from '../photos/cut-lipstick.webp';
-import renderPerfume from '../photos/cut-perfume.webp';
-import renderBalm from '../photos/cut-balm.webp';
-import renderBrush from '../photos/cut-brush.webp';
+import renderCream from '../photos/render-cream.webp';
+import renderSerum from '../photos/render-serum.webp';
+import renderBlush from '../photos/render-blush.webp';
+import renderLipstick from '../photos/render-lipstick.webp';
+import renderPerfume from '../photos/render-perfume.webp';
+import renderBalm from '../photos/render-balm.webp';
+import renderBrush from '../photos/render-brush.webp';
 
 import creamPhoto from '../photos/cream.jpg';
 import serumPhoto from '../photos/serum.jpg';
@@ -42,7 +42,7 @@ export const products: Product[] = [
             { url: renderCream, alt: 'أنبوب كريم مرطب بلون كريمي على ستاند', role: 'render' },
             { url: creamPhoto, alt: 'كريم مرطب على قماش كتان', role: 'photo' },
         ],
-        colorway: {field: '#6E2438', fieldDeep: '#3A0F1C', ink: '#E9A6BB', glow: '#F2A8BE', word: 'ترطيب'},
+        colorway: {field: '#6E2438', fieldDeep: '#1F0F18', ink: '#E9A6BB', glow: '#F2A8BE', word: 'ترطيب'},
         variantLabel: 'الحجم',
         variants: [{ id: '50-ml', label: '50 مل', stock: 24 }],
         available: true,
@@ -73,7 +73,7 @@ export const products: Product[] = [
             { url: renderSerum, alt: 'زجاجة سيروم بغطاء نحاسي على ستاند', role: 'render' },
             { url: serumPhoto, alt: 'سيروم فيتامين سي زجاج مصنفر', role: 'photo' },
         ],
-        colorway: {field: '#6B4715', fieldDeep: '#3A2405', ink: '#E7BC77', glow: '#F0C382', word: 'إشراق'},
+        colorway: {field: '#5B2C33', fieldDeep: '#1F0F18', ink: '#DEA9A6', glow: '#EFBDB6', word: 'إشراق'},
         variantLabel: 'الحجم',
         variants: [{ id: '30-ml', label: '30 مل', stock: 18 }],
         available: true,
@@ -104,7 +104,7 @@ export const products: Product[] = [
             { url: renderBlush, alt: 'علبة بلاشر بودرة وردي على ستاند', role: 'render' },
             { url: blushPhoto, alt: 'بلاشر بودرة مفتوح بلون وردي دافي', role: 'photo' },
         ],
-        colorway: {field: '#8A3E52', fieldDeep: '#431523', ink: '#E7B6C3', glow: '#F0C6D0', word: 'نضارة'},
+        colorway: {field: '#8A3E52', fieldDeep: '#1F0F18', ink: '#E7B6C3', glow: '#F0C6D0', word: 'نضارة'},
         variantLabel: 'الدرجة',
         variants: [
             { id: 'rose', label: 'ورد فاتح', stock: 9 },
@@ -139,7 +139,7 @@ export const products: Product[] = [
             { url: renderLipstick, alt: 'أحمر شفاه ماروني على ستاند', role: 'render' },
             { url: lipstickPhoto, alt: 'أحمر شفاه ماروني مطفي', role: 'photo' },
         ],
-        colorway: {field: '#6B2A17', fieldDeep: '#37120A', ink: '#E39A80', glow: '#F0A98D', word: 'توهّج'},
+        colorway: {field: '#4E1B2A', fieldDeep: '#1F0F18', ink: '#DCA0A6', glow: '#EDB6B8', word: 'توهّج'},
         variantLabel: 'الدرجة',
         variants: [
             { id: 'plum', label: 'بلوم', stock: 11 },
@@ -174,7 +174,7 @@ export const products: Product[] = [
             { url: renderPerfume, alt: 'زجاجة عطر وردية على ستاند', role: 'render' },
             { url: perfumePhoto, alt: 'زجاجة عطر وردية شفافة', role: 'photo' },
         ],
-        colorway: {field: '#1D3B44', fieldDeep: '#0B1C21', ink: '#8FC9CE', glow: '#A6DDE0', word: 'انتعاش'},
+        colorway: {field: '#3A1F33', fieldDeep: '#1F0F18', ink: '#D9A9BE', glow: '#E9BCCB', word: 'انتعاش'},
         variantLabel: 'الحجم',
         variants: [
             { id: '50-ml', label: '50 مل', stock: 8 },
@@ -207,7 +207,7 @@ export const products: Product[] = [
             { url: renderBalm, alt: 'بلسم شفايف بلون وردي في علبة صغيرة', role: 'render' },
             { url: balmPhoto, alt: 'علبة بلسم شفايف شفافة', role: 'photo' },
         ],
-        colorway: {field: '#583843', fieldDeep: '#2C1A21', ink: '#D8AFC0', glow: '#E6C2D0', word: 'نعومة'},
+        colorway: {field: '#583843', fieldDeep: '#1F0F18', ink: '#D8AFC0', glow: '#E6C2D0', word: 'نعومة'},
         variantLabel: 'الحجم',
         variants: [{ id: '15-g', label: '15 جرام', stock: 40 }],
         available: true,
@@ -237,7 +237,7 @@ export const products: Product[] = [
             { url: renderBrush, alt: 'فرشاة مكياج بمقبض وردي على ستاند', role: 'render' },
             { url: brushPhoto, alt: 'فرشاة مكياج بشعيرات ناعمة', role: 'photo' },
         ],
-        colorway: {field: '#4A3524', fieldDeep: '#241A11', ink: '#CBA484', glow: '#DFBB9B', word: 'دقة'},
+        colorway: {field: '#47262B', fieldDeep: '#1F0F18', ink: '#D3A79F', glow: '#E6C0B6', word: 'دقة'},
         variantLabel: 'القطعة',
         variants: [{ id: 'one', label: 'قطعة واحدة', stock: 21 }],
         available: true,
