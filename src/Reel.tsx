@@ -951,7 +951,7 @@ export function CartPanel() {
    no key, no request, no waiting. Her words pick the concern, the concern
    picks the products, and every reason is written for that concern. */
 
-const GREETING = 'أهلاً بيكي في مستشار YOKA. قوليلي مشكلتك في البشرة بأي كلام عادي، وأنا أرشحلك من السبعة اللي عندنا.';
+const GREETING = 'أهلاً بيكي في مستشار YOKA. قوليلي مشكلتك في البشرة أو الشعر بأي كلام عادي، وأنا أرشحلك من اللي عندنا.';
 const CHIPS: string[] = ['جفاف', 'حبوب', 'تصبغات', 'هالات سودة', 'بشرة دهنية'];
 
 type ChatMsg = { id: number; who: 'bot' | 'me'; text: string; picks?: { id: string; why: string }[] };
@@ -1006,6 +1006,7 @@ function ConsultPage() {
         const asked = found.length === 1 && all.length > 1 ? [found[0], ...all.filter((c) => c !== found[0])] : found;
         const r = replyTo(asked);
         push({ who: 'bot', text: r.lead, picks: r.picks });
+        if (r.note) push({ who: 'bot', text: r.note });
     };
 
     const reset = () => {

@@ -158,7 +158,28 @@ export function consult(skin: Skin, goal: Goal, budget: Budget, prices: Record<s
 
 /* ---------- the chat: reading the concern out of what she typed ---------- */
 
-export type Concern = 'dry' | 'acne' | 'pigment' | 'dark' | 'oily' | 'sensitive' | 'aging' | 'hydrate' | 'brighten' | 'makeup' | 'gift';
+export type Concern =
+    | 'dry'
+    | 'acne'
+    | 'pigment'
+    | 'dark'
+    | 'oily'
+    | 'sensitive'
+    | 'aging'
+    | 'hydrate'
+    | 'brighten'
+    | 'makeup'
+    | 'gift'
+    | 'dandruff'
+    | 'itch'
+    | 'hairloss'
+    | 'hairsplit'
+    | 'hairdry'
+    | 'hairoily'
+    | 'body'
+    | 'nails'
+    | 'lips'
+    | 'eyes';
 
 export const CONCERN_LABEL: Record<Concern, string> = {
     dry: 'الجفاف',
@@ -172,6 +193,16 @@ export const CONCERN_LABEL: Record<Concern, string> = {
     brighten: 'التفتيح',
     makeup: 'المكياج',
     gift: 'الهدايا',
+    dandruff: 'قشرة الشعر',
+    itch: 'الهرش',
+    hairloss: 'تساقط الشعر',
+    hairsplit: 'تقصف الشعر',
+    hairdry: 'جفاف الشعر',
+    hairoily: 'دهنية الشعر',
+    body: 'بشرة الجسم',
+    nails: 'الأظافر',
+    lips: 'جفاف الشفايف',
+    eyes: 'انتفاخ العين',
 };
 
 /* Arabic written the way people actually type it: hamza forms, taa marbuta and
@@ -186,19 +217,40 @@ export function normalise(s: string): string {
         .trim();
 }
 
+/* The map covers the whole of what she might bring us, not just the seven
+   products: hair, body, nails, lips and eyes are all recognised even when the
+   store has nothing to sell for them. A recognised concern always gets a real
+   answer; "مش فاهمة" is only for words that match nothing at all. */
 const KEYWORDS: [Concern, string[]][] = [
-    ['dark', ['هالات', 'هاله', 'سواد تحت', 'تحت العين', 'تحت عيني', 'دوائر سودا', 'عيون سودا']],
+    ['dandruff', ['قشره في شعري', 'قشره في الشعر', 'قشره في راسي', 'قشره الشعر', 'قشور في شعري', 'قشور في الشعر', 'قشره الراس', 'قشره']],
+    ['hairloss', ['تساقط', 'بيتساقط', 'بيقع', 'شعري بيقع', 'فراغات في الشعر', 'شعري خفيف', 'خفيفه من قدام']],
+    ['hairsplit', ['تقصف', 'متقصف', 'مقصف', 'اطراف شعري', 'اطراف الشعر']],
+    ['hairdry', ['شعر جاف', 'شعري جاف', 'شعر ناشف', 'شعري ناشف', 'جفاف الشعر', 'شعري ناشف']],
+    ['hairoily', ['شعر دهني', 'شعري دهني', 'فروه دهنيه', 'شعري بيدهن', 'دهنيه في الشعر']],
+    ['itch', ['هرش', 'هرشه', 'بهرش', 'بتهرش', 'حكه', 'بتحك', 'حكاك']],
+    ['nails', ['اظافر', 'اظافري', 'ضوافر', 'اظفر']],
+    ['lips', ['شفايف', 'شفايفي', 'شفيفه', 'تشقق الشفايف', 'جفاف الشفايف']],
+    ['body', ['جسمي', 'بشره الجسم', 'الجسم', 'كوع', 'كوعي', 'ركب', 'ركبه']],
+    ['eyes', ['انتفاخ', 'منتفخه تحت العين', 'تعب تحت العين', 'اكياس تحت العين']],
+    ['dark', ['هالات', 'هاله', 'سواد تحت', 'تحت العين', 'تحت عيني', 'دوائر سودا', 'دوائر سوده', 'عيون سودا', 'عيون سوده']],
     ['pigment', ['تصبغ', 'بقع', 'بقعه', 'اسمرار', 'كلف', 'سواد', 'نمش', 'لون غامق']],
-    ['acne', ['حبوب', 'حبه', 'بثور', 'بثره', 'رؤوس سودا', 'مسام مسدوده', 'حبه صغيره']],
-    ['dry', ['جفاف', 'جاف', 'ناشف', 'نشفه', 'بتقشر', 'تقشير', 'قشور', 'مشدوده', 'بتشد']],
-    ['oily', ['دهنيه', 'دهني', 'دهون', 'لمعه', 'بتلمع', 'زيتيه', 'مسام واسعه']],
+    ['acne', ['حبوب', 'حبه', 'بثور', 'بثره', 'رؤوس سودا', 'رؤوس سوده', 'مسام مسدوده']],
+    ['dry', ['جفاف', 'جاف', 'ناشف', 'نشفه', 'بتقشر', 'تقشير', 'قشور', 'مشدوده', 'بتشد', 'بتنشف']],
+    ['oily', ['دهنيه', 'دهني', 'دهون', 'لمعه', 'بتلمع', 'زيتيه', 'مسام']],
     ['sensitive', ['حساسيه', 'حساسه', 'حمرا', 'احمرار', 'بتحمر', 'تهيج', 'حرقان']],
     ['aging', ['تجاعيد', 'خطوط', 'ترهل', 'خط رفيع']],
-    ['brighten', ['تفتيح', 'تفتح', 'فتح لون', 'اشراف', 'اشراق', 'بياض', 'تبييض', 'توحيد اللون']],
+    ['brighten', ['تفتيح', 'تفتح', 'فتح لون', 'اشراف', 'اشراق', 'بياض', 'تبييض', 'توحيد اللون', 'باهته', 'باهت']],
     ['hydrate', ['ترطيب', 'مرطب', 'برطب', 'رطوبه']],
     ['makeup', ['مكياج', 'ميك اب', 'ميكاب', 'روج', 'بلاشر', 'احمر شفاه']],
     ['gift', ['هديه', 'هدايا', 'اجيب لحد', 'عشان اهدي']],
 ];
+
+const HAIR_CONCERNS: Concern[] = ['dandruff', 'hairloss', 'hairsplit', 'hairdry', 'hairoily'];
+const OFF_FACE: Concern[] = [...HAIR_CONCERNS, 'body', 'nails', 'lips'];
+const HAIR_WORD = /(شعر|شعري|فروه|فروة|راسي|الراس)/;
+const BODY_WORD = /(جسم|جسمي|كوع|ركب|ركبه|اظافر|اظافري|شفايف|شفايفي)/;
+const FACE_WORD = /(بشره|بشرتي|وش|وشي|وجه|وجهي)/;
+const DARK_WORD = /(هاله|هالات|سواد|سوده|غمقان|دوائر)/;
 
 export function detect(text: string): Concern[] {
     const t = normalise(text);
@@ -211,7 +263,20 @@ export function detect(text: string): Concern[] {
         }
         if (at >= 0 && !hits.some((h) => h.c === c)) hits.push({ c, at });
     }
-    return hits.sort((a, b) => a.at - b.at).map((h) => h.c);
+    let found = hits.sort((a, b) => a.at - b.at).map((h) => h.c);
+    // "شعري جاف" is about the hair and "ركبي ناشفة" about the body: when she is
+    // not talking about her face, the shared dryness words must not also be
+    // read as a face complaint.
+    const offFace = HAIR_WORD.test(t) || BODY_WORD.test(t);
+    if (offFace && !FACE_WORD.test(t) && found.some((c) => OFF_FACE.includes(c))) {
+        found = found.filter((c) => c !== 'dry' && c !== 'oily');
+    }
+    // "انتفاخ تحت العين" is puffiness, not dark circles: only keep the circles
+    // when she actually said something about colour or darkness
+    if (found.includes('eyes') && !DARK_WORD.test(t)) {
+        found = found.filter((c) => c !== 'dark');
+    }
+    return found;
 }
 
 const LEAD: Record<Concern, string> = {
@@ -226,6 +291,87 @@ const LEAD: Record<Concern, string> = {
     brighten: 'التفتيح محتاج وقت وحاجة تتستخدم كل يوم:',
     makeup: 'للمكياج اليومي السريع:',
     gift: 'هدايا آمنة من الكتالوج:',
+    dandruff: '',
+    itch: '',
+    hairloss: '',
+    hairsplit: '',
+    hairdry: '',
+    hairoily: '',
+    body: '',
+    nails: '',
+    lips: '',
+    eyes: '',
+};
+
+/* Recognised, but the store has nothing to sell for it. Each of these answers
+   honestly: names the concern back, says plainly the shop does not carry it,
+   gives one practical tip, and only offers a product when one genuinely could
+   help with it. */
+const OFF_SHELF: Partial<
+    Record<Concern, { lead: string; tip: string; bridge?: string; picks?: [string, string][] }>
+> = {
+    dandruff: {
+        lead: 'قشرة الشعر حاجة مزعجة، ومفيش عندنا شامبو أو علاج ليها لسه.',
+        tip: 'اغسلي بمية فاترة مش سخنة وجففي فروة راسك كويس بعد الاستحمام، ولو القشرة مستمرة أو الهرش شديد يستاهل تشوفي دكتور جلدية.',
+    },
+    itch: {
+        lead: 'الهرش غالباً جفاف أو حساسية من حاجة بتستخدميها، ومفيش عندنا كريم مخصوص ليه لسه.',
+        tip: 'قللي المية السخنة والغيار الكتير، ولو الهرش مستمر أو معاه طفح يستاهل دكتور جلدية.',
+    },
+    hairloss: {
+        lead: 'تساقط الشعر ليه أسباب كتير، ومنتجات الشعر مش عندنا لسه.',
+        tip: 'قللي الشد والحرارة على شعرك، وخدي بالك من النوم والتغذية، ولو التساقط كتير أو مستمر يستاهل دكتور جلدية.',
+    },
+    hairsplit: {
+        lead: 'التقصف بييجي من الحرارة والصبغات، ومفيش عندنا علاج للشعر لسه.',
+        tip: 'قصّي الأطراف المتقصفة كل شهرين، وقللي المكواة والسشوار على أعلى حرارة.',
+    },
+    hairdry: {
+        lead: 'جفاف الشعر محتاج بلسم وزيت، ودي حاجات مش عندنا لسه.',
+        tip: 'حطي بلسم بعد كل غسلة، وقللي المية السخنة، ولفي شعرك بقماش قطن بدل الفوطة.',
+    },
+    hairoily: {
+        lead: 'دهنية الشعر بتتحسن بغسيل منتظم وشامبو خفيف، ومفيش عندنا شامبو لسه.',
+        tip: 'اغسليه كل يومين بشامبو خفيف، وبلاش تحطي بلسم على الفروة نفسها.',
+    },
+    body: {
+        lead: 'بشرة الجسم، وبالأخص الكوع والركب، محتاجة ترطيب سميك ومستمر. مفيش عندنا لوشن جسم لسه.',
+        tip: 'الترطيب بيثبت أكتر لو حطيتيه على بشرة لسه مبلولة شوية بعد الحمام.',
+        bridge: 'أقرب حاجة عندنا تنفع للكوع والركب:',
+        picks: [['cream', 'كريم غني بالترطيب، أصله للوش بس تركيبته السميكة بتنفع للكوع والركب لو ناشفين.']],
+    },
+    nails: {
+        lead: 'الأظافر المتقصفة أو الضعيفة محتاجة ترطيب وزيت، ومفيش عندنا حاجة مخصوصة للأظافر لسه.',
+        tip: 'حطي أي مرطب أو زيت على الأظافر والجلد حواليها بالليل، وقللي المنظفات من غير جوانتي.',
+    },
+    lips: {
+        lead: 'جفاف الشفايف محتاج حاجة في جيبك طول اليوم. مفيش عندنا بلسم شفايف مخصوص.',
+        tip: 'بلاش تلعقي شفايفك، والبلسم قبل النوم أحسن حاجة.',
+        bridge: 'بس البلسان اللي عندنا بيعمل الشغل ده:',
+        picks: [['balm', 'بلسان مرطب بيشيل الجفاف من أول استخدام ويفضل في الجيب.']],
+    },
+    eyes: {
+        lead: 'انتفاخ أو تعب تحت العين غالباً نوم قليل وملح كتير، ومفيش عندنا كريم مخصوص للعين لسه.',
+        tip: 'نوم كفاية، وكمادات باردة الصبح، وتقليل الملح بالليل بيفرقوا أكتر من أي كريم.',
+    },
+};
+
+const INVITE = 'ولو حابة، احكيلي عن بشرتك كمان وأنا أرشحلك من اللي عندنا.';
+
+/* When she names two things and the shop can only answer one of them, the
+   other one still gets a line of its own rather than being dropped. */
+const NOTES: Partial<Record<Concern, string>> = {
+    acne: 'الحبوب النشطة محتاجة دكتور جلدية مش منتج تجميل.',
+    dandruff: 'وقشرة الشعر مفيش عندنا ليها شامبو لسه، ولو الهرش شديد يستاهل دكتور جلدية.',
+    itch: 'والهرش لو مستمر أو معاه طفح يستاهل دكتور جلدية.',
+    hairloss: 'وتساقط الشعر مفيش عندنا ليه حاجة لسه، ولو كتير أو مستمر يستاهل دكتور جلدية.',
+    hairsplit: 'وتقصف الشعر مفيش عندنا ليه علاج لسه، قصّي الأطراف وقللي الحرارة.',
+    hairdry: 'وجفاف الشعر محتاج بلسم وزيت، ودي حاجات مش عندنا لسه.',
+    hairoily: 'ودهنية الشعر بتحتاج شامبو خفيف وغسيل منتظم، ومفيش عندنا شامبو لسه.',
+    body: 'وبشرة الجسم محتاجة ترطيب سميك بعد الحمام.',
+    nails: 'والأظافر محتاجة زيت أو مرطب على الجلد حواليها.',
+    lips: 'والشفايف محتاجة بلسم يفضل معاكي طول اليوم.',
+    eyes: 'وانتفاخ العين بيتحسن بنوم كفاية وكمادات باردة.',
 };
 
 const WHY: Record<Concern, Record<string, string>> = {
@@ -275,6 +421,16 @@ const WHY: Record<Concern, Record<string, string>> = {
         lipstick: 'هدية صغيرة بس بتفرق، وبتناسب كل الأذوق.',
         balm: 'هدية بسيطة تنفع في أي وقت.',
     },
+    dandruff: {},
+    itch: {},
+    hairloss: {},
+    hairsplit: {},
+    hairdry: {},
+    hairoily: {},
+    body: {},
+    nails: {},
+    lips: {},
+    eyes: {},
 };
 
 const ORDER: Record<Concern, string[]> = {
@@ -289,27 +445,60 @@ const ORDER: Record<Concern, string[]> = {
     brighten: ['serum', 'cream'],
     makeup: ['brush', 'blush', 'lipstick'],
     gift: ['perfume', 'lipstick', 'balm'],
+    dandruff: [],
+    itch: [],
+    hairloss: [],
+    hairsplit: [],
+    hairdry: [],
+    hairoily: [],
+    body: [],
+    nails: [],
+    lips: [],
+    eyes: [],
 };
 
-export type ChatReply = { lead: string; picks: Pick[]; ask?: boolean };
+const ASK =
+    'مش فاهمة قصدك بالظبط. اكتبيلي أكتر: عندك جفاف، حبوب، تصبغات، هالات، قشرة في الشعر، تساقط، ولا حاجة تانية؟';
+
+export type ChatReply = { lead: string; picks: Pick[]; note?: string; ask?: boolean };
+
+const picksFor = (c: Concern): Pick[] =>
+    ORDER[c]
+        .map((id) => ({ id, why: WHY[c][id] }))
+        .filter((p) => Boolean(p.why))
+        .slice(0, 3);
 
 export function replyTo(found: Concern[]): ChatReply {
     if (found.length === 0) {
-        return {
-            lead: 'مش فاهمة قصدك بالظبط. اكتبيلي أكتر: عندك جفاف، حبوب، تصبغات، هالات، حساسية، ولا البشرة دهنية؟',
-            picks: [],
-            ask: true,
-        };
+        return { lead: ASK, picks: [], ask: true };
     }
     const primary = found[0];
-    const rest = found.slice(1);
-    const lead =
-        rest.length > 0
-            ? `${CONCERN_LABEL[primary]} و${rest.map((c) => CONCERN_LABEL[c]).join(' و')} مع بعض. ${LEAD[primary]}`
-            : LEAD[primary];
-    const picks = ORDER[primary]
-        .map((id) => ({ id, why: WHY[primary][id] }))
-        .filter((p) => Boolean(p.why))
-        .slice(0, 3);
-    return { lead, picks };
+    const rest = found.filter((c, i) => i > 0 && c !== primary);
+    const combo = rest.length ? `${CONCERN_LABEL[primary]} و${rest.map((c) => CONCERN_LABEL[c]).join(' و')} مع بعض. ` : '';
+
+    const off = OFF_SHELF[primary];
+    if (off) {
+        const own = (off.picks ?? []).map(([id, why]) => ({ id, why })).slice(0, 3);
+        if (own.length > 0) {
+            return { lead: `${combo}${off.lead} ${off.tip} ${off.bridge ?? ''}`.trim(), picks: own };
+        }
+        // nothing in the shop for this one: answer it, then answer her skin too
+        // if she happened to mention it in the same breath
+        const alsoStocked = rest.find((c) => ORDER[c].length > 0);
+        if (alsoStocked) {
+            return {
+                lead: `${combo}${off.lead} ${off.tip} وعن ${CONCERN_LABEL[alsoStocked]} عندنا:`,
+                picks: picksFor(alsoStocked),
+            };
+        }
+        return { lead: `${combo}${off.lead} ${off.tip} ${INVITE}`, picks: [] };
+    }
+
+    const lead = combo ? `${combo}${LEAD[primary]}` : LEAD[primary];
+    const notes = rest
+        .map((c) => NOTES[c])
+        .filter(Boolean)
+        .slice(0, 2)
+        .join(' ');
+    return { lead, picks: picksFor(primary), note: notes || undefined };
 }
