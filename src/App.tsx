@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { Closing, FileCard, Link, usePath } from './kit';
 import { BrandSeal } from './Brand';
+import { useReveal } from './useReveal';
 import { CATS, CAT_LABEL, FREE_OVER, PRODUCTS, SHIPPING, money, type Product } from './data';
 
 import mascot from './photos/mascot.jpg';
@@ -43,7 +44,7 @@ function discount(p: Product) {
     return p.was ? Math.round((1 - p.price / p.was) * 100) : 0;
 }
 
-function Icon({ name }: { name: 'bag' | 'search' | 'truck' | 'cash' | 'return' | 'clock' | 'back' }) {
+function Icon({ name }: { name: 'bag' | 'search' | 'truck' | 'cash' | 'return' | 'clock' | 'back' | 'plus' | 'minus' }) {
     const paths: Record<string, React.ReactNode> = {
         bag: (
             <>
@@ -84,6 +85,8 @@ function Icon({ name }: { name: 'bag' | 'search' | 'truck' | 'cash' | 'return' |
             </>
         ),
         back: <path d="M14 6l-6 6 6 6" />,
+        plus: <path d="M12 6v12M6 12h12" />,
+        minus: <path d="M6 12h12" />,
     };
     return (
         <svg
@@ -131,7 +134,7 @@ function Tile({ p }: { p: Product }) {
     return (
         <Link to={'/product/' + p.id} className="yoka-tile">
             <div className="yoka-fig">
-                <img src={p.photo} alt={p.alt} loading="lazy" />
+                <img src={p.photo} alt={p.alt} loading="lazy" decoding="async" />
                 {off > 0 ? (
                     <span className="yoka-off">خصم {off}%</span>
                 ) : (
@@ -213,6 +216,54 @@ function Home() {
 
             <Header />
 
+
+
+            <section className="yoka-hero">
+                <figure className="yoka-herofig" key={slide}>
+                    <img src={s.art} alt={s.alt} fetchPriority="high" decoding="async" />
+                </figure>
+                <div className="yoka-herotext">
+                    <span className="yoka-eyebrow">YOKA STORE · مجموعة مختارة</span>
+                    <h1 className="yoka-display">
+                        {s.title[0]}
+                        <br />
+                        <em>{s.title[1]}</em>
+                    </h1>
+                    <p className="yoka-lede">{s.lede}</p>
+                    <button type="button" className="yoka-cta yoka-cta-lg" onClick={() => goCat(s.cat)}>
+                        {s.cta}
+                    </button>
+                </div>
+                <div className="yoka-dots" role="group" aria-label="البانرات">
+                    <button
+                        type="button"
+                        className="yoka-dotnav"
+                        aria-label="البانر السابق"
+                        onClick={() => setSlide((n) => (n === 0 ? SLIDES.length - 1 : n - 1))}
+                    >
+                        <Icon name="back" />
+                    </button>
+                    {SLIDES.map((_, i) => (
+                        <button
+                            key={i}
+                            type="button"
+                            className="yoka-dot"
+                            aria-label={'البانر ' + (i + 1)}
+                            aria-pressed={i === slide}
+                            onClick={() => setSlide(i)}
+                        />
+                    ))}
+                    <button
+                        type="button"
+                        className="yoka-dotnav yoka-dotnext"
+                        aria-label="البانر التالي"
+                        onClick={() => setSlide((n) => (n + 1) % SLIDES.length)}
+                    >
+                        <Icon name="back" />
+                    </button>
+                </div>
+            </section>
+
             <div className="yoka-search">
                 <Icon name="search" />
                 <input
@@ -249,50 +300,7 @@ function Home() {
                 </button>
             </nav>
 
-            <section className="yoka-hero">
-                <figure className="yoka-herofig">
-                    <img src={s.art} alt={s.alt} />
-                </figure>
-                <div className="yoka-herotext">
-                    <h1>
-                        {s.title[0]} <em>{s.title[1]}</em>
-                    </h1>
-                    <p className="yoka-lede">{s.lede}</p>
-                    <button type="button" className="yoka-cta" onClick={() => goCat(s.cat)}>
-                        {s.cta}
-                    </button>
-                </div>
-                <div className="yoka-dots" role="group" aria-label="البانرات">
-                    <button
-                        type="button"
-                        className="yoka-dotnav"
-                        aria-label="البانر السابق"
-                        onClick={() => setSlide((n) => (n === 0 ? SLIDES.length - 1 : n - 1))}
-                    >
-                        <Icon name="back" />
-                    </button>
-                    {SLIDES.map((_, i) => (
-                        <button
-                            key={i}
-                            type="button"
-                            className="yoka-dot"
-                            aria-label={'البانر ' + (i + 1)}
-                            aria-pressed={i === slide}
-                            onClick={() => setSlide(i)}
-                        />
-                    ))}
-                    <button
-                        type="button"
-                        className="yoka-dotnav yoka-dotnext"
-                        aria-label="البانر التالي"
-                        onClick={() => setSlide((n) => (n + 1) % SLIDES.length)}
-                    >
-                        <Icon name="back" />
-                    </button>
-                </div>
-            </section>
-
-            <ul className="yoka-trust">
+            <ul className="yoka-trust" data-reveal="up">
                 {TRUST.map((t) => (
                     <li key={t.title}>
                         <span className="yoka-trustico">
@@ -306,14 +314,25 @@ function Home() {
                 ))}
             </ul>
 
-            <section className="yoka-sec">
+            <section className="yoka-band" data-reveal="up">
+                <img src={flatlayArt} alt="منتجات مكياج وسكين كير على قماش كريمي" loading="lazy" decoding="async" />
+                <div className="yoka-bandtext">
+                    <span className="yoka-eyebrow yoka-eyebrow-light">الروتين اليومي</span>
+                    <p className="yoka-bandline">بشرة مرتاحة تبدأ من حاجتين: حاجة بتنضّف، وحاجة بترطّب.</p>
+                    <button type="button" className="yoka-cta yoka-cta-ghost yoka-cta-light" onClick={() => goCat('skincare')}>
+                        شوف سكين كير
+                    </button>
+                </div>
+            </section>
+
+            <section className="yoka-sec" data-reveal="up">
                 <div className="yoka-sechead">
                     <h2 className="yoka-h2">تسوّق حسب القسم</h2>
                 </div>
                 <div className="yoka-circles">
                     {CIRCLES.map((c) => (
                         <button key={c.cat} type="button" className="yoka-circle" onClick={() => goCat(c.cat)}>
-                            <img src={c.photo} alt="" />
+                            <img src={c.photo} alt="" loading="lazy" decoding="async" />
                             <span>{c.label}</span>
                         </button>
                     ))}
@@ -321,7 +340,7 @@ function Home() {
             </section>
 
             {q.trim() === '' && cat === 'all' && (
-                <section className="yoka-sec">
+                <section className="yoka-sec" data-reveal="up">
                     <div className="yoka-sechead">
                         <h2 className="yoka-h2">الأكثر مبيعاً</h2>
                         <span className="yoka-sub">{best.length} منتجات</span>
@@ -334,7 +353,7 @@ function Home() {
                 </section>
             )}
 
-            <section className="yoka-sec" id="yoka-all">
+            <section className="yoka-sec" id="yoka-all" data-reveal="up">
                 <div className="yoka-sechead">
                     <h2 className="yoka-h2">{q.trim() || cat !== 'all' ? 'نتايج البحث' : 'كل المنتجات'}</h2>
                     <span className="yoka-sub">
@@ -343,7 +362,7 @@ function Home() {
                 </div>
                 {shown.length === 0 ? (
                     <div className="yoka-empty">
-                        <img src={mascot} alt="" />
+                        <img src={mascot} alt="" loading="lazy" decoding="async" />
                         <p className="yoka-emptytitle">مفيش حاجة بالاسم ده</p>
                         <p className="yoka-lede">جرّب كلمة تانية، أو شيل الفلتر وشوف كل المنتجات.</p>
                         <button
@@ -364,6 +383,12 @@ function Home() {
                         ))}
                     </div>
                 )}
+            </section>
+
+            <section className="yoka-brandband" data-reveal="up">
+                <BrandSeal size={104} />
+                <p className="yoka-brandband-line">منتجات مختارة، أسعار مكتوبة، وشحن واضح من أول صفحة.</p>
+                <span className="yoka-brandband-word">YOKA STORE</span>
             </section>
 
             <div className="yoka-closewrap">
@@ -410,13 +435,15 @@ function ProductPage({ id }: { id: string }) {
 
             <div className="yoka-product">
                 <figure className="yoka-pfig">
-                    <img src={product.photo} alt={product.alt} />
+                    <div className="yoka-pstage">
+                        <img src={product.photo} alt={product.alt} fetchPriority="high" decoding="async" />
+                    </div>
                     {off > 0 && <span className="yoka-off yoka-off-big">خصم {off}%</span>}
                 </figure>
 
-                <div className="yoka-pinfo">
+                <div className="yoka-pinfo" data-reveal="up">
                     <span className="yoka-eyebrow">{CAT_LABEL[product.cat]}</span>
-                    <h1 className="yoka-ptitle">{product.name}</h1>
+                    <h1 className="yoka-ptitle yoka-display">{product.name}</h1>
                     <div className="yoka-priceline yoka-priceline-big">
                         <span className="yoka-now">
                             {money(product.price)} <i>ج.م</i>
@@ -453,11 +480,11 @@ function ProductPage({ id }: { id: string }) {
                     <div className="yoka-buyrow">
                         <div className="yoka-qty">
                             <button type="button" aria-label="قلل الكمية" onClick={() => setQty((n) => Math.max(1, n - 1))}>
-                                −
+                                <Icon name="minus" />
                             </button>
                             <span>{qty}</span>
                             <button type="button" aria-label="زيد الكمية" onClick={() => setQty((n) => n + 1)}>
-                                +
+                                <Icon name="plus" />
                             </button>
                         </div>
                         <button
@@ -522,13 +549,13 @@ function ProductPage({ id }: { id: string }) {
                 </div>
             </div>
 
-            <section className="yoka-sec">
+            <section className="yoka-sec" data-reveal="up">
                 <h2 className="yoka-h2">عن المنتج</h2>
                 <p className="yoka-lede">{product.long}</p>
             </section>
 
             {similar.length > 0 && (
-                <section className="yoka-sec">
+                <section className="yoka-sec" data-reveal="up">
                     <div className="yoka-sechead">
                         <h2 className="yoka-h2">منتجات مشابهة</h2>
                         <Link to="/" className="yoka-sub">
@@ -584,7 +611,7 @@ function CartPage() {
 
             {rows.length === 0 ? (
                 <div className="yoka-empty">
-                    <img src={mascot} alt="" />
+                    <img src={mascot} alt="" loading="lazy" decoding="async" />
                     <p className="yoka-emptytitle">السلة فاضية لسه</p>
                     <p className="yoka-lede">اختار حاجة من المتجر، وهتلاقيها هنا.</p>
                     <Link to="/" className="yoka-cta">
@@ -596,7 +623,7 @@ function CartPage() {
                     <ul className="yoka-lines">
                         {rows.map(({ line, product }) => (
                             <li key={lineKey(line.id, line.variant)} className="yoka-line">
-                                <img src={product.photo} alt={product.alt} />
+                                <img src={product.photo} alt={product.alt} loading="lazy" decoding="async" />
                                 <div>
                                     <div className="yoka-brandline">{CAT_LABEL[product.cat]}</div>
                                     <div className="yoka-lname">{product.name}</div>
@@ -612,7 +639,7 @@ function CartPage() {
                                             aria-label={'قلل ' + product.name}
                                             onClick={() => cart.setQty(line.id, line.variant, line.qty - 1)}
                                         >
-                                            −
+                                            <Icon name="minus" />
                                         </button>
                                         <span>{line.qty}</span>
                                         <button
@@ -620,7 +647,7 @@ function CartPage() {
                                             aria-label={'زيد ' + product.name}
                                             onClick={() => cart.setQty(line.id, line.variant, line.qty + 1)}
                                         >
-                                            +
+                                            <Icon name="plus" />
                                         </button>
                                     </div>
                                     <button
@@ -661,7 +688,7 @@ function CartPage() {
 
                     {placed ? (
                         <div className="yoka-done">
-                            <img src={mascot} alt="" />
+                            <img src={mascot} alt="" loading="lazy" decoding="async" />
                             <p className="yoka-emptytitle">دي نسخة تجريبية</p>
                             <p className="yoka-lede">
                                 مفيش دفع حقيقي ومفيش أوردر اتسجل. لما المتجر يبقى شغال، الزرار ده هو اللي هيفتح الدفع.
@@ -690,10 +717,21 @@ function CartPage() {
 
 function View() {
     const path = usePath();
-    if (path === '/cart') return <CartPage />;
-    const match = /^\/product\/([^/?#]+)/.exec(path);
-    if (match) return <ProductPage id={match[1]} />;
-    return <Home />;
+    useReveal(path);
+
+    let page = <Home />;
+    if (path === '/cart') page = <CartPage />;
+    else {
+        const match = /^\/product\/([^/?#]+)/.exec(path);
+        if (match) page = <ProductPage id={match[1]} />;
+    }
+
+    // keyed on the path so every navigation replays the page entrance
+    return (
+        <div className="yoka-route" key={path}>
+            {page}
+        </div>
+    );
 }
 
 export function App() {

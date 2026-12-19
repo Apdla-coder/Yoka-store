@@ -1019,3 +1019,533 @@ body {
     outline: 2px solid var(--rose);
     outline-offset: 2px;
 }
+
+/* ==========================================================================
+   v2 — editorial layer
+   Bigger type, one image per section, quiet motion.
+   Every animation here is opacity/transform only, so it stays on the
+   compositor: no scroll listeners, no measuring, no layout per frame.
+   ========================================================================== */
+
+/* page entrance: replayed on every route change (the wrapper is keyed) */
+.yoka-route {
+    animation: yoka-page 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes yoka-page {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 12px, 0);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+/* display type */
+.yoka-display {
+    font-size: clamp(34px, 10.5vw, 76px);
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+    font-weight: 800;
+    margin: 0;
+}
+.yoka-hero h1.yoka-display {
+    font-size: clamp(36px, 11.5vw, 82px);
+    color: #fff;
+}
+.yoka-hero h1.yoka-display em {
+    color: #ffd7e2;
+    font-style: normal;
+}
+.yoka-sec .yoka-h2 {
+    font-size: clamp(25px, 6.8vw, 42px);
+    line-height: 1.12;
+    letter-spacing: -0.015em;
+}
+.yoka-ptitle.yoka-display {
+    font-size: clamp(30px, 8.6vw, 58px);
+    margin: 6px 0 0;
+}
+
+/* header sits still while the page moves under it */
+.yoka-head {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: #fdfcfb;
+    margin: 0 -24px;
+    padding: 12px 24px;
+}
+
+/* ---- hero: one image, then the type lifting off it ---- */
+.yoka-hero {
+    position: relative;
+    display: block;
+    height: auto;
+    margin: 0 -24px;
+    background: #fdfcfb;
+}
+.yoka-hero::after {
+    display: none;
+}
+.yoka-herofig {
+    position: relative;
+    inset: auto;
+    margin: 0;
+    overflow: hidden;
+    background: var(--cream);
+}
+.yoka-herofig img {
+    display: block;
+    width: 100%;
+    height: min(58svh, 460px);
+    min-height: 0;
+    aspect-ratio: auto;
+    object-fit: cover;
+    object-position: 50% 44%;
+    animation:
+        yoka-hero-in 1.5s cubic-bezier(0.2, 0.7, 0.2, 1) both,
+        yoka-drift 26s ease-in-out 1.5s infinite alternate;
+}
+@keyframes yoka-hero-in {
+    from {
+        opacity: 0;
+        transform: scale(1.1);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+@keyframes yoka-drift {
+    from {
+        transform: scale(1) translate3d(0, 0, 0);
+    }
+    to {
+        transform: scale(1.05) translate3d(0, -1.6%, 0);
+    }
+}
+.yoka-herotext {
+    position: relative;
+    z-index: 2;
+    max-width: none;
+    margin: -44px 20px 0;
+    padding: 26px 2px 0;
+    background: #fdfcfb;
+    border-radius: 26px 26px 0 0;
+}
+.yoka-herotext > * {
+    animation: yoka-rise 0.85s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.yoka-herotext > *:nth-child(1) {
+    animation-delay: 0.1s;
+}
+.yoka-herotext > *:nth-child(2) {
+    animation-delay: 0.22s;
+}
+.yoka-herotext > *:nth-child(3) {
+    animation-delay: 0.34s;
+}
+.yoka-herotext > *:nth-child(4) {
+    animation-delay: 0.46s;
+}
+@keyframes yoka-rise {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 18px, 0);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+.yoka-hero h1.yoka-display {
+    color: var(--plum);
+    margin-top: 10px;
+}
+.yoka-hero h1.yoka-display em {
+    color: var(--rose);
+    font-style: normal;
+}
+.yoka-hero .yoka-lede {
+    color: var(--ds-ink-2);
+    font-size: 15px;
+    line-height: 1.9;
+    margin: 14px 0 0;
+    max-width: 36ch;
+}
+.yoka-cta-lg {
+    min-height: 54px;
+    padding: 15px 26px;
+    border-radius: 999px;
+    font-size: 15px;
+    margin-top: 20px;
+}
+.yoka-hero .yoka-dots {
+    position: relative;
+    z-index: 2;
+    justify-content: flex-start;
+    padding: 22px 22px 6px;
+}
+.yoka-hero .yoka-dot {
+    background: #dcc3cd;
+}
+.yoka-hero .yoka-dot[aria-pressed='true'] {
+    background: var(--plum);
+}
+.yoka-hero .yoka-dotnav {
+    color: var(--plum);
+    border-color: #e6d2da;
+}
+
+/* ---- the trust row: quiet, hairline, no boxes ---- */
+.yoka-trust {
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    margin-top: 26px;
+    background: transparent;
+    border: 0;
+    border-top: 1px solid var(--ds-hairline);
+    border-radius: 0;
+}
+.yoka-trust li {
+    background: transparent;
+    padding: 16px 12px 16px 0;
+    border-bottom: 1px solid var(--ds-hairline);
+}
+.yoka-trustico {
+    background: transparent;
+    color: var(--plum);
+    width: 22px;
+    height: 22px;
+}
+.yoka-trust b {
+    font-size: 12.5px;
+}
+.yoka-trust i {
+    font-size: 11px;
+}
+
+/* ---- section rhythm ---- */
+.yoka-sec {
+    margin-top: 64px;
+}
+.yoka-sec .yoka-sechead {
+    padding-bottom: 4px;
+}
+.yoka-sec .yoka-sub {
+    font-size: 12.5px;
+    letter-spacing: 0.02em;
+}
+
+/* ---- editorial band: one image, one line ---- */
+.yoka-band {
+    position: relative;
+    margin: 64px -24px 0;
+    overflow: hidden;
+    background: #2b1a20;
+}
+.yoka-band img {
+    display: block;
+    width: 100%;
+    height: min(70svh, 520px);
+    object-fit: cover;
+    object-position: 50% 50%;
+}
+.yoka-band::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgb(43 26 32 / 0.9) 0%, rgb(43 26 32 / 0.35) 55%, rgb(43 26 32 / 0.05) 85%);
+    pointer-events: none;
+}
+.yoka-bandtext {
+    position: absolute;
+    inset: auto 0 0 0;
+    z-index: 2;
+    padding: 22px;
+    color: #fff;
+}
+.yoka-bandline {
+    font-size: clamp(23px, 6.4vw, 42px);
+    line-height: 1.18;
+    letter-spacing: -0.015em;
+    font-weight: 800;
+    margin: 10px 0 18px;
+    max-width: 22ch;
+}
+.yoka-cta-light {
+    background: transparent;
+    color: #fff;
+    border: 1px solid rgb(255 255 255 / 0.55);
+}
+
+/* ---- the seal as a mark, not a decoration ---- */
+.yoka-brandband {
+    margin: 64px -24px 0;
+    padding: 56px 24px 60px;
+    background: var(--plum);
+    color: #fbf5f1;
+    display: grid;
+    justify-items: center;
+    gap: 18px;
+    text-align: center;
+}
+.yoka-brandband .yoka-seal {
+    color: #fbf5f1;
+}
+.yoka-brandband-line {
+    margin: 0;
+    font-size: clamp(18px, 4.8vw, 24px);
+    font-weight: 700;
+    line-height: 1.6;
+    max-width: 26ch;
+}
+.yoka-page .yoka-brandband-word {
+    font-family: 'YokaWordmark', 'Times New Roman', serif !important;
+    font-size: 12px;
+    letter-spacing: 0.42em;
+    text-indent: 0.42em;
+    color: rgb(251 245 241 / 0.72);
+}
+
+/* ---- product cards: bigger, quieter, more air ---- */
+.yoka-grid {
+    gap: 30px 14px;
+    margin-top: 20px;
+}
+.yoka-strip {
+    gap: 14px;
+    margin-top: 20px;
+}
+.yoka-tile .yoka-fig {
+    border-radius: 18px;
+    aspect-ratio: 4 / 5;
+    background: linear-gradient(180deg, #fff, var(--cream));
+}
+.yoka-tile .yoka-fig img {
+    transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.yoka-tile:hover .yoka-fig img {
+    transform: scale(1.035);
+}
+.yoka-tile .yoka-name {
+    font-size: 14.5px;
+    font-weight: 700;
+    line-height: 1.5;
+    margin-top: 10px;
+}
+.yoka-tile .yoka-brandline {
+    margin-top: 10px;
+    letter-spacing: 0.08em;
+}
+.yoka-tile .yoka-priceline {
+    margin-top: 6px;
+}
+
+/* ---- category circles ---- */
+.yoka-circles {
+    gap: 14px;
+    margin-top: 20px;
+}
+.yoka-circle img {
+    border: 0;
+    box-shadow: 0 0 0 1px #f0dfe6;
+}
+.yoka-circle span {
+    font-size: 13px;
+}
+
+/* ---- product page ---- */
+.yoka-product {
+    gap: 24px;
+    margin-top: 18px;
+}
+.yoka-product .yoka-pfig {
+    margin-inline: -24px;
+    border-radius: 0;
+    background: linear-gradient(180deg, #fff 0%, var(--cream) 100%);
+    overflow: hidden;
+}
+.yoka-pstage {
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+}
+.yoka-pstage img {
+    display: block;
+    width: 100%;
+    height: auto;
+    animation: yoka-prod-in 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes yoka-prod-in {
+    from {
+        opacity: 0;
+        transform: scale(1.07);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+.yoka-product .yoka-pinfo {
+    padding-top: 4px;
+}
+.yoka-product .yoka-eyebrow {
+    letter-spacing: 0.14em;
+}
+.yoka-priceline-big .yoka-now {
+    font-size: 26px;
+}
+
+/* ---- reveals: one class toggle, transition only ---- */
+@media (prefers-reduced-motion: no-preference) {
+    [data-reveal] {
+        opacity: 0;
+        transform: translate3d(0, 24px, 0);
+        transition:
+            opacity 0.75s cubic-bezier(0.2, 0.7, 0.2, 1),
+            transform 0.75s cubic-bezier(0.2, 0.7, 0.2, 1);
+    }
+    [data-reveal].is-in {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@media (min-width: 720px) {
+    .yoka-head {
+        margin: 0 -36px;
+        padding: 14px 36px;
+    }
+    .yoka-hero {
+        margin: 0 -36px;
+    }
+    .yoka-herofig img {
+        height: min(62vh, 560px);
+    }
+    .yoka-herotext {
+        margin: -56px 44px 0;
+        padding: 40px 2px 0;
+    }
+    .yoka-hero .yoka-dots {
+        padding: 28px 44px 8px;
+    }
+    .yoka-band {
+        margin: 96px -36px 0;
+    }
+    .yoka-band img {
+        height: min(64vh, 600px);
+    }
+    .yoka-bandtext {
+        padding: 44px;
+    }
+    .yoka-brandband {
+        margin: 96px -36px 0;
+        padding: 88px 36px 92px;
+        gap: 24px;
+    }
+    .yoka-sec {
+        margin-top: 96px;
+    }
+    .yoka-trust {
+        grid-template-columns: repeat(4, 1fr);
+    }
+    .yoka-trust li {
+        border-bottom: 0;
+        border-inline-start: 1px solid var(--ds-hairline);
+        padding: 18px 18px;
+    }
+    .yoka-trust li:first-child {
+        border-inline-start: 0;
+    }
+    .yoka-product {
+        grid-template-columns: 1.08fr 0.92fr;
+        gap: 56px;
+        align-items: start;
+    }
+    .yoka-product .yoka-pfig {
+        position: sticky;
+        top: 92px;
+        margin-inline: 0;
+        border-radius: 24px;
+    }
+    .yoka-pstage img {
+        max-height: 640px;
+        object-fit: cover;
+    }
+    .yoka-tile .yoka-name {
+        font-size: 15px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .yoka-route,
+    .yoka-herofig img,
+    .yoka-herotext > *,
+    .yoka-pstage img {
+        animation: none !important;
+    }
+}
+
+/* ---- v2 shell: one cream field, wide on desktop ---- */
+html,
+body {
+    background: #fbf5f1;
+}
+.yoka-page {
+    background: #fbf5f1;
+}
+.file-card {
+    background: #fbf5f1;
+}
+.yoka-herotext {
+    background: #fbf5f1;
+}
+.yoka-hero {
+    background: #fbf5f1;
+}
+@media (min-width: 1100px) {
+    .file-card {
+        max-width: 1280px;
+        padding-inline: 48px;
+    }
+    .yoka-hero {
+        margin-inline: -48px;
+    }
+    .yoka-note {
+        margin-inline: -48px;
+        padding-inline: 48px;
+    }
+    .yoka-herotext {
+        margin-inline: 64px;
+    }
+    .yoka-hero .yoka-dots {
+        padding-inline: 64px;
+    }
+}
+
+/* ---- v2 refinements ---- */
+.yoka-was {
+    color: #b6a2ab;
+    text-decoration-thickness: 1px;
+    text-decoration-color: #b6a2ab;
+    text-decoration-skip-ink: auto;
+}
+.yoka-priceline-big .yoka-was {
+    font-size: 12.5px;
+    letter-spacing: 0.01em;
+}
+.yoka-page .yoka-qty button {
+    font-family: system-ui, -apple-system, 'Segoe UI', Arial, sans-serif !important;
+    font-size: 19px;
+    font-weight: 500;
+    display: grid;
+    place-items: center;
+}
+@media (min-width: 900px) {
+    .yoka-circle img {
+        max-width: 224px;
+    }
+}
