@@ -486,7 +486,7 @@ export function ProductPage({ id }: { id: string }) {
             <div className="rk-note">نسخة تجريبية · المنتجات والأسعار والتفاصيل هنا مؤقتة</div>
             <Head />
             <section
-                className="rk-product"
+                className="rk-pdp"
                 style={
                     {
                         '--field': p.colorway.field || FALLBACK_FIELD,
@@ -495,38 +495,38 @@ export function ProductPage({ id }: { id: string }) {
                     } as React.CSSProperties
                 }
             >
-                <div className="rk-pstage">
-                    <div className="rk-pdisc" aria-hidden="true" />
-                    <Tile src={p.render} alt={p.alt} />
-                    <span className="rk-vig rk-vig-dark" aria-hidden="true" />
+                <div className="rk-pdp-top">
+                    <Link to="/" className="rk-pdp-back">
+                        → المتجر
+                    </Link>
+                    <span className="rk-pdp-cat">{p.catLabel}</span>
                 </div>
 
-                <div className="rk-pg">
-                    <nav className="rk-pg-crumb" aria-label="المسار">
-                        <Link to="/">الرئيسية</Link>
-                        <span>/</span>
-                        <Link to="/shop">{p.catLabel}</Link>
-                    </nav>
+                <div className="rk-pdp-card rk-pdp-gal">
+                    <div className="rk-pdp-img">
+                        <Tile src={p.render || p.photo} alt={p.alt} />
+                    </div>
+                </div>
 
-                    <h1 className="rk-pg-name">{p.name}</h1>
-
-                    <div className="rk-pg-price">
-                        <b>{money(p.price)}</b>
-                        <i>ج.م</i>
+                <div className="rk-pdp-card">
+                    <h1 className="rk-pdp-name">{p.name}</h1>
+                    <div className="rk-pdp-pricerow">
+                        <span className="rk-pdp-price">
+                            {money(p.price)} <i>ج.م</i>
+                        </span>
                         {p.was && (
-                            <s>
-                                <b>{money(p.was)}</b>
-                                <i>ج.م</i>
+                            <s className="rk-pdp-was">
+                                {money(p.was)} ج.م
                             </s>
                         )}
-                        {p.was && (
-                            <em className="rk-pg-off">خصم {Math.round((1 - p.price / p.was) * 100)}%</em>
-                        )}
+                        {p.was && <em className="rk-pdp-off">خصم {Math.round((1 - p.price / p.was) * 100)}%</em>}
                     </div>
+                </div>
 
-                    <div className="rk-pg-row">
-                        <span className="rk-pg-lab">{p.variantLabel || 'الحجم'}</span>
-                        <div className="rk-pg-vars" role="group" aria-label={p.variantLabel || 'الحجم'}>
+                {variants.length > 1 && (
+                    <div className="rk-pdp-card">
+                        <p className="rk-pdp-lab">{p.variantLabel || 'الحجم'}</p>
+                        <div className="rk-pdp-vars" role="group" aria-label={p.variantLabel || 'الحجم'}>
                             {variants.map((v) => (
                                 <button
                                     key={v}
@@ -539,23 +539,50 @@ export function ProductPage({ id }: { id: string }) {
                             ))}
                         </div>
                     </div>
+                )}
 
-                    <div className="rk-pg-row">
-                        <span className="rk-pg-lab">الكمية</span>
-                        <div className="rk-pg-qty">
-                            <button type="button" aria-label="قلل الكمية" onClick={() => setQty((n) => Math.max(1, n - 1))}>
-                                <Ico name="minus" />
-                            </button>
-                            <span>{qty}</span>
-                            <button type="button" aria-label="زيد الكمية" onClick={() => setQty((n) => n + 1)}>
-                                <Ico name="plus" />
-                            </button>
+                <div className="rk-pdp-card">
+                    <div className="rk-pdp-rows">
+                        {p.facts
+                            .filter((f) => f.label !== 'الحجم' && f.value !== p.size)
+                            .map((f) => (
+                                <div className="rk-pdp-r" key={f.label}>
+                                    <span>{f.label}</span>
+                                    <b>{f.value}</b>
+                                </div>
+                            ))}
+                        <div className="rk-pdp-r">
+                            <span>الشحن</span>
+                            <b>
+                                {SHIPPING} ج.م · مجاني فوق {FREE_OVER} ج.م
+                            </b>
+                        </div>
+                        <div className="rk-pdp-r">
+                            <span>الدفع</span>
+                            <b>عند الاستلام أو بالكارت</b>
+                        </div>
+                        <div className="rk-pdp-r">
+                            <span>الكمية</span>
+                            <span className="rk-pdp-qty">
+                                <button type="button" aria-label="قلل الكمية" onClick={() => setQty((n) => Math.max(1, n - 1))}>
+                                    <Ico name="minus" />
+                                </button>
+                                <span>{qty}</span>
+                                <button type="button" aria-label="زيد الكمية" onClick={() => setQty((n) => n + 1)}>
+                                    <Ico name="plus" />
+                                </button>
+                            </span>
                         </div>
                     </div>
+                </div>
 
+                <div className="rk-pdp-buy">
+                    <span className="rk-pdp-buyprice">
+                        {money(p.price * qty)} <i>ج.م</i>
+                    </span>
                     <button
                         type="button"
-                        className="rk-pg-cta"
+                        className="rk-pdp-cta"
                         onClick={() => {
                             cart.add(p.id, variant, qty);
                             go('/cart');
@@ -564,29 +591,11 @@ export function ProductPage({ id }: { id: string }) {
                         <span>ضيف للسلة</span>
                         <Ico name="bag" />
                     </button>
+                </div>
 
-                    <p className="rk-pg-short">{p.short}</p>
-
-                    <ul className="rk-pg-facts">
-                        {p.facts
-                            .filter((f) => f.label !== 'الحجم' && f.value !== p.size)
-                            .map((f) => (
-                                <li key={f.label}>
-                                    <span>{f.label}</span>
-                                    <b>{f.value}</b>
-                                </li>
-                            ))}
-                        <li>
-                            <span>الشحن</span>
-                            <b>{SHIPPING} ج.م · مجاني فوق {FREE_OVER} ج.م</b>
-                        </li>
-                        <li>
-                            <span>الدفع</span>
-                            <b>عند الاستلام أو بالكارت</b>
-                        </li>
-                    </ul>
-
-                    <p className="rk-pg-long">{p.long}</p>
+                <div className="rk-pdp-copy">
+                    <p className="rk-pdp-short">{p.short}</p>
+                    <p className="rk-pdp-long">{p.long}</p>
                 </div>
             </section>
 
