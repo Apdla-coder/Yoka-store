@@ -1,0 +1,14 @@
+import puppeteer from 'puppeteer-core';
+const B = process.env.B, OUT = process.env.OUT, SEL = process.env.SEL || '.rk-win';
+const b = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox','--disable-dev-shm-usage'], headless: 'new' });
+const p = await b.newPage();
+await p.setViewport({ width: 390, height: 844, deviceScaleFactor: 2 });
+await p.goto(B + '/?cb=' + Math.random(), { waitUntil: 'domcontentloaded' });
+await p.evaluate(() => document.fonts.ready);
+await new Promise(r => setTimeout(r, 1800));
+const y = await p.evaluate((s) => { const e = document.querySelector(s); return e ? e.getBoundingClientRect().top + window.scrollY : null; }, SEL);
+await p.evaluate((yy) => window.scrollTo(0, yy - 20), y);
+await new Promise(r => setTimeout(r, 900));
+await p.screenshot({ path: OUT });
+console.log('shot', OUT, 'y', y);
+await b.close();

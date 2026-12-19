@@ -3289,26 +3289,30 @@
     inset: 0;
     overflow: hidden;
     pointer-events: none;
-    z-index: 3;
+    z-index: 6;
 }
 .rk-snow i {
     position: absolute;
-    top: -8%;
+    top: -6%;
     border-radius: 50%;
-    background: rgb(251 245 241 / 0.9);
-    box-shadow: 0 0 6px rgb(251 245 241 / 0.35);
-    filter: blur(0.2px);
-    animation-name: rk-snow-fall;
+    background: #fbf5f1;
+    animation-name: rk-flake;
     animation-timing-function: linear;
     animation-iteration-count: infinite;
     will-change: transform;
 }
-@keyframes rk-snow-fall {
+.rk-snow .f1 {
+    filter: blur(0.5px);
+}
+.rk-snow .f3 {
+    box-shadow: 0 0 9px rgb(251 245 241 / 0.5);
+}
+@keyframes rk-flake {
     from {
-        transform: translate3d(0, -10%, 0);
+        transform: translate3d(0, -28px, 0);
     }
     to {
-        transform: translate3d(6px, 780px, 0);
+        transform: translate3d(12px, 106svh, 0);
     }
 }
 .rk-h2-line {
@@ -3457,4 +3461,129 @@
         flex: 0 0 23%;
         max-width: none;
     }
+}
+
+/* ---------- ثيم الشتاء والكريسماس ----------
+   مفتاح واحد: theme. ولما يكون مقفول مفيش ولا عنصر من اللي تحت بيترسم. */
+.rk-xmas-hero {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    pointer-events: none;
+}
+.rk-xmas-hero > svg,
+.rk-xmas-hero > span {
+    position: absolute;
+    display: block;
+}
+.rk-xmas-ground {
+    left: 0;
+    right: 0;
+    bottom: 30%;
+    height: 200px;
+    background: radial-gradient(72% 100% at 50% 100%, rgb(251 245 241 / 0.12), rgb(251 245 241 / 0) 72%);
+}
+.rk-xmas-tree {
+    left: -18px;
+    bottom: 40%;
+    filter: drop-shadow(0 10px 14px rgb(20 2 8 / 0.35));
+}
+.rk-xmas-santa {
+    right: 2px;
+    bottom: 40%;
+    filter: drop-shadow(0 8px 12px rgb(20 2 8 / 0.35));
+}
+.rk-xmas-gifts {
+    left: 64px;
+    bottom: 40%;
+    display: flex;
+    align-items: flex-end;
+    gap: 1px;
+    filter: drop-shadow(0 8px 10px rgb(20 2 8 / 0.3));
+}
+
+/* القسم الهدايا: كرات معلّقة من الحد وعلب جانب الكلام */
+.rk-win.is-xmas {
+    position: relative;
+    overflow: hidden;
+    padding-top: 58px;
+    background: linear-gradient(180deg, #174a35 0%, #103b29 100%);
+    border-top: 1px solid rgb(217 169 74 / 0.6);
+    border-bottom: 1px solid rgb(217 169 74 / 0.5);
+}
+.rk-win.is-xmas .rk-win-kick {
+    color: #f0cf87;
+    opacity: 0.95;
+}
+.rk-win.is-xmas .rk-win-title {
+    color: #fbf5f1;
+}
+.rk-win.is-xmas .rk-win-body {
+    color: rgb(251 245 241 / 0.8);
+}
+.rk-win.is-xmas .rk-win-card {
+    border-color: rgb(217 169 74 / 0.35);
+}
+.rk-win-baubles {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 0;
+    pointer-events: none;
+}
+.rk-win-baubles svg {
+    position: absolute;
+    top: 0;
+}
+.rk-bb1 {
+    left: 14px;
+}
+.rk-bb2 {
+    left: 44px;
+}
+.rk-bb3 {
+    left: 76px;
+}
+.rk-bb4 {
+    left: 112px;
+}
+.rk-win-copy {
+    display: grid;
+    gap: 4px;
+}
+.rk-win.is-xmas .rk-win-head {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 4px 14px;
+}
+.rk-win-art {
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+}
+.rk-win-tag,
+.rk-gift-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+}
+
+/* زينة رأس صفحة المتجر */
+.rk-shop-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.rk-shop-orn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0;
+}
+.rk-orn-bauble {
+    margin-inline-start: -6px;
+}
+.rk-empty-art {
+    display: block;
+    margin: 0 auto 6px;
 }

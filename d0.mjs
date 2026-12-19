@@ -1,0 +1,12 @@
+import puppeteer from 'puppeteer-core';
+const B = process.env.B || 'http://127.0.0.1:8099/Yoka-store';
+const b = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox','--disable-dev-shm-usage'], headless: 'new' });
+const p = await b.newPage();
+await p.setViewport({ width: 390, height: 844, deviceScaleFactor: 2 });
+await p.goto(B + '/?cb=' + Math.random(), { waitUntil: 'domcontentloaded' });
+await p.evaluate(() => document.fonts.ready);
+await new Promise(r => setTimeout(r, 1600));
+const s = await p.evaluate(() => ({ flakes: document.querySelectorAll('.rk-snow i').length, scene: document.querySelectorAll('.rk-xmas-hero').length, win: !!document.querySelector('.rk-win.is-xmas') }));
+console.log('DEFAULT', JSON.stringify(s));
+await p.screenshot({ path: process.env.OUT || '/downloads/logo/D0-default.png' });
+await b.close();

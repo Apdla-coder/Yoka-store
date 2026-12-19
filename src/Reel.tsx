@@ -16,6 +16,7 @@ import { BUDGETS, GOALS, SKINS, consult, detect, replyTo, type Budget, type Conc
 import { askModel, compose, modelReady, read, type Turn } from './advisor';
 import { AdminPage } from './admin';
 import { useContent } from './data/content';
+import { Bauble, Gift, GiftCluster, HangingBaubles, ShopOrn, StarIcon, useXmas } from './xmas';
 
 import mascot from './photos/mascot.jpg';
 import flatlay from './photos/flatlay.jpg';
@@ -198,6 +199,7 @@ function Editorial() {
 
 export function Shop() {
     const { products, cats } = useCatalogue();
+    const xmas = useXmas();
     const [cat, setCat] = useState<string>('all');
     const [q, setQ] = useState('');
     const [sort, setSort] = useState<'featured' | 'asc' | 'desc'>('featured');
@@ -219,8 +221,11 @@ export function Shop() {
             <Head />
 
             <section className="rk-shop">
-                <header className="rk-shop-head">
-                    <h1 className="rk-shop-h">المتجر</h1>
+                <header className={'rk-shop-head' + (xmas ? ' is-xmas' : '')}>
+                    <div className="rk-shop-title">
+                        <h1 className="rk-shop-h">المتجر</h1>
+                        {xmas ? <ShopOrn /> : null}
+                    </div>
                     <span className="rk-caps" aria-live="polite">
                         {rows.length} {rows.length === 1 ? 'منتج' : 'منتجات'}
                     </span>
@@ -405,7 +410,12 @@ export function Home() {
                     {money(p.price)} <i>ج.م</i>
                 </span>
             </span>
-            {gifts.has(p.id) ? <span className="rk-gift-tag">هدية</span> : null}
+            {gifts.has(p.id) ? (
+                <span className="rk-gift-tag">
+                    <StarIcon s={10} fill="#6e2438" />
+                    هدية
+                </span>
+            ) : null}
         </Link>
     );
 
@@ -416,6 +426,7 @@ export function Home() {
                 copy={{
                     ...content.hero,
                     snow: content.seasonal.on && content.seasonal.snow,
+                    theme: content.seasonal.theme,
                     line: content.seasonal.on ? content.seasonal.heroLine : '',
                 }}
             />
@@ -465,6 +476,7 @@ export function Home() {
                     items={content.seasonal.ids.map((id) => ({ id, note: '' }))}
                     products={products}
                     gifts={gifts}
+                    theme={content.seasonal.theme}
                 />
             ) : null,
         sealband: (
@@ -530,23 +542,29 @@ function Winter({
     items,
     products,
     gifts,
+    theme,
 }: {
     title: string;
     body: string;
     items: { id: string; note: string }[];
     products: { id: string; slug: string; name: string; price: number; render?: string; photo?: string; alt: string }[];
     gifts: Set<string>;
+    theme?: boolean;
 }) {
     const rows = items
         .map((it) => ({ it, p: products.find((x) => x.id === it.id) }))
         .filter((r): r is { it: { id: string; note: string }; p: NonNullable<(typeof products)[number]> } => Boolean(r.p));
     if (rows.length === 0) return null;
     return (
-        <section className="rk-win" aria-label={title || 'أجواء الشتاء'}>
+        <section className={'rk-win' + (theme ? ' is-xmas' : '')} aria-label={title || 'أجواء الشتاء'}>
+            {theme ? <HangingBaubles /> : null}
             <div className="rk-win-head">
-                <span className="rk-win-kick">أجواء الشتاء</span>
-                <h2 className="rk-win-title">{title || 'هدايا الشتا'}</h2>
-                {body ? <p className="rk-win-body">{body}</p> : null}
+                <div className="rk-win-copy">
+                    <span className="rk-win-kick">أجواء الشتاء</span>
+                    <h2 className="rk-win-title">{title || 'هدايا الشتا'}</h2>
+                    {body ? <p className="rk-win-body">{body}</p> : null}
+                </div>
+                {theme ? <GiftCluster /> : null}
             </div>
             <div className="rk-win-row">
                 {rows.map(({ it, p }, i) => (
@@ -559,7 +577,12 @@ function Winter({
                             <span className="rk-win-price">{money(p.price)} ج.م</span>
                             {it.note ? <span className="rk-win-note">{it.note}</span> : null}
                         </span>
-                        {gifts.has(p.id) ? <span className="rk-win-tag">هدية</span> : null}
+                        {gifts.has(p.id) ? (
+                            <span className="rk-win-tag">
+                                <StarIcon s={10} fill="#6e2438" />
+                                هدية
+                            </span>
+                        ) : null}
                     </Link>
                 ))}
             </div>
@@ -693,6 +716,7 @@ function Strip({
 /* ---------- wishlist ---------- */
 
 function WishlistPage() {
+    const xmasWish = useXmas();
     const { products, loading } = useCatalogue();
     const wish = useWishlist();
     const saved = products.filter((p) => wish.ids.includes(p.id));
@@ -709,6 +733,7 @@ function WishlistPage() {
 
                 {saved.length === 0 ? (
                     <div className="rk-wish-empty">
+                        {xmasWish ? <Bauble h={54} tone="pine" className="rk-empty-art" /> : null}
                         <p>مفيش حاجة محفوظة لسه.</p>
                         <span>دوس على القلب في أي منتج وهتلاقيه هنا.</span>
                         <Link to="/shop" className="rk-wish-btn">
@@ -1061,6 +1086,7 @@ function ProductPage({ id }: { id: string }) {
 /* ---------- cart, as a panel over the page ---------- */
 
 export function CartPanel() {
+    const xmasCart = useXmas();
     const cart = useCart();
     const { byId } = useCatalogue();
     const [placed, setPlaced] = useState(false);
@@ -1093,6 +1119,7 @@ export function CartPanel() {
 
                 {rows.length === 0 ? (
                     <div className="rk-pempty">
+                        {xmasCart ? <Gift h={52} tone="pine" className="rk-empty-art" /> : null}
                         <img src={mascot} alt="" loading="lazy" decoding="async" />
                         <p className="rk-pemptytitle">السلة فاضية لسه</p>
                         <p className="rk-plede">اختار حاجة من المتجر، وهتلاقيها هنا.</p>

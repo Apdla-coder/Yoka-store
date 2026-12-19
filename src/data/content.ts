@@ -19,6 +19,8 @@ export type Seasonal = {
     heroLine: string;
     giftIds: string[];
     ribbon: boolean;
+    // الثيم الكامل: بابا نويل والشجرة والهدايا
+    theme: boolean;
 };
 
 export type Content = {
@@ -49,7 +51,7 @@ export const DEFAULTS: Content = {
     hidden: [],
     bestsellers: { title: 'من المتجر', ids: [] },
     offers: { on: false, title: 'عروض الأسبوع', items: [] },
-    seasonal: { on: false, title: '', body: '', ids: [], snow: false, heroLine: '', giftIds: [], ribbon: false },
+    seasonal: { on: false, title: '', body: '', ids: [], snow: false, heroLine: '', giftIds: [], ribbon: false, theme: false },
 };
 
 const merge = (row: Record<string, unknown>): Content => {

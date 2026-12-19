@@ -887,6 +887,21 @@ function ContentTab({
                 </label>
                 <Picker ids={content.seasonal.ids} names={names} onChange={(ids) => setContent({ ...content, seasonal: { ...content.seasonal, ids } })} />
 
+                <h2 style={{ marginTop: 8 }}>ثيم الشتاء والكريسماس</h2>
+                <label className="rk-adm-check">
+                    <input
+                        type="checkbox"
+                        checked={content.seasonal.theme}
+                        onChange={(e) =>
+                            setContent({
+                                ...content,
+                                seasonal: { ...content.seasonal, theme: e.target.checked, snow: e.target.checked ? true : content.seasonal.snow },
+                            })
+                        }
+                    />
+                    <span>شغّل الثيم كله (تلج، شجرة، بابا نويل، هدايا، كرات)</span>
+                </label>
+                <p className="rk-adm-note">لما تقفله المتجر بيرجع زي ما هو بالظبط. اللمسات اللي تحت تقدر تشيلها واحدة واحدة.</p>
                 <h2 style={{ marginTop: 8 }}>لمسة الشتاء</h2>
                 <label className="rk-adm-check">
                     <input type="checkbox" checked={content.seasonal.snow} onChange={(e) => setContent({ ...content, seasonal: { ...content.seasonal, snow: e.target.checked } })} />
