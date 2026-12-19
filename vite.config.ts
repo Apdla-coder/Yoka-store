@@ -2,7 +2,7 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
 export default defineConfig({
-    base: './',
+    base: '/Yoka-store/',
     plugins: [react()],
     build: {
         // The built site is committed to docs/ so GitHub Pages can serve it

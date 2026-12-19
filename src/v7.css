@@ -1268,3 +1268,57 @@
         margin: 0 auto;
     }
 }
+
+/* ---------- v9.3: product page primary action + desktop composition ----------
+   The CTA was plum on the product's own plum field, so it sank into it.
+   Cream on plum text, same treatment as the hero pill, holds on all five
+   field colours (rose, orange, green, gold, blue) and reads as the one
+   primary action on the page. */
+.rk-pg-cta {
+    background: #fbf5f1;
+    color: #8c2a4a;
+    box-shadow: 0 12px 28px rgb(24 12 19 / 0.24);
+}
+.rk-pg-cta:active {
+    transform: translateY(1px);
+}
+
+/* Desktop: the field is the page, not a stripe. Full-bleed field, product on
+   the left, copy on the right, the same relationship the hero uses at 1440. */
+@media (min-width: 900px) {
+    .yoka-page .rk-product {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        grid-template-areas: 'info stage';
+        gap: 0 64px;
+        max-width: none;
+        width: 100%;
+        margin: 0;
+        padding: 0 max(32px, calc((100vw - 1180px) / 2)) 72px;
+        align-items: center;
+    }
+    .yoka-page .rk-pstage {
+        grid-area: stage;
+        order: 0;
+        width: 100%;
+        max-width: none;
+        max-height: none;
+        aspect-ratio: auto;
+        height: min(76svh, 700px);
+        margin: 0;
+        background: none;
+    }
+    .yoka-page .rk-pstage img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
+    .yoka-page .rk-pg {
+        grid-area: info;
+        width: 100%;
+        max-width: 520px;
+        margin: 0;
+        justify-self: start;
+        align-self: center;
+    }
+}
