@@ -244,6 +244,14 @@ export function ProductPage({ id }: { id: string }) {
             </nav>
 
             <section className="rk-product">
+                <div className="rk-phead">
+                    <h1 className="rk-pname">{p.name}</h1>
+                    <p className="rk-pspec">
+                        {CAT_LABEL[p.cat]} · {p.size}
+                        {p.was ? ' · خصم ' + Math.round((1 - p.price / p.was) * 100) + '%' : ''}
+                    </p>
+                </div>
+
                 <div className="rk-pstage">
                     <div className="rk-pdisc" aria-hidden="true" />
                     <img src={p.photo} alt={p.alt} fetchPriority="high" decoding="async" />
@@ -251,12 +259,6 @@ export function ProductPage({ id }: { id: string }) {
                 </div>
 
                 <div className="rk-pinfo">
-                    <h1 className="rk-pname">{p.name}</h1>
-                    <p className="rk-pspec">
-                        {CAT_LABEL[p.cat]} · {p.size}
-                        {p.was ? ' · خصم ' + Math.round((1 - p.price / p.was) * 100) + '%' : ''}
-                    </p>
-
                     <div className="rk-pdots" role="group" aria-label={p.variantLabel || 'الحجم'}>
                         {variants.map((v) => (
                             <button key={v} type="button" aria-pressed={variant === v} onClick={() => setVariant(v)}>
