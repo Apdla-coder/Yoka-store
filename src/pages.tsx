@@ -139,7 +139,7 @@ export const DOCS: Doc[] = [
     },
 ];
 
-const LINKS: { to: string; label: string }[] = [
+export const LINKS: { to: string; label: string }[] = [
     { to: '/about', label: 'من إحنا' },
     { to: '/returns', label: 'الاستبدال والاسترجاع' },
     { to: '/shipping', label: 'الشحن والتوصيل' },
@@ -176,13 +176,6 @@ export function StorePage({ slug }: { slug: string }) {
                     </section>
                 ))}
             </div>
-            <nav className="rk-doclinks" aria-label="صفحات المتجر">
-                {LINKS.filter((l) => l.to !== doc.slug).map((l) => (
-                    <Link key={l.to} to={l.to}>
-                        {l.label}
-                    </Link>
-                ))}
-            </nav>
             <Closing>دي واجهة تجريبية بس: المنتجات والأسعار مؤقتة، ومفيش دفع ولا أوردر حقيقي.</Closing>
         </main>
     );

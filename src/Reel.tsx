@@ -6,6 +6,7 @@ import { useReveal } from './useReveal';
 import { useCart } from './cart';
 import { CheckoutPage } from './checkout';
 import { StorePage, DOCS } from './pages';
+import { Footer } from './footer';
 import { FREE_OVER, SHIPPING, money, toView } from './data';
 import { useCatalogue, useProduct } from './data/useCatalogue';
 
@@ -313,6 +314,21 @@ export function Shop() {
                 </div>
             </section>
 
+            <section className="rk-hcards" aria-label="قبل ما تشتري">
+                <Link to="/about" className="rk-hcard">
+                    <b>من إحنا</b>
+                    <span>سبع منتجات مختارة، والكاتالوج بيكبر بالراحة.</span>
+                </Link>
+                <Link to="/shipping" className="rk-hcard">
+                    <b>الشحن والتوصيل</b>
+                    <span>لكل المحافظات، من 2 لـ 5 أيام، ومجاني فوق 600 ج.م.</span>
+                </Link>
+                <Link to="/faq" className="rk-hcard">
+                    <b>الأسئلة الشائعة</b>
+                    <span>الدفع، الاستبدال، وكل حاجة بتتسأل قبل الشراء.</span>
+                </Link>
+            </section>
+
             <div className="rk-close">
                 <Closing>دي واجهة تجريبية بس: المنتجات والأسعار مؤقتة، ومفيش دفع ولا أوردر حقيقي.</Closing>
             </div>
@@ -420,6 +436,21 @@ export function Home() {
                     </li>
                 ))}
             </ul>
+
+            <section className="rk-hcards" aria-label="قبل ما تشتري">
+                <Link to="/about" className="rk-hcard">
+                    <b>من إحنا</b>
+                    <span>سبع منتجات مختارة، والكاتالوج بيكبر بالراحة.</span>
+                </Link>
+                <Link to="/shipping" className="rk-hcard">
+                    <b>الشحن والتوصيل</b>
+                    <span>لكل المحافظات، من 2 لـ 5 أيام، ومجاني فوق 600 ج.م.</span>
+                </Link>
+                <Link to="/faq" className="rk-hcard">
+                    <b>الأسئلة الشائعة</b>
+                    <span>الدفع، الاستبدال، وكل حاجة بتتسأل قبل الشراء.</span>
+                </Link>
+            </section>
 
             <div className="rk-close">
                 <Closing>دي واجهة تجريبية بس: المنتجات والأسعار مؤقتة، ومفيش دفع ولا أوردر حقيقي.</Closing>
@@ -601,6 +632,21 @@ export function ProductPage({ id }: { id: string }) {
                 </div>
             </section>
 
+            <section className="rk-hcards" aria-label="قبل ما تشتري">
+                <Link to="/about" className="rk-hcard">
+                    <b>من إحنا</b>
+                    <span>سبع منتجات مختارة، والكاتالوج بيكبر بالراحة.</span>
+                </Link>
+                <Link to="/shipping" className="rk-hcard">
+                    <b>الشحن والتوصيل</b>
+                    <span>لكل المحافظات، من 2 لـ 5 أيام، ومجاني فوق 600 ج.م.</span>
+                </Link>
+                <Link to="/faq" className="rk-hcard">
+                    <b>الأسئلة الشائعة</b>
+                    <span>الدفع، الاستبدال، وكل حاجة بتتسأل قبل الشراء.</span>
+                </Link>
+            </section>
+
             <div className="rk-close">
                 <Closing>دي واجهة تجريبية بس: المنتجات والأسعار مؤقتة، ومفيش دفع ولا أوردر حقيقي.</Closing>
             </div>
@@ -747,6 +793,7 @@ export function View() {
     return (
         <div className="rk-route" key={path}>
             {page}
+            {path === '/checkout' ? null : <Footer path={path} />}
         </div>
     );
 }
