@@ -1305,8 +1305,8 @@ body {
 .yoka-page .yoka-brandband-word {
     font-family: 'YokaWordmark', 'Times New Roman', serif !important;
     font-size: 12px;
-    letter-spacing: 0.42em;
-    text-indent: 0.42em;
+    letter-spacing: 0.36em;
+    text-indent: 0.36em;
     color: rgb(251 245 241 / 0.72);
 }
 
@@ -2909,5 +2909,190 @@ body {
     }
     .rk-herofoot {
         padding: 60px 40px 32px;
+    }
+}
+
+/* ================= v6: opening hook, hero entrance, draggable hero ================= */
+
+.rk-hero {
+    touch-action: pan-y;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.rk-track {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: flex;
+    direction: ltr;
+    will-change: transform;
+    transition: transform 0.62s cubic-bezier(0.22, 0.9, 0.2, 1);
+}
+.rk-track.is-held {
+    transition: none;
+}
+.rk-slide {
+    position: relative;
+    flex: 0 0 100%;
+    height: 100%;
+    overflow: hidden;
+}
+.rk-slide .rk-stage {
+    pointer-events: none;
+}
+
+/* the curtain: a short opening moment before the hero settles */
+.rk-intro {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    display: grid;
+    place-items: center;
+    background: radial-gradient(120% 90% at 50% 38%, #33172200 0%, #331722 0%, var(--field) 58%, #0b0508 100%);
+    color: var(--cream);
+}
+.rk-intro-in {
+    display: grid;
+    justify-items: center;
+    gap: 13px;
+    padding: 0 24px;
+    text-align: center;
+}
+.rk-intro-mark {
+    display: block;
+    color: var(--cream);
+    opacity: 0.92;
+}
+.rk-intro-word {
+    font-family: var(--display, inherit);
+    font-size: 13px;
+    letter-spacing: 0.42em;
+    text-indent: 0.42em;
+    opacity: 0.85;
+}
+.rk-intro-word i {
+    font-style: normal;
+    opacity: 0.5;
+    margin-inline-start: 0.7em;
+}
+.rk-intro-rule {
+    display: block;
+    width: 148px;
+    height: 1px;
+    background: rgb(251 245 241 / 0.55);
+}
+.rk-intro-sub {
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    opacity: 0.45;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .rk-intro {
+        animation: rk-curtain 0.66s cubic-bezier(0.72, 0, 0.2, 1) 1.16s both;
+    }
+    .rk-intro-mark {
+        animation: rk-mark-in 0.85s cubic-bezier(0.16, 0.9, 0.24, 1) 0.08s both;
+    }
+    .rk-intro-word {
+        animation: rk-fade-up 0.7s cubic-bezier(0.16, 0.9, 0.24, 1) 0.34s both;
+    }
+    .rk-intro-rule {
+        transform: scaleX(0);
+        animation: rk-rule 0.85s cubic-bezier(0.2, 0.85, 0.2, 1) 0.46s both;
+    }
+    .rk-intro-sub {
+        animation: rk-fade-up 0.7s cubic-bezier(0.16, 0.9, 0.24, 1) 0.62s both;
+    }
+
+    .rk-word span,
+    .rk-word em {
+        animation: rk-line-in 0.62s cubic-bezier(0.16, 0.9, 0.24, 1) both;
+    }
+    .rk-word em {
+        animation-delay: 0.07s;
+    }
+    .rk-hero-boot .rk-word span {
+        animation-delay: 1.5s;
+    }
+    .rk-hero-boot .rk-word em {
+        animation-delay: 1.58s;
+    }
+    .rk-hero-boot .rk-stage {
+        animation: rk-hero-stage 1.05s cubic-bezier(0.16, 0.9, 0.24, 1) 1.3s both;
+    }
+    .rk-hero-boot .rk-stage::before {
+        animation: rk-bloom 1.2s ease-out 1.34s both;
+    }
+    .rk-hero-boot .rk-herofoot {
+        animation: rk-hero-foot 0.72s cubic-bezier(0.16, 0.9, 0.24, 1) 1.72s both;
+    }
+    .rk-hero-boot .rk-dots {
+        animation: rk-hero-foot 0.72s cubic-bezier(0.16, 0.9, 0.24, 1) 1.86s both;
+    }
+}
+
+@keyframes rk-curtain {
+    to {
+        transform: translateY(-101%);
+    }
+}
+@keyframes rk-mark-in {
+    from {
+        opacity: 0;
+        transform: scale(0.82) rotate(-6deg);
+    }
+    to {
+        opacity: 0.92;
+        transform: none;
+    }
+}
+@keyframes rk-fade-up {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+}
+@keyframes rk-rule {
+    to {
+        transform: scaleX(1);
+    }
+}
+@keyframes rk-line-in {
+    from {
+        opacity: 0;
+        transform: translateY(0.15em);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+@keyframes rk-hero-stage {
+    from {
+        opacity: 0;
+        transform: translateX(-50%) translateY(7%) scale(1.09);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0) scale(1);
+    }
+}
+@keyframes rk-bloom {
+    from {
+        opacity: 0;
+        transform: scale(0.7);
+    }
+}
+@keyframes rk-hero-foot {
+    from {
+        opacity: 0;
+        transform: translateY(14px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
     }
 }
