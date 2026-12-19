@@ -104,7 +104,7 @@ export const products: Product[] = [
             { url: renderBlush, alt: 'علبة بلاشر بودرة وردي على ستاند', role: 'render' },
             { url: blushPhoto, alt: 'بلاشر بودرة مفتوح بلون وردي دافي', role: 'photo' },
         ],
-        colorway: {field: '#4E5323', fieldDeep: '#282B0E', ink: '#C6D08A', glow: '#D8E39A'},
+        colorway: {field: '#8A3E52', fieldDeep: '#431523', ink: '#E7B6C3', glow: '#F0C6D0'},
         variantLabel: 'الدرجة',
         variants: [
             { id: 'rose', label: 'ورد فاتح', stock: 9 },
