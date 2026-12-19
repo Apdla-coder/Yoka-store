@@ -6,7 +6,7 @@
 import type { OrderDraft } from '../checkout';
 
 const URL = 'https://pzzurpnmcreiulrokqih.supabase.co';
-const KEY = 'sb_publishable_MeGwp37l-VgqvDCgRbz8pA_99RYl2x0';
+const KEY = 'sb_publishable_MeGwp37lV-gqvDCgRbz8pA_99RYl2x0';
 
 const post = (path: string, body: unknown) =>
     fetch(`${URL}/rest/v1/${path}?apikey=${encodeURIComponent(KEY)}`, {

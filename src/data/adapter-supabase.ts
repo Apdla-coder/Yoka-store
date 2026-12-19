@@ -13,7 +13,7 @@ import { products as seed } from './products';
 import { type CatalogueSource, type Product, type ProductQuery } from './schema';
 
 const URL = 'https://pzzurpnmcreiulrokqih.supabase.co';
-const KEY = 'sb_publishable_MeGwp37l-VgqvDCgRbz8pA_99RYl2x0';
+const KEY = 'sb_publishable_MeGwp37lV-gqvDCgRbz8pA_99RYl2x0';
 const TIMEOUT_MS = 2500;
 
 type Row = {

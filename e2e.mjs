@@ -17,7 +17,7 @@ let js='';
 for (let i=0;i<12;i++){
   await p.goto(B + '/checkout/?cb=' + Math.random(), { waitUntil: 'networkidle0' });
   js = await p.evaluate(()=>[...performance.getEntriesByType('resource')].map(r=>r.name).filter(n=>/index-.*\.js/.test(n)).map(n=>n.split('/').pop()).join(','));
-  if (js.includes('GHbTYj-B')) break;
+  if (js.includes('CQqI81Dh')) break;
   await new Promise(r=>setTimeout(r,5000));
 }
 console.log('LIVE JS:', js);

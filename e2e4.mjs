@@ -22,7 +22,16 @@ await p.evaluateOnNewDocument(() => {
         }
     };
 });
+p.on('request', (r) => { if (r.url().includes('/rest/v1/orders') && r.method() === 'POST') { console.log('POSTDATA', JSON.stringify((r.postData() || '').slice(0, 120))); console.log('HEADERS', JSON.stringify(r.headers())); } });
 await p.setViewport({ width: 390, height: 844 });
+let js='';
+for (let i=0;i<12;i++){
+  await p.goto(B + '/checkout/?cb=' + Math.random(), { waitUntil: 'networkidle0' });
+  js = await p.evaluate(()=>[...performance.getEntriesByType('resource')].map(r=>r.name).filter(n=>/index-.*\.js/.test(n)).map(n=>n.split('/').pop()).join(','));
+  if (js.includes('CQqI81Dh')) break;
+  await new Promise(r=>setTimeout(r,5000));
+}
+console.log('LIVE JS:', js);
 await p.goto(B + '/product/cream/?cb=' + Math.random(), { waitUntil: 'networkidle0' });
 await p.evaluate(() => document.fonts.ready);
 await p.evaluate(() => { [...document.querySelectorAll('button')].find((e) => e.textContent.includes('ضيف للسلة')).click(); });
