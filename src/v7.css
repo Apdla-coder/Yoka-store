@@ -3793,6 +3793,8 @@
     pointer-events: none;
 }
 .rk-route.is-xmas {
+    min-height: 100vh;
+    min-height: 100dvh;
     background-color: #fbf5f1;
     background-image: linear-gradient(rgb(251 245 241 / 0.5), rgb(251 245 241 / 0.5)), url('./photos/bg-linen-tile.webp');
     background-size: 100% 100%, 200px 200px;

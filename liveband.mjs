@@ -1,0 +1,12 @@
+import puppeteer from 'puppeteer-core';
+const b=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox','--disable-dev-shm-usage'],headless:'new'});
+const p=await b.newPage(); await p.setViewport({width:390,height:844,deviceScaleFactor:2});
+await p.goto('https://apdla-coder.github.io/Yoka-store/?cb='+Math.random(),{waitUntil:'networkidle2'});
+await new Promise(r=>setTimeout(r,1400));
+const el=await p.evaluate(()=>{const e=document.querySelector('.rk-win.is-xmas'); const r=e.getBoundingClientRect(); return {y:r.top+window.scrollY};});
+await p.evaluate(y=>window.scrollTo(0,y-30), el.y);
+await new Promise(r=>setTimeout(r,800));
+await p.screenshot({path:'/downloads/chars/L-band.png'});
+const tree=await p.evaluate(()=>{const i=document.querySelector('.rk-win-art-photo img'); return i?[i.naturalWidth,i.naturalHeight]:null;});
+console.log('tree loaded', JSON.stringify(tree));
+await b.close();
