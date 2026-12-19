@@ -927,7 +927,7 @@ export function CartPanel() {
                         {placed ? (
                             <div className="rk-pdone">
                                 <b>دي نسخة تجريبية</b>
-                                <p className="rk-plede">مفيش دفع حقيقي ومفيش أوردر اتسجل.</p>
+                                <p className="rk-plede">مفيش دفع حقيقي، والأوردر بيتسجل كتجربة بس.</p>
                                 <Link to="/" className="rk-pill rk-pill-dark">
                                     ارجع للمتجر
                                 </Link>

@@ -118,7 +118,7 @@ export function CheckoutPage() {
                     </p>
                     <div className="rk-conote">
                         <b>دي نسخة تجريبية</b>
-                        <p>مفيش دفع حقيقي ومفيش أوردر اتبعت لأي مكان. البيانات اللي كتبتها محفوظة على جهازك بس.</p>
+                        <p>مفيش دفع حقيقي. الأوردر ده اتسجل كطلب تجريبي عشان نجرّب الشكل، ومش هيتنفذ ولا هيتبعت منه حاجة.</p>
                     </div>
                     <Link to="/shop" className="rk-pill rk-pill-dark">
                         كمّل تسوّق
@@ -220,7 +220,7 @@ export function CheckoutPage() {
                         </button>
                     </div>
                     <p className="rk-conote rk-conote-sm">
-                        <b>نسخة تجريبية</b> — مفيش دفع حقيقي ومفيش أوردر بيتسجل.
+                        <b>نسخة تجريبية</b> — مفيش دفع حقيقي، والأوردر بيتسجل كتجربة بس.
                     </p>
                 </section>
             )}
