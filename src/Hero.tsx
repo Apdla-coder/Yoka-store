@@ -3,6 +3,7 @@ import { Link } from './kit';
 import { money } from './data';
 import { Snow } from './xmas';
 import { HeroPine } from './xmasphoto';
+import { HeroTrim } from './xmastrim';
 
 export type HeroSlide = {
     id: string;
@@ -273,7 +274,10 @@ export function Hero({ slides, copy }: { slides: HeroSlide[]; copy?: Partial<Her
                             data-word={sl.word}
                             aria-hidden="true"
                         >
-                            {sl.word}
+                            <span className="rk-h2-word-t">
+                                {sl.word}
+                                {copy?.theme ? <HeroTrim /> : null}
+                            </span>
                         </div>
 
                         <div

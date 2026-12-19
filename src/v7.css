@@ -3658,3 +3658,57 @@
     background-position: center, center 40%;
     background-repeat: no-repeat, no-repeat;
 }
+
+/* كاركترز الثيم على الحروف */
+.rk-h2-word-t {
+    position: relative;
+    display: inline-block;
+}
+.rk-trim {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+.rk-trim-santa {
+    position: absolute;
+    right: 1.5%;
+    top: 0;
+    width: clamp(54px, 16vw, 76px);
+    height: auto;
+    transform: rotate(2deg);
+    filter: drop-shadow(0 8px 12px rgb(30 4 14 / 0.35));
+}
+.rk-trim-gift {
+    position: absolute;
+    left: 0;
+    top: 62%;
+    width: clamp(40px, 12vw, 54px);
+    height: auto;
+    filter: drop-shadow(0 10px 14px rgb(30 4 14 / 0.32));
+}
+.rk-trim-sway {
+    transform-box: view-box;
+    transform-origin: 50% 4%;
+    animation: rk-trim-sway 6s ease-in-out infinite;
+}
+@keyframes rk-trim-sway {
+    0%, 100% { transform: rotate(-2.6deg); }
+    50% { transform: rotate(2.6deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .rk-trim-sway { animation: none; }
+}
+.rk-win-title {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+}
+.rk-win-title .rk-trim-tree {
+    flex: 0 0 auto;
+    width: clamp(38px, 11vw, 54px);
+    height: auto;
+    margin-bottom: -2px;
+    transform: rotate(-6deg);
+    transform-origin: 50% 100%;
+    filter: drop-shadow(0 6px 8px rgb(6 24 16 / 0.4));
+}

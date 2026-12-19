@@ -18,6 +18,7 @@ import { AdminPage } from './admin';
 import { useContent } from './data/content';
 import { StarIcon, useXmas } from './xmas';
 import bandPhoto from './photos/xmas-band.webp';
+import { TreeLeaning } from './xmastrim';
 
 import mascot from './photos/mascot.jpg';
 import flatlay from './photos/flatlay.jpg';
@@ -562,7 +563,10 @@ function Winter({
             <div className="rk-win-head">
                 <div className="rk-win-copy">
                     <span className="rk-win-kick">أجواء الشتاء</span>
-                    <h2 className="rk-win-title">{title || 'هدايا الشتا'}</h2>
+                    <h2 className="rk-win-title">
+                        {title || 'هدايا الشتا'}
+                        {theme ? <TreeLeaning /> : null}
+                    </h2>
                     {body ? <p className="rk-win-body">{body}</p> : null}
                 </div>
             </div>
