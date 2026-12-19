@@ -142,6 +142,27 @@ export function Home() {
     const cloud = useMemo(() => PRODUCTS.filter((p) => cat === 'all' || p.cat === cat), [cat]);
     const hero = PRODUCTS.find((p) => p.best) || PRODUCTS[0];
 
+    useEffect(() => {
+        const head = document.querySelector('.rk-head');
+        const hero = document.querySelector('.rk-h2');
+        if (!head || !hero) return;
+        let raf = 0;
+        const upd = () => {
+            raf = 0;
+            const over = window.scrollY < hero.getBoundingClientRect().height * 0.55;
+            head.classList.toggle('is-over', over);
+        };
+        const onScroll = () => {
+            if (!raf) raf = requestAnimationFrame(upd);
+        };
+        upd();
+        window.addEventListener('scroll', onScroll, { passive: true });
+        return () => {
+            window.removeEventListener('scroll', onScroll);
+            if (raf) cancelAnimationFrame(raf);
+        };
+    }, []);
+
     const goAll = () => {
         const el = document.getElementById('rk-all');
         if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' });

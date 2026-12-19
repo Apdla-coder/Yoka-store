@@ -1,17 +1,3 @@
-@font-face {
-    font-family: 'YokaWordmark';
-    src: url('./fonts/yoka-wordmark.ttf') format('truetype');
-    font-weight: 400;
-    font-style: normal;
-    font-display: swap;
-}
-@font-face {
-    font-family: 'YokaSub';
-    src: url('./fonts/yoka-sub.ttf') format('truetype');
-    font-weight: 300;
-    font-style: normal;
-    font-display: swap;
-}
 
 :root {
     --ds-page: #fdfcfb;
@@ -72,13 +58,13 @@ body {
     --rose: #b33f63;
     --cream: #fbf5f1;
     --blush: #faeaf0;
-    font-family: 'SF Arabic', 'Geeza Pro', 'Segoe UI', Tahoma, 'Noto Naskh Arabic', 'Noto Sans Arabic', Arial, sans-serif !important;
+    font-family: 'Almarai', system-ui, -apple-system, sans-serif;
     color: var(--ds-ink);
     text-align: start;
     padding-bottom: 8px;
 }
 .yoka-page * {
-    font-family: inherit !important;
+    font-family: inherit;
 }
 .yoka-page svg {
     flex: 0 0 auto;
@@ -136,14 +122,14 @@ body {
 }
 /* the wordmark keeps the logo's own faces (Marcellus + Jost), not the UI stack */
 .yoka-page .yoka-brand span {
-    font-family: 'YokaWordmark', 'Times New Roman', serif !important;
+    font-family: 'Alexandria', 'Almarai', system-ui, sans-serif !important;
     font-weight: 400;
     font-size: 18px;
     letter-spacing: 0.18em;
     text-indent: 0.18em;
 }
 .yoka-page .yoka-brand em {
-    font-family: 'YokaSub', 'Jost', 'Helvetica Neue', sans-serif !important;
+    font-family: 'Almarai', system-ui, sans-serif !important;
     font-weight: 300;
     font-size: 9px;
     letter-spacing: 0.36em;
@@ -1303,7 +1289,7 @@ body {
     max-width: 26ch;
 }
 .yoka-page .yoka-brandband-word {
-    font-family: 'YokaWordmark', 'Times New Roman', serif !important;
+    font-family: 'Alexandria', 'Almarai', system-ui, sans-serif !important;
     font-size: 12px;
     letter-spacing: 0.36em;
     text-indent: 0.36em;
@@ -1539,7 +1525,7 @@ body {
     letter-spacing: 0.01em;
 }
 .yoka-page .yoka-qty button {
-    font-family: system-ui, -apple-system, 'Segoe UI', Arial, sans-serif !important;
+    font-family: 'Almarai', system-ui, sans-serif !important;
     font-size: 19px;
     font-weight: 500;
     display: grid;
@@ -1584,7 +1570,7 @@ body {
 /* tiny caps, used everywhere instead of labels */
 .rk-caps {
     display: block;
-    font-family: 'YokaSub', system-ui, sans-serif;
+    font-family: 'Almarai', system-ui, sans-serif;
     font-size: 10px;
     letter-spacing: 0.22em;
     text-transform: uppercase;
@@ -1623,7 +1609,7 @@ body {
     text-decoration: none;
 }
 .rk-mark span {
-    font-family: 'YokaSub', system-ui, sans-serif;
+    font-family: 'Almarai', system-ui, sans-serif;
     font-size: 11px;
     letter-spacing: 0.34em;
     text-transform: uppercase;
@@ -2068,7 +2054,7 @@ body {
     opacity: 0.82;
 }
 .rk-sealword {
-    font-family: 'YokaSub', system-ui, sans-serif;
+    font-family: 'Almarai', system-ui, sans-serif;
     font-size: clamp(26px, 9vw, 74px);
     letter-spacing: 0.28em;
     text-transform: uppercase;

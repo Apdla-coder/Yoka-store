@@ -33,10 +33,11 @@
     letter-spacing: 0 !important;
 }
 
-/* the Latin logotype keeps its own face */
+/* the Latin logotype: same family, tracked out */
 .yoka-page .rk-mark span,
 .yoka-page .yoka-brandband-word {
-    font-family: 'YokaWordmark', 'Times New Roman', serif !important;
+    font-family: 'Alexandria', 'Almarai', system-ui, sans-serif !important;
+    font-weight: 700 !important;
 }
 
 /* ---------- hero: one colour field per product ---------- */
@@ -83,9 +84,9 @@
 /* the giant word sits behind the product */
 .rk-h2-word {
     position: absolute;
-    left: -12%;
-    right: -12%;
-    top: 30%;
+    left: 0;
+    right: 0;
+    top: 33%;
     z-index: 3;
     text-align: center;
     font-weight: 900;
@@ -124,14 +125,16 @@
 
 .rk-h2-prod {
     position: absolute;
-    left: -10%;
-    right: -10%;
-    bottom: -7%;
+    left: -25%;
+    right: -25%;
+    top: 24%;
+    bottom: auto;
     z-index: 4;
     display: flex;
     justify-content: center;
     will-change: transform;
 }
+.rk-h2-prod canvas,
 .rk-h2-prod img {
     display: block;
     width: 100%;
@@ -531,5 +534,159 @@
     .rk-edit-copy {
         padding: 64px 56px;
         align-self: center;
+    }
+}
+
+
+/* ---------- one type system for the whole page ---------- */
+/* Every legacy stack is gone from the build; this is the only scale. */
+
+.yoka-page {
+    font-family: 'Almarai', system-ui, -apple-system, sans-serif;
+    font-size: 16px;
+    line-height: 1.8;
+    letter-spacing: 0;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* display: headlines, product names, big numbers */
+.yoka-page h1,
+.yoka-page h2,
+.yoka-page h3,
+.yoka-page h4,
+.yoka-page .yoka-h1,
+.yoka-page .yoka-h2,
+.yoka-page .yoka-display,
+.yoka-page .yoka-ptitle,
+.yoka-page .yoka-name,
+.yoka-page .yoka-emptytitle,
+.yoka-page .yoka-off-big,
+.yoka-page .yoka-sechead,
+.yoka-page .rk-ess-h,
+.yoka-page .rk-edit-h {
+    font-family: 'Alexandria', 'Almarai', system-ui, sans-serif;
+    font-weight: 800;
+    letter-spacing: 0;
+    line-height: 1.24;
+    text-wrap: balance;
+}
+
+/* body copy: comfortable on a phone, no clipped descenders */
+.yoka-page p,
+.yoka-page .yoka-lede,
+.yoka-page .yoka-sub,
+.yoka-page .yoka-bandtext,
+.yoka-page .yoka-facts,
+.yoka-page .rk-h2-sub,
+.yoka-page .rk-edit-p {
+    font-family: 'Almarai', system-ui, sans-serif;
+    font-size: 15.5px;
+    line-height: 1.85;
+    letter-spacing: 0;
+}
+
+/* small labels */
+.yoka-page .yoka-eyebrow,
+.yoka-page .yoka-crumb,
+.yoka-page .yoka-varlabel,
+.yoka-page .rk-h2-kicker,
+.yoka-page .rk-edit-kick,
+.yoka-page .rk-ess-note {
+    font-family: 'Almarai', system-ui, sans-serif;
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 0;
+    line-height: 1.5;
+    opacity: 0.8;
+}
+
+/* prices: one numeric treatment everywhere */
+.yoka-page .yoka-price,
+.yoka-page .yoka-lprice,
+.yoka-page .yoka-priceline,
+.yoka-page .yoka-priceline-big,
+.yoka-page .yoka-now,
+.yoka-page .yoka-was,
+.yoka-page .yoka-lname,
+.yoka-page .rk-h2-price,
+.yoka-page .rk-ess-price,
+.yoka-page .rk-edit-link,
+.yoka-page .yoka-cta,
+.yoka-page .yoka-buynow,
+.yoka-page .rk-h2-pill {
+    font-family: 'Almarai', system-ui, sans-serif;
+    font-weight: 700;
+    letter-spacing: 0;
+    font-variant-numeric: tabular-nums;
+}
+
+/* buttons and footer keep the UI face, never a serif */
+.yoka-page button,
+.yoka-page .yoka-navitem,
+.yoka-page .yoka-foot,
+.yoka-page .yoka-linefoot,
+.yoka-page .yoka-trust,
+.yoka-page .yoka-cartbtn,
+.yoka-page .yoka-keepshopping,
+.yoka-page .yoka-remove {
+    font-family: 'Almarai', system-ui, sans-serif;
+    letter-spacing: 0;
+}
+
+
+/* ---------- header: transparent over the hero, slim bar after ---------- */
+.rk-head {
+    background: transparent;
+    backdrop-filter: none;
+    border-bottom: 1px solid transparent;
+    transition:
+        background 0.32s ease,
+        border-color 0.32s ease,
+        padding 0.32s ease,
+        color 0.32s ease;
+}
+.rk-head .rk-mark,
+.rk-head .rk-mark span,
+.rk-head .rk-mark em,
+.rk-head .rk-bag {
+    transition:
+        color 0.32s ease,
+        border-color 0.32s ease,
+        opacity 0.32s ease;
+}
+.rk-head.is-over {
+    background: transparent;
+    backdrop-filter: none;
+    border-bottom-color: transparent;
+    color: #fbf5f1;
+}
+.rk-head.is-over .rk-mark,
+.rk-head.is-over .rk-mark span,
+.rk-head.is-over .rk-mark em,
+.rk-head.is-over .rk-bag {
+    color: #fbf5f1;
+    border-color: rgb(251 245 241 / 0.55);
+}
+.rk-head.is-over .rk-chrome-item {
+    color: rgb(251 245 241 / 0.92);
+}
+.rk-head.is-over .rk-bag b {
+    background: #fbf5f1;
+    color: var(--plum, #8c2a4a);
+}
+.rk-head:not(.is-over) {
+    background: rgb(251 245 241 / 0.94);
+    backdrop-filter: blur(12px) saturate(120%);
+    border-bottom-color: rgb(140 42 74 / 0.14);
+}
+/* the colour field runs behind the header instead of stopping under it */
+.rk-h2 {
+    margin-top: -66px;
+    height: calc(100svh - 38px);
+}
+@media (min-width: 900px) {
+    .rk-h2 {
+        margin-top: -72px;
+        height: calc(100svh - 44px);
     }
 }

@@ -7,6 +7,23 @@ import renderBlush from './photos/render-blush.webp';
 import renderLipstick from './photos/render-lipstick.webp';
 import renderPerfume from './photos/render-perfume.webp';
 
+/* Turntable frames: 12 per product, generated from the stills as a small
+   perspective orbit (see gen-turn.py). Eager slide 1 only; the rest load
+   when their slide becomes active. */
+const TURN = import.meta.glob('./photos/turn/*/*.webp', {
+    eager: true,
+    query: '?url',
+    import: 'default',
+}) as Record<string, string>;
+
+function turnFrames(id: string): string[] {
+    const key = '/turn/' + id + '/';
+    return Object.keys(TURN)
+        .filter((k) => k.indexOf(key) !== -1)
+        .sort()
+        .map((k) => TURN[k]);
+}
+
 export type HeroSlide = {
     id: string;
     word: string;
@@ -16,6 +33,7 @@ export type HeroSlide = {
     price: number;
     name: string;
     render: string;
+    frames: string[];
     alt: string;
     field: string;
     fieldDeep: string;
@@ -35,6 +53,7 @@ export const HERO_SLIDES: HeroSlide[] = [
         price: 275,
         name: 'كريم مرطب ليلي',
         render: renderCream,
+        frames: turnFrames('cream'),
         alt: 'أنبوب كريم مرطب كريمي على ستاند',
         field: '#B8436A',
         fieldDeep: '#6E1636',
@@ -51,6 +70,7 @@ export const HERO_SLIDES: HeroSlide[] = [
         price: 320,
         name: 'سيروم فيتامين سي',
         render: renderSerum,
+        frames: turnFrames('serum'),
         alt: 'زجاجة سيروم بغطاء نحاسي على ستاند',
         field: '#B8791F',
         fieldDeep: '#5E3A05',
@@ -67,6 +87,7 @@ export const HERO_SLIDES: HeroSlide[] = [
         price: 240,
         name: 'بلاشر بودرة',
         render: renderBlush,
+        frames: turnFrames('blush'),
         alt: 'علبة بلاشر بودرة وردي على ستاند',
         field: '#8B9A1E',
         fieldDeep: '#3F4708',
@@ -83,6 +104,7 @@ export const HERO_SLIDES: HeroSlide[] = [
         price: 190,
         name: 'أحمر شفاه مطفي',
         render: renderLipstick,
+        frames: turnFrames('lipstick'),
         alt: 'أحمر شفاه ماروني على ستاند',
         field: '#B03E1C',
         fieldDeep: '#561505',
@@ -99,6 +121,7 @@ export const HERO_SLIDES: HeroSlide[] = [
         price: 480,
         name: 'عطر ورد',
         render: renderPerfume,
+        frames: turnFrames('perfume'),
         alt: 'زجاجة عطر وردية على ستاند',
         field: '#1E5CBE',
         fieldDeep: '#08245C',
@@ -118,6 +141,9 @@ export function Hero() {
     const fields = useRef<(HTMLDivElement | null)[]>([]);
     const prods = useRef<(HTMLDivElement | null)[]>([]);
     const words = useRef<(HTMLDivElement | null)[]>([]);
+    const imgs = useRef<(HTMLCanvasElement | null)[]>([]);
+    const frameAt = useRef<number[]>(new Array(N).fill(0));
+    const pre = useRef<Record<string, HTMLImageElement[]>>({});
 
     const s = useRef({ w: 0, x0: 0, dx: 0, on: false, index: 0, vx: 0, lastX: 0, lastT: 0, raf: 0, moved: 0 });
 
@@ -135,6 +161,95 @@ export function Hero() {
             window.removeEventListener('resize', onResize);
         };
     }, []);
+
+    /* Word fit: size each giant word so it spans the slide without ever
+       cutting a letter. Measured once with the real font, re-measured on
+       resize. No per-frame work. */
+    useEffect(() => {
+        const fit = () => {
+            const vw = root.current ? root.current.clientWidth : window.innerWidth;
+            if (!vw) return;
+            const ctx = document.createElement('canvas').getContext('2d');
+            if (!ctx) return;
+            HERO_SLIDES.forEach((sl, i) => {
+                const el = words.current[i];
+                if (!el) return;
+                ctx.font = '900 100px Alexandria, "Noto Sans Arabic", system-ui, sans-serif';
+                const w100 = ctx.measureText(sl.word).width || 1;
+                const size = Math.min((vw * 0.93) / (w100 / 100), 300);
+                el.style.fontSize = size.toFixed(2) + 'px';
+            });
+        };
+        fit();
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit).catch(() => {});
+        window.addEventListener('resize', fit);
+        return () => window.removeEventListener('resize', fit);
+    }, []);
+
+    /* Turntable: one rAF loop steps the active product's frame sequence on a
+       slow ping-pong, nudged by the drag. Only the active slide's frames are
+       touched, so the other four cost nothing until their slide is shown. */
+    useEffect(() => {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        let raf = 0;
+        const period = 13000;
+        const tick = (now: number) => {
+            const st = s.current;
+            const i = st.index;
+            const frames = HERO_SLIDES[i] ? HERO_SLIDES[i].frames : null;
+            const cv = imgs.current[i];
+            if (frames && frames.length > 1 && cv) {
+                const ph = (now % period) / period;
+                const tri = ph < 0.5 ? ph * 2 : 2 - ph * 2;
+                const nudge = Math.round((st.dx / (st.w || 1)) * 5);
+                const idx = ((Math.round(tri * (frames.length - 1)) + nudge) % frames.length + frames.length) % frames.length;
+                const cache = pre.current[HERO_SLIDES[i].id];
+                const src = cache && cache[idx];
+                if (idx !== frameAt.current[i] && src && src.complete && src.naturalWidth > 0) {
+                    const ctx = cv.getContext('2d');
+                    if (ctx) {
+                        ctx.drawImage(src, 0, 0, cv.width, cv.height);
+                        frameAt.current[i] = idx;
+                    }
+                }
+            }
+            raf = requestAnimationFrame(tick);
+        };
+        raf = requestAnimationFrame(tick);
+        return () => cancelAnimationFrame(raf);
+    }, []);
+
+    /* Preload the active slide's sequence, and the neighbour once it is active. */
+    useEffect(() => {
+        const load = (i: number) => {
+            const sl = HERO_SLIDES[i];
+            if (!sl) return;
+            if (!pre.current[sl.id]) pre.current[sl.id] = [];
+            sl.frames.forEach((u, k) => {
+                if (pre.current[sl.id][k]) return;
+                const im = new Image();
+                im.decoding = 'async';
+                im.src = u;
+                pre.current[sl.id][k] = im;
+            });
+        };
+        const drawFirst = (i: number) => {
+            const cv = imgs.current[i];
+            const sl = HERO_SLIDES[i];
+            if (!cv || !sl) return;
+            const first = pre.current[sl.id] && pre.current[sl.id][0];
+            const ctx = cv.getContext('2d');
+            if (!first || !ctx) return;
+            if (first.complete && first.naturalWidth > 0) ctx.drawImage(first, 0, 0, cv.width, cv.height);
+            else first.addEventListener('load', () => ctx.drawImage(first, 0, 0, cv.width, cv.height), { once: true });
+        };
+        const t = window.setTimeout(() => {
+            load(index);
+            load(index + 1 < N ? index + 1 : 0);
+            drawFirst(index);
+        }, 300);
+        return () => window.clearTimeout(t);
+    }, [index]);
 
     const paint = (dx: number, anim: boolean) => {
         const st = s.current;
@@ -308,6 +423,7 @@ export function Hero() {
                                 words.current[i] = node;
                             }}
                             style={{ color: sl.ink, fontSize: `min(${sl.wv}vw, 205px)` }}
+                            data-word={sl.word}
                             aria-hidden="true"
                         >
                             {sl.word}
@@ -327,7 +443,15 @@ export function Hero() {
                         >
                             <div className="rk-h2-float">
                                 <div className="rk-h2-tilt">
-                                    <img src={sl.render} alt={sl.alt} draggable={false} decoding="async" />
+                                    <canvas
+                                        ref={(node) => {
+                                            imgs.current[i] = node;
+                                        }}
+                                        width={560}
+                                        height={560}
+                                        role="img"
+                                        aria-label={sl.alt}
+                                    />
                                 </div>
                             </div>
                             <span className="rk-h2-shadow" aria-hidden="true" />
