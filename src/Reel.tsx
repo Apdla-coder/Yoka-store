@@ -651,7 +651,11 @@ export function CartPanel() {
 
 export function View() {
     const path = usePath();
-    useReveal(path);
+    // catalogue resolves async, so blocks that only exist once products arrive
+    // (the essentials row) must be re-observed when the data lands; the key
+    // change re-runs the observer and never un-hides anything already shown.
+    const { products: allProducts, categories: allCats } = useCatalogue();
+    useReveal(path + ':' + allProducts.length + ':' + allCats.length);
 
     useEffect(() => {
         if (path !== '/cart') window.scrollTo(0, 0);
