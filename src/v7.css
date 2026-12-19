@@ -3169,6 +3169,7 @@
     padding: 0 20px 4px;
     overflow-x: auto;
     scroll-snap-type: x mandatory;
+    scroll-padding-inline-start: 20px;
     scrollbar-width: none;
 }
 .rk-off-row::-webkit-scrollbar {
@@ -3224,7 +3225,12 @@
 }
 .rk-off-prices s {
     font-size: 11.5px;
-    opacity: 0.65;
+    color: #e9c3d0;
+    opacity: 0.95;
+}
+.rk-off-card.is-lead .rk-off-prices s {
+    color: #6b5560;
+    opacity: 0.8;
 }
 .rk-off-note {
     font-size: 11.5px;
@@ -3260,6 +3266,7 @@
     }
     .rk-off-row {
         padding: 0;
+        scroll-padding-inline-start: 0;
         max-width: 1080px;
         margin: 0 auto;
         width: 100%;
