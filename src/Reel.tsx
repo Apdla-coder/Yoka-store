@@ -958,7 +958,19 @@ function ConsultPage() {
 
     useEffect(() => {
         const el = log.current;
-        if (el) el.scrollTop = el.scrollHeight;
+        if (!el) return;
+        const toEnd = () => {
+            window.scrollTo(0, document.documentElement.scrollHeight);
+        };
+        toEnd();
+        const t = window.setTimeout(toEnd, 160);
+        const inner = el.firstElementChild;
+        const ro = inner ? new ResizeObserver(toEnd) : null;
+        if (inner && ro) ro.observe(inner);
+        return () => {
+            window.clearTimeout(t);
+            ro?.disconnect();
+        };
     }, [msgs, sheet, step]);
 
     const push = (m: Omit<ChatMsg, 'id'>) => setMsgs((v) => [...v, { ...m, id: nextId.current++ }]);
@@ -1045,7 +1057,7 @@ function ConsultPage() {
         <>
             <div className="rk-note">نسخة تجريبية · المستشار مش تشخيص طبي</div>
             <Head />
-            <section className="rk-cons">
+            <section className={"rk-cons" + (sheet ? " is-sheet" : "")}>
                 <div className="rk-cons-top">
                     <Link to="/" className="rk-cons-back">
                         → المتجر
@@ -1058,6 +1070,7 @@ function ConsultPage() {
                 </div>
 
                 <div className="rk-cons-log" ref={log}>
+                    <div className="rk-cons-login">
                     {msgs.map((m) => (
                         <React.Fragment key={m.id}>
                             <div className={'rk-msg ' + (m.who === 'me' ? 'rk-msg-me' : 'rk-msg-bot')}>{m.text}</div>
@@ -1101,6 +1114,7 @@ function ConsultPage() {
                             مش عارفة أكتب؟ جاوبي ٣ أسئلة
                         </button>
                     )}
+                    </div>
                 </div>
 
                 {sheet ? (
