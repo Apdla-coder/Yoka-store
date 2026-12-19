@@ -886,6 +886,26 @@ function ContentTab({
                     <textarea rows={2} value={content.seasonal.body} onChange={(e) => setContent({ ...content, seasonal: { ...content.seasonal, body: e.target.value } })} />
                 </label>
                 <Picker ids={content.seasonal.ids} names={names} onChange={(ids) => setContent({ ...content, seasonal: { ...content.seasonal, ids } })} />
+
+                <h2 style={{ marginTop: 8 }}>لمسة الشتاء</h2>
+                <label className="rk-adm-check">
+                    <input type="checkbox" checked={content.seasonal.snow} onChange={(e) => setContent({ ...content, seasonal: { ...content.seasonal, snow: e.target.checked } })} />
+                    <span>تلج خفيف في الهيرو</span>
+                </label>
+                <label>
+                    <span>سطر الشتاء تحت زرار الهيرو</span>
+                    <input
+                        value={content.seasonal.heroLine}
+                        placeholder="كل حاجة بتوصل مغلّفة، وفيه كارت صغير باسمك"
+                        onChange={(e) => setContent({ ...content, seasonal: { ...content.seasonal, heroLine: e.target.value } })}
+                    />
+                </label>
+                <label className="rk-adm-check">
+                    <input type="checkbox" checked={content.seasonal.ribbon} onChange={(e) => setContent({ ...content, seasonal: { ...content.seasonal, ribbon: e.target.checked } })} />
+                    <span>فيونكة على العرض المميز</span>
+                </label>
+                <h2 style={{ marginTop: 8 }}>منتجات عليها تاج هدية</h2>
+                <Picker ids={content.seasonal.giftIds} names={names} onChange={(giftIds) => setContent({ ...content, seasonal: { ...content.seasonal, giftIds } })} />
                 <div className="rk-adm-actions">
                     <button type="button" className="rk-adm-primary" onClick={() => save('seasonal', content.seasonal)} disabled={busy}>
                         حفظ القسم

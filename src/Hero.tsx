@@ -19,7 +19,22 @@ export type HeroSlide = {
     wv: number;
 };
 
-export type HeroCopy = { kicker: string; title: string; sub: string; cta: string; href: string; ids: string[] };
+export type HeroCopy = { kicker: string; title: string; sub: string; cta: string; href: string; ids: string[]; snow?: boolean; line?: string };
+
+const FLAKES = [
+    { l: 5, d: 0, t: 12, s: 5 },
+    { l: 13, d: 2.4, t: 15, s: 3 },
+    { l: 21, d: 5.1, t: 13, s: 6 },
+    { l: 30, d: 1.2, t: 17, s: 4 },
+    { l: 38, d: 6.3, t: 14, s: 3 },
+    { l: 46, d: 3.6, t: 16, s: 5 },
+    { l: 55, d: 0.6, t: 13, s: 4 },
+    { l: 63, d: 4.4, t: 18, s: 3 },
+    { l: 71, d: 7.2, t: 15, s: 6 },
+    { l: 79, d: 2.1, t: 13, s: 4 },
+    { l: 87, d: 5.8, t: 16, s: 5 },
+    { l: 94, d: 3.1, t: 14, s: 3 },
+];
 
 export function Hero({ slides, copy }: { slides: HeroSlide[]; copy?: Partial<HeroCopy> }) {
     const N = slides.length;
@@ -238,6 +253,23 @@ export function Hero({ slides, copy }: { slides: HeroSlide[]; copy?: Partial<Her
                 ))}
             </div>
 
+            {copy?.snow ? (
+                <div className="rk-snow" aria-hidden="true">
+                    {FLAKES.map((f, i) => (
+                        <i
+                            key={i}
+                            style={{
+                                insetInlineStart: f.l + '%',
+                                animationDelay: '-' + f.d + 's',
+                                animationDuration: f.t + 's',
+                                width: f.s,
+                                height: f.s,
+                            }}
+                        />
+                    ))}
+                </div>
+            ) : null}
+
             <div className="rk-h2-track" ref={track}>
                 {slides.map((sl, i) => (
                     <div className="rk-h2-slide" key={sl.id} aria-hidden={i !== index}>
@@ -256,6 +288,7 @@ export function Hero({ slides, copy }: { slides: HeroSlide[]; copy?: Partial<Her
                                     {money(sl.price)} <i>ج.م</i>
                                 </span>
                             </div>
+                            {copy?.line ? <p className="rk-h2-line">{copy.line}</p> : null}
                         </div>
 
                         <div

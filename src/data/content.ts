@@ -9,7 +9,17 @@ const KEY = 'sb_publishable_MeGwp37lV-gqvDCgRbz8pA_99RYl2x0';
 
 export type HeroCopy = { kicker: string; title: string; sub: string; cta: string; href: string; ids: string[] };
 export type OfferItem = { id: string; note: string };
-export type Seasonal = { on: boolean; title: string; body: string; ids: string[] };
+export type Seasonal = {
+    on: boolean;
+    title: string;
+    body: string;
+    ids: string[];
+    // أجواء الشتاء: كلها مقفولة لحد ما تتفتح من اللوحة
+    snow: boolean;
+    heroLine: string;
+    giftIds: string[];
+    ribbon: boolean;
+};
 
 export type Content = {
     hero: HeroCopy;
@@ -39,7 +49,7 @@ export const DEFAULTS: Content = {
     hidden: [],
     bestsellers: { title: 'من المتجر', ids: [] },
     offers: { on: false, title: 'عروض الأسبوع', items: [] },
-    seasonal: { on: false, title: '', body: '', ids: [] },
+    seasonal: { on: false, title: '', body: '', ids: [], snow: false, heroLine: '', giftIds: [], ribbon: false },
 };
 
 const merge = (row: Record<string, unknown>): Content => {
