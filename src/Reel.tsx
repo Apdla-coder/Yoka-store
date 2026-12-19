@@ -522,13 +522,13 @@ export function Home() {
     const visible = content.order.filter((k) => !content.hidden.includes(k));
 
     return (
-        <>
+        <div className="rk-home">
             <div className="rk-note">نسخة تجريبية · المنتجات والأسعار والتفاصيل هنا مؤقتة</div>
             <Head />
             {visible.map((k) => (
                 <React.Fragment key={k}>{blocks[k] ?? null}</React.Fragment>
             ))}
-        </>
+        </div>
     );
 }
 

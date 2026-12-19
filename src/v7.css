@@ -3712,3 +3712,47 @@
     transform-origin: 50% 100%;
     filter: drop-shadow(0 6px 8px rgb(6 24 16 / 0.4));
 }
+
+/* ---------- خلفيات مصوّرة لكل سيكشن ----------
+   صور حقيقية من Pexels (ترخيص Pexels: استخدام تجاري مجاني، مفيش إسناد مطلوب)،
+   وفوق كل صورة طبقة لون بتضمن إن الكلام يفضل مقروء على الموبايل. */
+.rk-home {
+    background-image: linear-gradient(rgb(251 245 241 / 0.5), rgb(251 245 241 / 0.5)), url('./photos/bg-linen-tile.webp');
+    background-size: 100% 100%, 200px 200px;
+    background-repeat: repeat;
+    background-color: #fbf5f1;
+}
+.rk-ask,
+.rk-ess,
+.rk-cloud,
+.rk-sealband {
+    background-image: linear-gradient(rgb(251 245 241 / 0.74), rgb(251 245 241 / 0.74)), url('./photos/bg-linen.webp');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+.rk-ess {
+    background-image: linear-gradient(rgb(251 245 241 / 0.7), rgb(251 245 241 / 0.78)), url('./photos/bg-linen.webp');
+}
+.rk-cloud {
+    background-image: linear-gradient(rgb(251 245 241 / 0.72), rgb(251 245 241 / 0.8)), url('./photos/bg-linen.webp');
+    background-position: center bottom;
+}
+.rk-off {
+    background-image: linear-gradient(rgb(110 36 56 / 0.72), rgb(110 36 56 / 0.86)), url('./photos/bg-bokeh.webp');
+    background-size: cover;
+    background-position: center 40%;
+    background-repeat: no-repeat;
+}
+.rk-edit {
+    background-image: linear-gradient(rgb(140 42 74 / 0.6), rgb(140 42 74 / 0.78)), url('./photos/bg-velvet.webp');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+.rk-foot {
+    background-image: linear-gradient(rgb(31 15 24 / 0.72), rgb(31 15 24 / 0.86)), url('./photos/bg-pine.webp');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
