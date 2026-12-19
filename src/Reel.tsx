@@ -803,7 +803,8 @@ export function View() {
     }, [path]);
 
     let page: React.ReactNode = <Home />;
-    if (path === '/cart') page = (
+    if (path === '/' || path === '') page = <Home />;
+    else if (path === '/cart') page = (
         <>
             <Home />
             <CartPanel />

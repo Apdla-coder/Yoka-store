@@ -2177,3 +2177,20 @@
         position: static;
     }
 }
+
+@media (min-width: 1000px) {
+    /* the column was too narrow for a 1440 screen */
+    .rk-pdp {
+        max-width: 860px;
+        padding: 26px 28px 44px;
+    }
+    .rk-pdp-img img {
+        max-width: 440px;
+    }
+    .rk-pdp-name {
+        font-size: 26px;
+    }
+    .rk-pdp-card {
+        padding: 18px;
+    }
+}
