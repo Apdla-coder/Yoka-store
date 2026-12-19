@@ -69,6 +69,17 @@ function Head() {
 
 /* ---------- home ---------- */
 
+/* one colour field per product, taken from its packaging */
+const PAL: Record<string, { field: string; ink: string }> = {
+    cream: { field: '#B8436A', ink: '#F2AFC4' },
+    serum: { field: '#B8791F', ink: '#F3C776' },
+    blush: { field: '#8B9A1E', ink: '#DCE89A' },
+    lipstick: { field: '#B03E1C', ink: '#F4A98C' },
+    perfume: { field: '#1E5CBE', ink: '#A9C8F5' },
+    balm: { field: '#7C4A63', ink: '#E3B9CC' },
+    brush: { field: '#6B4A2E', ink: '#E4C39C' },
+};
+
 const TRUST = [
     ['توصيل لكل المحافظات', 'من 2 لـ 5 أيام'],
     ['الدفع عند الاستلام', 'أو بالكارت'],
@@ -127,7 +138,7 @@ function Editorial() {
                     للوش والجسم
                 </h2>
                 <p className="rk-edit-p">
-                    كل حاجة بنعملها بتبدأ من مكوّن واحد واضح ومقصود. من غير كلام كتير، ومن غير حاجة زيادة عن اللزوم.
+                    مكوّنات نباتية بنختارها واحدة واحدة، وتركيبات بسيطة بتعمل اللي مكتوب عليها بالظبط.
                 </p>
                 <Link to="/" className="rk-edit-link">
                     اتفرج على كل حاجة
@@ -185,19 +196,33 @@ export function Home() {
                     <span className="rk-caps">{cloud.length} منتجات</span>
                 </div>
                 <div className="rk-cloudgrid">
-                    {cloud.map((p, i) => (
-                        <Link
-                            key={p.id}
-                            to={'/product/' + p.id}
-                            className="rk-thumb"
-                            style={{ '--d': i * 45 + 'ms' } as React.CSSProperties}
-                        >
-                            <img src={p.photo} alt={p.alt} loading="lazy" decoding="async" />
-                            <span className="rk-thumbcap">
-                                {money(p.price)} <i>ج.م</i>
-                            </span>
-                        </Link>
-                    ))}
+                    {cloud.map((p, i) => {
+                        const pal = PAL[p.id] || PAL.cream;
+                        return (
+                            <Link
+                                key={p.id}
+                                to={'/product/' + p.id}
+                                className="rk-gcard"
+                                style={
+                                    {
+                                        background: pal.field,
+                                        '--ink': pal.ink,
+                                        '--d': i * 45 + 'ms',
+                                    } as React.CSSProperties
+                                }
+                            >
+                                <span className="rk-gcard-img">
+                                    <img src={p.render || p.photo} alt={p.alt} loading="eager" decoding="async" />
+                                </span>
+                                <span className="rk-gcard-foot">
+                                    <span className="rk-gcard-name">{p.name}</span>
+                                    <span className="rk-gcard-price">
+                                        {money(p.price)} <i>ج.م</i>
+                                    </span>
+                                </span>
+                            </Link>
+                        );
+                    })}
                 </div>
                 <div className="rk-filters" role="group" aria-label="فلترة المنتجات">
                     <button type="button" aria-pressed={cat === 'all'} onClick={() => setCat('all')}>
@@ -269,7 +294,15 @@ export function ProductPage({ id }: { id: string }) {
                 <b>{p.name}</b>
             </nav>
 
-            <section className="rk-product">
+            <section
+                className="rk-product"
+                style={
+                    {
+                        '--field': (PAL[p.id] || PAL.cream).field,
+                        '--ink': (PAL[p.id] || PAL.cream).ink,
+                    } as React.CSSProperties
+                }
+            >
                 <div className="rk-phead">
                     <h1 className="rk-pname">{p.name}</h1>
                     <p className="rk-pspec">
@@ -295,7 +328,11 @@ export function ProductPage({ id }: { id: string }) {
 
                     <div className="rk-pprice">
                         <b>{money(p.price)}</b> <i>ج.م</i>
-                        {p.was && <s>{money(p.was)} ج.م</s>}
+                        {p.was && (
+                            <s>
+                                {money(p.was)} <i>ج.م</i>
+                            </s>
+                        )}
                     </div>
 
                     <div className="rk-pqty">

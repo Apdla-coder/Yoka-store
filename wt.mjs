@@ -1,0 +1,11 @@
+import puppeteer from 'puppeteer-core';
+const b=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox','--disable-dev-shm-usage'],headless:'new'});
+const p=await b.newPage(); await p.setViewport({width:390,height:844,isMobile:true});
+let bytes=0,fonts=0,byType={};
+p.on('response',async r=>{try{const l=r.headers()['content-length'];const t=r.request().resourceType();const n=l?+l:0;bytes+=n;byType[t]=(byType[t]||0)+n;if(t==='font')fonts+=n;}catch(e){}});
+await p.goto('http://localhost:8098/',{waitUntil:'networkidle0'}); await new Promise(r=>setTimeout(r,800));
+await p.evaluate(()=>document.fonts.ready);
+console.log('total',Math.round(bytes/1024)+'kB','fonts',Math.round(fonts/1024)+'kB',JSON.stringify(byType));
+const n=await p.evaluate(()=>performance.getEntriesByType('resource').filter(e=>e.initiatorType==='css'||/fonts\.gstatic/.test(e.name)).map(e=>e.name.split('/').pop().slice(0,30)+':'+Math.round(e.transferSize/1024)+'kB'));
+console.log(n.join(' '));
+await b.close();

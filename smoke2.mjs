@@ -1,0 +1,15 @@
+import puppeteer from 'puppeteer-core';
+const b=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox','--disable-dev-shm-usage'],headless:'new'});
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const errs=[]; const p=await b.newPage();
+p.on('pageerror',e=>errs.push('PE:'+e.message)); p.on('console',m=>{if(m.type()==='error')errs.push('CE:'+m.text());});
+await p.setViewport({width:390,height:844,deviceScaleFactor:2,isMobile:true,hasTouch:true});
+await p.goto('http://localhost:8098/#/product/cream',{waitUntil:'networkidle0'}); await sleep(1200);
+const ctrls=await p.evaluate(()=>[...document.querySelectorAll('button,a')].map(x=>x.tagName+'.'+(x.className||'')+' | '+(x.textContent||'').trim().slice(0,24)).slice(0,25));
+console.log(JSON.stringify(ctrls,null,1));
+const add=await p.evaluate(()=>{const els=[...document.querySelectorAll('button,a')];const b=els.find(x=>/أضف للسلة|ضيف|أضف/.test(x.textContent||''));if(!b)return null;b.click();return b.textContent.trim().slice(0,24);});
+await sleep(900);
+const after=await p.evaluate(()=>({bag:document.querySelector('.rk-bag b')?.textContent,panel:!!document.querySelector('.rk-panel,.rk-cart'),hash:location.hash}));
+await p.screenshot({path:'/downloads/logo/v7-cart.png'});
+console.log(JSON.stringify({add,after,errs},null,1));
+await b.close();

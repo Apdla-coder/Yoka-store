@@ -1,15 +1,15 @@
 import puppeteer from 'puppeteer-core';
-const base='http://localhost:8098';
 const b=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox','--disable-dev-shm-usage','--font-render-hinting=none'],headless:'new'});
-const p=await b.newPage();
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const errs=[]; const p=await b.newPage();
+p.on('pageerror',e=>errs.push('PE '+e.message)); p.on('console',m=>{if(m.type()==='error')errs.push('CE '+m.text());});
 await p.setViewport({width:390,height:844,deviceScaleFactor:2,isMobile:true,hasTouch:true});
-await p.goto(base+'/#/',{waitUntil:'networkidle0'});
-await p.evaluate(async()=>{for(let y=0;y<document.body.scrollHeight;y+=300){window.scrollTo(0,y);await new Promise(r=>setTimeout(r,90));}});
-await new Promise(r=>setTimeout(r,1200));
-for (const [sel,name] of [['.rk-cloud','grid'],['.rk-portraits','portraits'],['.rk-band','band']]) {
-  const el=await p.$(sel);
-  await el.scrollIntoView();
-  await new Promise(r=>setTimeout(r,900));
-  await p.screenshot({path:'/downloads/logo/v4-sec-'+name+'.png'});
-}
-await b.close(); console.log('ok');
+await p.goto('http://localhost:8098/#/',{waitUntil:'networkidle0'}); await p.evaluate(()=>document.fonts.ready); await sleep(2200);
+await p.evaluate(()=>document.querySelector('.rk-cloud').scrollIntoView({block:'start'})); await sleep(1000);
+await p.screenshot({path:'/downloads/logo/S-grid.png'});
+await p.evaluate(()=>document.querySelector('.rk-edit').scrollIntoView({block:'start'})); await sleep(900);
+await p.screenshot({path:'/downloads/logo/S-edit.png'});
+await p.evaluate(()=>window.scrollTo(0,document.body.scrollHeight)); await sleep(900);
+await p.screenshot({path:'/downloads/logo/S-foot.png'});
+console.log(errs.length?errs.join(' | '):'clean');
+await b.close();

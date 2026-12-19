@@ -689,3 +689,152 @@
         height: calc(100svh - 44px);
     }
 }
+
+/* ---------- the shop grid: same fields as the hero ---------- */
+.rk-cloudgrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    max-width: 1180px;
+    padding: 4px 0 8px;
+}
+.rk-gcard {
+    position: relative;
+    display: block;
+    aspect-ratio: 3 / 3.7;
+    border-radius: 16px;
+    overflow: hidden;
+    text-decoration: none;
+    color: #fbf5f1;
+    opacity: 0;
+    animation: rk-fade 0.6s ease forwards;
+    animation-delay: var(--d, 0ms);
+    transition: transform 0.32s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.rk-gcard:active {
+    transform: scale(0.985);
+}
+.rk-gcard-img {
+    position: absolute;
+    inset: 4% 2% 24% 2%;
+    display: block;
+}
+.rk-gcard-img {
+    background: radial-gradient(closest-side, rgb(18 1 7 / 0.9) 0%, rgb(18 1 7 / 0.7) 46%, rgb(18 1 7 / 0) 78%);
+}
+.rk-gcard-img img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    mix-blend-mode: normal;
+    -webkit-mask-image: radial-gradient(closest-side, #000 52%, rgb(0 0 0 / 0.9) 70%, transparent 94%);
+    mask-image: radial-gradient(closest-side, #000 52%, rgb(0 0 0 / 0.9) 70%, transparent 94%);
+    transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.rk-gcard:hover .rk-gcard-img img,
+.rk-gcard:focus-visible .rk-gcard-img img {
+    transform: translateY(-8px) scale(1.04);
+}
+.rk-gcard-foot {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 12px 14px 14px;
+    background: linear-gradient(to top, rgb(0 0 0 / 0.22), transparent);
+}
+.rk-gcard-name {
+    font-family: 'Alexandria', 'Almarai', system-ui, sans-serif;
+    font-size: 14px;
+    font-weight: 800;
+    line-height: 1.3;
+    letter-spacing: 0;
+}
+.rk-gcard-price {
+    font-family: 'Almarai', system-ui, sans-serif;
+    font-size: 13.5px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink, #f6d6e2);
+}
+.rk-gcard-price i {
+    font-style: normal;
+    font-size: 11px;
+    opacity: 0.85;
+}
+@media (min-width: 700px) {
+    .rk-cloudgrid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+    }
+}
+@media (min-width: 1024px) {
+    .rk-cloudgrid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .rk-gcard-name {
+        font-size: 16px;
+    }
+}
+
+/* ---------- product page: same field as its hero slide ---------- */
+.rk-product {
+    --field: #b8436a;
+    --ink: #f2afc4;
+}
+.rk-pstage {
+    position: relative;
+    border-radius: 18px;
+    overflow: hidden;
+    background: radial-gradient(130% 78% at 50% 20%, var(--field) 0%, color-mix(in srgb, var(--field) 62%, #180c13) 100%);
+}
+.rk-pstage img {
+    position: relative;
+    z-index: 2;
+    mix-blend-mode: lighten;
+    -webkit-mask-image: radial-gradient(closest-side, #000 56%, rgb(0 0 0 / 0.9) 74%, transparent 96%);
+    mask-image: radial-gradient(closest-side, #000 56%, rgb(0 0 0 / 0.9) 74%, transparent 96%);
+}
+.rk-pdisc {
+    background: radial-gradient(closest-side, var(--ink) 0%, transparent 72%) !important;
+    opacity: 0.22;
+}
+.rk-pname {
+    font-family: 'Alexandria', 'Almarai', system-ui, sans-serif;
+    font-weight: 800;
+    letter-spacing: 0;
+    line-height: 1.22;
+}
+.rk-pprice b {
+    font-family: 'Almarai', system-ui, sans-serif;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+.rk-bar,
+.yoka-page .rk-bar {
+    font-family: 'Almarai', system-ui, sans-serif;
+    font-weight: 700;
+    letter-spacing: 0;
+    border-radius: 999px;
+    background: var(--plum, #8c2a4a);
+    color: #fbf5f1;
+}
+
+/* ---------- cart panel: part of the store, not a drawer ---------- */
+.rk-panel {
+    background: #fbf5f1;
+    border-inline-start: 1px solid rgb(140 42 74 / 0.14);
+}
+.rk-panelhead,
+.rk-carthead {
+    font-family: 'Alexandria', 'Almarai', system-ui, sans-serif;
+    font-weight: 800;
+    letter-spacing: 0;
+}
+.rk-ci,
+.rk-cartrow {
+    border-radius: 14px;
+}

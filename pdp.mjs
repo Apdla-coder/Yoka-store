@@ -1,0 +1,13 @@
+import puppeteer from 'puppeteer-core';
+const b=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox','--disable-dev-shm-usage','--font-render-hinting=none'],headless:'new'});
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const errs=[]; const p=await b.newPage();
+p.on('pageerror',e=>errs.push('PE '+e.message)); p.on('console',m=>{if(m.type()==='error')errs.push('CE '+m.text());});
+await p.setViewport({width:390,height:844,deviceScaleFactor:2,isMobile:true,hasTouch:true});
+await p.goto('http://localhost:8098/#/product/perfume',{waitUntil:'networkidle0'}); await p.evaluate(()=>document.fonts.ready); await sleep(1800);
+await p.screenshot({path:'/downloads/logo/P-pdp.png'});
+await p.evaluate(()=>{const el=[...document.querySelectorAll('button,a')].find(x=>/ضيف للسلة/.test(x.textContent||''));if(el)el.click();});
+await sleep(900);
+await p.screenshot({path:'/downloads/logo/P-cart.png'});
+console.log(errs.length?errs.join(' | '):'clean');
+await b.close();

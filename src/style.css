@@ -1901,10 +1901,10 @@ body {
     margin: 0;
     font-size: clamp(34px, 10vw, 86px);
     font-weight: 800;
-    line-height: 0.92;
-    letter-spacing: -0.03em;
-    color: transparent;
-    -webkit-text-stroke: 1px rgb(140 42 74 / 0.34);
+    line-height: 1.1;
+    letter-spacing: 0;
+    color: rgb(140 42 74 / 0.16);
+    -webkit-text-stroke: 0;
 }
 .rk-cloudgrid {
     display: flex;
