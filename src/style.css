@@ -2745,6 +2745,7 @@ body {
 }
 .rk-crumb {
     background: var(--field);
+    opacity: 1;
     color: rgb(251 245 241 / 0.62);
 }
 .rk-crumb a,
