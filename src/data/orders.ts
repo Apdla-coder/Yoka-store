@@ -9,7 +9,7 @@ const URL = 'https://pzzurpnmcreiulrokqih.supabase.co';
 const KEY = 'sb_publishable_MeGwp37l-VgqvDCgRbz8pA_99RYl2x0';
 
 const post = (path: string, body: unknown) =>
-    fetch(`${URL}/rest/v1/${path}`, {
+    fetch(`${URL}/rest/v1/${path}?apikey=${encodeURIComponent(KEY)}`, {
         method: 'POST',
         headers: {
             apikey: KEY,
