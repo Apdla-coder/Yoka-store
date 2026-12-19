@@ -1632,3 +1632,103 @@
     border-bottom: 1px solid rgb(140 42 74 / 0.3);
     padding-bottom: 1px;
 }
+
+/* ---------- shop: search, sort, result count ---------- */
+.rk-shopsearch {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: stretch;
+    margin: 0 0 14px;
+}
+.rk-searchfield input[type='search']::-webkit-search-cancel-button,
+.rk-searchfield input[type='search']::-webkit-search-decoration {
+    -webkit-appearance: none;
+    appearance: none;
+}
+.rk-searchfield {
+    flex: 1 1 190px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 12px;
+    border-radius: 16px;
+    background: #fff;
+    border: 1px solid rgb(140 42 74 / 0.16);
+    color: #8c2a4a;
+}
+.rk-searchfield input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    padding: 12px 0;
+    font: inherit;
+    font-size: 14px;
+    color: #4a1728;
+}
+.rk-searchfield input::placeholder {
+    color: rgb(74 23 40 / 0.45);
+}
+.rk-searchclear {
+    border: 0;
+    background: transparent;
+    color: #8c2a4a;
+    padding: 4px;
+    cursor: pointer;
+    line-height: 0;
+}
+.rk-sortfield {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 12px;
+    border-radius: 16px;
+    background: #fff;
+    border: 1px solid rgb(140 42 74 / 0.16);
+    color: #8c2a4a;
+    font-size: 12px;
+    white-space: nowrap;
+}
+.rk-sortfield select {
+    border: 0;
+    background: transparent;
+    font: inherit;
+    font-size: 12.5px;
+    color: #4a1728;
+    padding: 12px 0;
+    max-width: 150px;
+}
+.rk-shopempty {
+    padding: 28px 18px;
+    text-align: center;
+    border-radius: 20px;
+    background: #fff;
+    border: 1px solid rgb(140 42 74 / 0.12);
+    margin-bottom: 16px;
+}
+
+/* Arabic cannot carry Latin letterspacing: the script disconnects and the word
+   reads as if a rule were struck through it. Neutralise it for RTL labels. */
+[dir='rtl'] .rk-caps {
+    letter-spacing: 0;
+    text-transform: none;
+}
+.rk-coaddr .rk-caps {
+    margin: 14px 0 2px;
+    font-size: 12px;
+    font-weight: 700;
+    opacity: 0.78;
+}
+
+/* the store pages' link row: 3 + 2, never a stray on its own line */
+.rk-doclinks {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, auto));
+    justify-content: space-between;
+    gap: 10px 16px;
+}
+.rk-doclinks a {
+    white-space: nowrap;
+}

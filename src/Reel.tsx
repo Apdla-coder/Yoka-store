@@ -14,7 +14,7 @@ import flatlay from './photos/flatlay.jpg';
 
 /* ---------- small drawn chrome ---------- */
 
-function Ico({ name }: { name: 'bag' | 'close' | 'plus' | 'minus' }) {
+function Ico({ name }: { name: 'bag' | 'close' | 'plus' | 'minus' | 'search' }) {
     const d: Record<string, React.ReactNode> = {
         bag: (
             <>
@@ -29,6 +29,12 @@ function Ico({ name }: { name: 'bag' | 'close' | 'plus' | 'minus' }) {
         ),
         plus: <path d="M12 5v14M5 12h14" />,
         minus: <path d="M5 12h14" />,
+        search: (
+            <>
+                <circle cx="11" cy="11" r="6.5" />
+                <path d="M16 16l4.5 4.5" />
+            </>
+        ),
     };
     return (
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
@@ -185,7 +191,19 @@ function Editorial() {
 export function Shop() {
     const { products, cats } = useCatalogue();
     const [cat, setCat] = useState<string>('all');
-    const rows = useMemo(() => products.filter((p) => cat === 'all' || p.cat === cat), [products, cat]);
+    const [q, setQ] = useState('');
+    const [sort, setSort] = useState<'featured' | 'asc' | 'desc'>('featured');
+    const rows = useMemo(() => {
+        const needle = q.trim().toLowerCase();
+        const found = products.filter((p) => {
+            if (cat !== 'all' && p.cat !== cat) return false;
+            if (!needle) return true;
+            return (p.name + ' ' + p.catLabel + ' ' + (p.blurb || '')).toLowerCase().includes(needle);
+        });
+        if (sort === 'asc') return [...found].sort((a, b) => a.price - b.price);
+        if (sort === 'desc') return [...found].sort((a, b) => b.price - a.price);
+        return found;
+    }, [products, cat, q, sort]);
 
     return (
         <>
@@ -195,8 +213,35 @@ export function Shop() {
             <section className="rk-shop">
                 <header className="rk-shop-head">
                     <h1 className="rk-shop-h">المتجر</h1>
-                    <span className="rk-caps">{rows.length} منتجات</span>
+                    <span className="rk-caps" aria-live="polite">
+                        {rows.length} {rows.length === 1 ? 'منتج' : 'منتجات'}
+                    </span>
                 </header>
+
+                <div className="rk-shopsearch">
+                    <label className="rk-searchfield">
+                        <Ico name="search" />
+                        <input
+                            type="search"
+                            value={q}
+                            onChange={(e) => setQ(e.target.value)}
+                            placeholder="دوّر على منتج…"
+                            aria-label="ابحث في المتجر"
+                        />
+                        {q !== '' && (
+                            <button type="button" className="rk-searchclear" onClick={() => setQ('')} aria-label="امسح البحث">
+                                <Ico name="close" />
+                            </button>
+                        )}
+                    </label>
+                    <label className="rk-sortfield">
+                        <select value={sort} onChange={(e) => setSort(e.target.value as 'featured' | 'asc' | 'desc')} aria-label="ترتيب النتائج">
+                            <option value="featured">الافتراضي</option>
+                            <option value="asc">الأقل سعرًا</option>
+                            <option value="desc">الأعلى سعرًا</option>
+                        </select>
+                    </label>
+                </div>
 
                 <div className="rk-filters" role="group" aria-label="فلترة المنتجات">
                     <button type="button" aria-pressed={cat === 'all'} onClick={() => setCat('all')}>
@@ -208,6 +253,24 @@ export function Shop() {
                         </button>
                     ))}
                 </div>
+
+                {rows.length === 0 && (
+                    <div className="rk-shopempty">
+                        <p className="rk-pemptytitle">مفيش نتيجة للبحث ده</p>
+                        <p className="rk-plede">جرّب كلمة تانية، أو شيل الفلتر وشوف كل المنتجات.</p>
+                        <button
+                            type="button"
+                            className="rk-pill rk-pill-dark"
+                            onClick={() => {
+                                setQ('');
+                                setCat('all');
+                                setSort('featured');
+                            }}
+                        >
+                            شوف كل المنتجات
+                        </button>
+                    </div>
+                )}
 
                 <div className="rk-cloudgrid rk-shopgrid">
                     {rows.map((p, i) => (
