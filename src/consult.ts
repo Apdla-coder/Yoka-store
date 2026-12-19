@@ -276,6 +276,10 @@ export function detect(text: string): Concern[] {
     if (found.includes('eyes') && !DARK_WORD.test(t)) {
         found = found.filter((c) => c !== 'dark');
     }
+    // dandruff and the itch that comes with it are one answer, not two
+    if (found.includes('dandruff')) {
+        found = found.filter((c) => c !== 'itch');
+    }
     return found;
 }
 
@@ -311,47 +315,47 @@ const OFF_SHELF: Partial<
     Record<Concern, { lead: string; tip: string; bridge?: string; picks?: [string, string][] }>
 > = {
     dandruff: {
-        lead: 'قشرة الشعر حاجة مزعجة، ومفيش عندنا شامبو أو علاج ليها لسه.',
+        lead: 'حاجة مزعجة بجد، ومفيش عندنا شامبو أو علاج ليها لسه.',
         tip: 'اغسلي بمية فاترة مش سخنة وجففي فروة راسك كويس بعد الاستحمام، ولو القشرة مستمرة أو الهرش شديد يستاهل تشوفي دكتور جلدية.',
     },
     itch: {
-        lead: 'الهرش غالباً جفاف أو حساسية من حاجة بتستخدميها، ومفيش عندنا كريم مخصوص ليه لسه.',
+        lead: 'غالباً جفاف أو حساسية من حاجة بتستخدميها، ومفيش عندنا كريم مخصوص ليه لسه.',
         tip: 'قللي المية السخنة والغيار الكتير، ولو الهرش مستمر أو معاه طفح يستاهل دكتور جلدية.',
     },
     hairloss: {
-        lead: 'تساقط الشعر ليه أسباب كتير، ومنتجات الشعر مش عندنا لسه.',
+        lead: 'ليه أسباب كتير، ومنتجات الشعر مش عندنا لسه.',
         tip: 'قللي الشد والحرارة على شعرك، وخدي بالك من النوم والتغذية، ولو التساقط كتير أو مستمر يستاهل دكتور جلدية.',
     },
     hairsplit: {
-        lead: 'التقصف بييجي من الحرارة والصبغات، ومفيش عندنا علاج للشعر لسه.',
+        lead: 'بييجي من الحرارة والصبغات، ومفيش عندنا علاج للشعر لسه.',
         tip: 'قصّي الأطراف المتقصفة كل شهرين، وقللي المكواة والسشوار على أعلى حرارة.',
     },
     hairdry: {
-        lead: 'جفاف الشعر محتاج بلسم وزيت، ودي حاجات مش عندنا لسه.',
+        lead: 'محتاج بلسم وزيت، ودي حاجات مش عندنا لسه.',
         tip: 'حطي بلسم بعد كل غسلة، وقللي المية السخنة، ولفي شعرك بقماش قطن بدل الفوطة.',
     },
     hairoily: {
-        lead: 'دهنية الشعر بتتحسن بغسيل منتظم وشامبو خفيف، ومفيش عندنا شامبو لسه.',
+        lead: 'بيتحسن بغسيل منتظم وشامبو خفيف، ومفيش عندنا شامبو لسه.',
         tip: 'اغسليه كل يومين بشامبو خفيف، وبلاش تحطي بلسم على الفروة نفسها.',
     },
     body: {
-        lead: 'بشرة الجسم، وبالأخص الكوع والركب، محتاجة ترطيب سميك ومستمر. مفيش عندنا لوشن جسم لسه.',
+        lead: 'الكوع والركب محتاجين ترطيب سميك ومستمر، ومفيش عندنا لوشن جسم لسه.',
         tip: 'الترطيب بيثبت أكتر لو حطيتيه على بشرة لسه مبلولة شوية بعد الحمام.',
         bridge: 'أقرب حاجة عندنا تنفع للكوع والركب:',
         picks: [['cream', 'كريم غني بالترطيب، أصله للوش بس تركيبته السميكة بتنفع للكوع والركب لو ناشفين.']],
     },
     nails: {
-        lead: 'الأظافر المتقصفة أو الضعيفة محتاجة ترطيب وزيت، ومفيش عندنا حاجة مخصوصة للأظافر لسه.',
+        lead: 'الضعيفة أو المتقصفة محتاجة ترطيب وزيت، ومفيش عندنا حاجة مخصوصة ليها لسه.',
         tip: 'حطي أي مرطب أو زيت على الأظافر والجلد حواليها بالليل، وقللي المنظفات من غير جوانتي.',
     },
     lips: {
-        lead: 'جفاف الشفايف محتاج حاجة في جيبك طول اليوم. مفيش عندنا بلسم شفايف مخصوص.',
+        lead: 'محتاج حاجة في جيبك طول اليوم. مفيش عندنا بلسم شفايف مخصوص.',
         tip: 'بلاش تلعقي شفايفك، والبلسم قبل النوم أحسن حاجة.',
         bridge: 'بس البلسان اللي عندنا بيعمل الشغل ده:',
         picks: [['balm', 'بلسان مرطب بيشيل الجفاف من أول استخدام ويفضل في الجيب.']],
     },
     eyes: {
-        lead: 'انتفاخ أو تعب تحت العين غالباً نوم قليل وملح كتير، ومفيش عندنا كريم مخصوص للعين لسه.',
+        lead: 'غالباً نوم قليل وملح كتير، ومفيش عندنا كريم مخصوص للعين لسه.',
         tip: 'نوم كفاية، وكمادات باردة الصبح، وتقليل الملح بالليل بيفرقوا أكتر من أي كريم.',
     },
 };
@@ -478,20 +482,29 @@ export function replyTo(found: Concern[]): ChatReply {
 
     const off = OFF_SHELF[primary];
     if (off) {
+        // the concern is named back either way: by the pair when she gave two,
+        // by its own name when it stands alone
+        const open = rest.length ? combo : `${CONCERN_LABEL[primary]}. `;
         const own = (off.picks ?? []).map(([id, why]) => ({ id, why })).slice(0, 3);
+        const alsoStocked = rest.find((c) => ORDER[c].length > 0);
+        const leftOver = rest.filter((c) => c !== alsoStocked).map((c) => NOTES[c]).filter(Boolean).slice(0, 2).join(' ');
         if (own.length > 0) {
-            return { lead: `${combo}${off.lead} ${off.tip} ${off.bridge ?? ''}`.trim(), picks: own };
+            return {
+                lead: `${open}${off.lead} ${off.tip} ${off.bridge ?? ''}`.trim(),
+                picks: own,
+                note: leftOver || undefined,
+            };
         }
         // nothing in the shop for this one: answer it, then answer her skin too
         // if she happened to mention it in the same breath
-        const alsoStocked = rest.find((c) => ORDER[c].length > 0);
         if (alsoStocked) {
             return {
-                lead: `${combo}${off.lead} ${off.tip} وعن ${CONCERN_LABEL[alsoStocked]} عندنا:`,
+                lead: `${open}${off.lead} ${off.tip} وعن ${CONCERN_LABEL[alsoStocked]} عندنا:`,
                 picks: picksFor(alsoStocked),
+                note: leftOver || undefined,
             };
         }
-        return { lead: `${combo}${off.lead} ${off.tip} ${INVITE}`, picks: [] };
+        return { lead: `${open}${off.lead} ${off.tip} ${INVITE}`, picks: [], note: leftOver || undefined };
     }
 
     const lead = combo ? `${combo}${LEAD[primary]}` : LEAD[primary];
