@@ -1326,3 +1326,123 @@
         align-self: center;
     }
 }
+
+
+/* ---------- v11: the light is drawn in code ----------
+   The product renders are transparent cut-outs now, so nothing pink is baked
+   into the pixels. The sphere behind the product and the plinth it sits on are
+   painted from the product's own colour tokens, which means they can never
+   drift from the field again. */
+.rk-gcard-img img,
+.rk-ess-img img,
+.rk-pstage img,
+.rk-h2-prod img {
+    mix-blend-mode: normal;
+    -webkit-mask-image: none;
+    mask-image: none;
+}
+.rk-gcard-img {
+    background: none;
+}
+.rk-gcard-img::before,
+.rk-ess-img::before,
+.rk-pstage::before {
+    content: '';
+    position: absolute;
+    inset: -6% -8% -4%;
+    border-radius: 50%;
+    background: radial-gradient(
+        closest-side,
+        color-mix(in srgb, var(--glow, #f2a8be) 34%, var(--field, #8c2a4a)) 0%,
+        color-mix(in srgb, var(--field, #8c2a4a) 74%, #000) 58%,
+        transparent 100%
+    );
+    opacity: 0.95;
+    pointer-events: none;
+    z-index: 0;
+}
+.rk-gcard-img::after,
+.rk-ess-img::after,
+.rk-pstage::after {
+    content: '';
+    position: absolute;
+    left: 17%;
+    right: 17%;
+    bottom: 1%;
+    height: 11%;
+    border-radius: 50%;
+    background: radial-gradient(
+        closest-side,
+        color-mix(in srgb, var(--glow, #f2a8be) 62%, var(--field, #8c2a4a)) 0%,
+        transparent 76%
+    );
+    filter: blur(7px);
+    opacity: 0.55;
+    pointer-events: none;
+    z-index: 0;
+}
+.rk-gcard-img img,
+.rk-ess-img img,
+.rk-pstage img {
+    position: relative;
+    z-index: 1;
+}
+
+/* the cut-outs are square with their own margin, so contain is exact */
+.rk-gcard-img img,
+.rk-ess-img img,
+.rk-pstage img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center 46%;
+}
+
+/* ---------- v11 hero, mobile: product up, copy down ----------
+   The copy block (kicker, name, short line, price + CTA row) is anchored to the
+   bottom and reads right to left from the same gutter as the rest of the page.
+   The word and the product take the upper two thirds and the product is drawn
+   larger than before, so the hero is a product hero first and a caption second.
+   Dots move to the top gutter so they can never sit on the copy. */
+@media (max-width: 899px) {
+    .rk-h2-copy {
+        top: auto;
+        bottom: 0;
+        padding: 0 20px 20px;
+    }
+    .rk-h2-kicker {
+        font-size: 10px;
+    }
+    .rk-h2-title {
+        margin-top: 5px;
+        font-size: clamp(24px, 6.8vw, 32px);
+    }
+    .rk-h2-sub {
+        margin-top: 6px;
+        max-width: 30ch;
+        font-size: 12.5px;
+        line-height: 1.5;
+    }
+    .rk-h2-cta {
+        margin-top: 12px;
+    }
+    .rk-h2-word {
+        top: 22%;
+    }
+    .rk-h2-prod {
+        left: -14%;
+        right: -14%;
+        bottom: 27%;
+    }
+    .rk-h2-pool {
+        left: -22%;
+        right: -22%;
+        bottom: 15%;
+        height: 64%;
+    }
+    .rk-h2-dots {
+        top: 56px;
+        bottom: auto;
+        left: 20px;
+    }
+}

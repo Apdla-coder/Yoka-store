@@ -217,6 +217,7 @@ export function Shop() {
                                 {
                                     background: p.colorway.field,
                                     '--ink': p.colorway.ink,
+                                    '--glow': p.colorway.glow,
                                     '--d': i * 45 + 'ms',
                                 } as React.CSSProperties
                             }
@@ -315,6 +316,7 @@ export function Home() {
                                 {
                                     background: p.colorway.field,
                                     '--ink': p.colorway.ink,
+                                    '--glow': p.colorway.glow,
                                     '--d': i * 45 + 'ms',
                                 } as React.CSSProperties
                             }
@@ -399,6 +401,7 @@ export function ProductPage({ id }: { id: string }) {
                     {
                         '--field': p.colorway.field || FALLBACK_FIELD,
                         '--ink': p.colorway.ink || FALLBACK_INK,
+                        '--glow': p.colorway.glow || FALLBACK_INK,
                     } as React.CSSProperties
                 }
             >
