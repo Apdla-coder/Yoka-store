@@ -6,6 +6,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from './kit';
 import { money } from './data';
 import { categories } from './data/products';
+import { DEFAULTS, SECTION_LABEL, type Content } from './data/content';
 
 const URL = 'https://pzzurpnmcreiulrokqih.supabase.co';
 const KEY = 'sb_publishable_MeGwp37lV-gqvDCgRbz8pA_99RYl2x0';
@@ -24,6 +25,9 @@ type Row = {
     stock: number;
     sort: number;
     active: boolean;
+    compare_at?: number | null;
+    badge?: string | null;
+    features?: { label: string; value: string }[] | null;
 };
 
 type OrderRow = {
@@ -110,7 +114,7 @@ function useApi(session: Session | null, onExpire: () => void) {
 
 export function AdminPage() {
     const [session, setSession] = useState<Session | null>(() => readSession());
-    const [tab, setTab] = useState<'products' | 'orders'>('products');
+    const [tab, setTab] = useState<'products' | 'orders' | 'content'>('products');
     const [rows, setRows] = useState<Row[]>([]);
     const [orders, setOrders] = useState<OrderRow[]>([]);
     const [items, setItems] = useState<ItemRow[]>([]);
@@ -220,12 +224,17 @@ export function AdminPage() {
                 <button type="button" data-on={tab === 'orders' ? '1' : '0'} onClick={() => setTab('orders')}>
                     الأوردرات
                 </button>
+                <button type="button" data-on={tab === 'content' ? '1' : '0'} onClick={() => setTab('content')}>
+                    المحتوى
+                </button>
             </nav>
 
             {note && <p className="rk-adm-note">{note}</p>}
             {err && <p className="rk-adm-err">{err}</p>}
 
-            {tab === 'products' ? (
+            {tab === 'content' ? (
+                <ContentTab api={api} setNote={setNote} setErr={setErr} />
+            ) : tab === 'products' ? (
                 <ProductsTab rows={rows} api={api} reload={loadProducts} setNote={setNote} setErr={setErr} />
             ) : (
                 <OrdersTab
@@ -281,6 +290,9 @@ function ProductsTab({
                 stock: Number(edit.stock) || 0,
                 sort: Number(edit.sort) || 0,
                 active: edit.active !== false,
+                compare_at: edit.compare_at ? Number(edit.compare_at) : null,
+                badge: (edit.badge || '').trim() || null,
+                features: (edit.features || []).filter((f) => f.label || f.value),
             };
             if (!body.id || !body.name || body.price <= 0) throw new Error('لازم ID واسم وسعر أكبر من صفر');
             const exists = rows.some((r) => r.id === body.id);
@@ -378,7 +390,34 @@ function ProductsTab({
                             <span>الترتيب</span>
                             <input type="number" value={edit.sort ?? 0} onChange={(e) => setEdit({ ...edit, sort: Number(e.target.value) })} />
                         </label>
+                        <label>
+                            <span>سعر قبل الخصم</span>
+                            <input type="number" value={edit.compare_at ?? ''} onChange={(e) => setEdit({ ...edit, compare_at: e.target.value === '' ? null : Number(e.target.value) })} />
+                        </label>
+                        <label>
+                            <span>شارة (اختياري)</span>
+                            <input value={edit.badge || ''} onChange={(e) => setEdit({ ...edit, badge: e.target.value })} />
+                        </label>
                     </div>
+                    <label className="rk-adm-wide">
+                        <span>المواصفات — سطر لكل واحدة، بالشكل: الاسم | القيمة</span>
+                        <textarea
+                            rows={3}
+                            value={(edit.features || []).map((f) => `${f.label} | ${f.value}`).join('\n')}
+                            onChange={(e) =>
+                                setEdit({
+                                    ...edit,
+                                    features: e.target.value
+                                        .split('\n')
+                                        .map((line) => {
+                                            const [l, v] = line.split('|');
+                                            return { label: (l || '').trim(), value: (v || '').trim() };
+                                        })
+                                        .filter((f) => f.label || f.value),
+                                })
+                            }
+                        />
+                    </label>
                     <label className="rk-adm-wide">
                         <span>الوصف</span>
                         <textarea rows={3} value={edit.description || ''} onChange={(e) => setEdit({ ...edit, description: e.target.value })} />
@@ -565,6 +604,291 @@ function OrdersTab({
                         )}
                     </article>
                 ))}
+            </div>
+        </section>
+    );
+}
+
+
+/* منتقي منتجات واحد للكل: اللي مختار بيظهر بترتيبه، وفوق وتحت وزرار شيل،
+   وتحته الباقي لإضافته. */
+function Picker({
+    ids,
+    names,
+    onChange,
+}: {
+    ids: string[];
+    names: { id: string; name: string }[];
+    onChange: (ids: string[]) => void;
+}) {
+    const label = (id: string) => names.find((n) => n.id === id)?.name || id;
+    const move = (i: number, dir: -1 | 1) => {
+        const next = [...ids];
+        const j = i + dir;
+        if (j < 0 || j >= next.length) return;
+        [next[i], next[j]] = [next[j], next[i]];
+        onChange(next);
+    };
+    return (
+        <div className="rk-adm-pick">
+            {ids.length > 0 && (
+                <div className="rk-adm-list">
+                    {ids.map((id, i) => (
+                        <article className="rk-adm-row" key={id}>
+                            <div className="rk-adm-rowmain">
+                                <b>{label(id)}</b>
+                                <span>{i + 1}</span>
+                            </div>
+                            <div className="rk-adm-rowacts">
+                                <button type="button" onClick={() => move(i, -1)} disabled={i === 0}>
+                                    ↑
+                                </button>
+                                <button type="button" onClick={() => move(i, 1)} disabled={i === ids.length - 1}>
+                                    ↓
+                                </button>
+                                <button type="button" className="rk-adm-danger" onClick={() => onChange(ids.filter((x) => x !== id))}>
+                                    شيل
+                                </button>
+                            </div>
+                        </article>
+                    ))}
+                </div>
+            )}
+            <div className="rk-adm-chips">
+                {names
+                    .filter((n) => !ids.includes(n.id))
+                    .map((n) => (
+                        <button key={n.id} type="button" onClick={() => onChange([...ids, n.id])}>
+                            + {n.name}
+                        </button>
+                    ))}
+            </div>
+        </div>
+    );
+}
+
+/* ---------- content: what the pages say and what shows in them ---------- */
+
+function ContentTab({
+    api,
+    setNote,
+    setErr,
+}: {
+    api: (path: string, init?: RequestInit) => Promise<Response>;
+    setNote: (s: string | null) => void;
+    setErr: (s: string | null) => void;
+}) {
+    const [content, setContent] = useState<Content>(DEFAULTS);
+    const [names, setNames] = useState<{ id: string; name: string }[]>([]);
+    const [busy, setBusy] = useState(false);
+    const [loaded, setLoaded] = useState(false);
+
+    useEffect(() => {
+        (async () => {
+            try {
+                const res = await api('/rest/v1/site_content?select=key,value');
+                const rows = (await res.json()) as { key: string; value: unknown }[];
+                const flat: Record<string, unknown> = {};
+                rows.forEach((r) => {
+                    flat[r.key] = r.value;
+                });
+                setContent({ ...DEFAULTS, ...(flat as Partial<Content>) } as Content);
+                const p = await api('/rest/v1/products?select=id,name&order=sort.asc');
+                setNames((await p.json()) as { id: string; name: string }[]);
+            } catch (e) {
+                setErr((e as Error).message);
+            } finally {
+                setLoaded(true);
+            }
+        })();
+    }, [api, setErr]);
+
+    const save = async (key: string, value: unknown) => {
+        setBusy(true);
+        setErr(null);
+        try {
+            await api('/rest/v1/site_content', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal' },
+                body: JSON.stringify({ key, value, updated_at: new Date().toISOString() }),
+            });
+            setNote('اتحفظ');
+        } catch (e) {
+            setErr((e as Error).message);
+        } finally {
+            setBusy(false);
+        }
+    };
+
+    const move = (key: string, dir: -1 | 1) => {
+        const order = [...content.order];
+        const i = order.indexOf(key);
+        const j = i + dir;
+        if (i < 0 || j < 0 || j >= order.length) return;
+        [order[i], order[j]] = [order[j], order[i]];
+        const next = { ...content, order };
+        setContent(next);
+        void save('order', order);
+    };
+
+    const toggleHidden = (key: string) => {
+        const hidden = content.hidden.includes(key) ? content.hidden.filter((k) => k !== key) : [...content.hidden, key];
+        setContent({ ...content, hidden });
+        void save('hidden', hidden);
+    };
+
+    const togglePick = (list: string[], id: string) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]);
+
+    if (!loaded) return <p className="rk-adm-empty">بتحمّل…</p>;
+
+    return (
+        <section className="rk-adm-pane">
+            <div className="rk-adm-card rk-adm-form">
+                <h2>الهيرو</h2>
+                <p>النص اللي فوق أول صورة. لو سيبته فاضي، بترجع نصوص المنتجات زي ما هي.</p>
+                <div className="rk-adm-grid">
+                    <label>
+                        <span>السطر الصغير</span>
+                        <input value={content.hero.kicker} onChange={(e) => setContent({ ...content, hero: { ...content.hero, kicker: e.target.value } })} />
+                    </label>
+                    <label>
+                        <span>العنوان</span>
+                        <input value={content.hero.title} onChange={(e) => setContent({ ...content, hero: { ...content.hero, title: e.target.value } })} />
+                    </label>
+                    <label className="rk-adm-wide">
+                        <span>الوصف</span>
+                        <input value={content.hero.sub} onChange={(e) => setContent({ ...content, hero: { ...content.hero, sub: e.target.value } })} />
+                    </label>
+                    <label>
+                        <span>نص الزرار</span>
+                        <input value={content.hero.cta} onChange={(e) => setContent({ ...content, hero: { ...content.hero, cta: e.target.value } })} />
+                    </label>
+                    <label>
+                        <span>الزرار يفتح</span>
+                        <input dir="ltr" value={content.hero.href} placeholder="/shop" onChange={(e) => setContent({ ...content, hero: { ...content.hero, href: e.target.value } })} />
+                    </label>
+                </div>
+                <h2 style={{ marginTop: 6 }}>منتجات الهيرو</h2>
+                <p>اللي تختاره يظهر في السلايدر بالترتيب ده. لو ما اخترتش حاجة، بيظهر المنتجات المميزة.</p>
+                <Picker ids={content.hero.ids} names={names} onChange={(ids) => setContent({ ...content, hero: { ...content.hero, ids } })} />
+                <div className="rk-adm-actions">
+                    <button type="button" className="rk-adm-primary" onClick={() => save('hero', content.hero)} disabled={busy}>
+                        حفظ الهيرو
+                    </button>
+                </div>
+            </div>
+
+            <div className="rk-adm-card rk-adm-form">
+                <h2>ترتيب أقسام الصفحة الرئيسية</h2>
+                <p>اللي تشيله بيختفي من الصفحة، والترتيب من فوق لتحت.</p>
+                <div className="rk-adm-list">
+                    {content.order.map((k, i) => {
+                        const hidden = content.hidden.includes(k);
+                        return (
+                            <article className="rk-adm-row" key={k} data-hidden={hidden ? '1' : '0'}>
+                                <div className="rk-adm-rowmain">
+                                    <b>{SECTION_LABEL[k] || k}</b>
+                                    <span>{i + 1}</span>
+                                </div>
+                                <div className="rk-adm-rowacts">
+                                    <button type="button" onClick={() => move(k, -1)} disabled={i === 0}>
+                                        ↑
+                                    </button>
+                                    <button type="button" onClick={() => move(k, 1)} disabled={i === content.order.length - 1}>
+                                        ↓
+                                    </button>
+                                    <button type="button" onClick={() => toggleHidden(k)}>
+                                        {hidden ? 'إظهار' : 'إخفاء'}
+                                    </button>
+                                </div>
+                            </article>
+                        );
+                    })}
+                </div>
+            </div>
+
+            <div className="rk-adm-card rk-adm-form">
+                <h2>من المتجر</h2>
+                <p>اختار المنتجات اللي تظهر في الشبكة دي وبترتيب اختيارك.</p>
+                <label>
+                    <span>العنوان</span>
+                    <input value={content.bestsellers.title} onChange={(e) => setContent({ ...content, bestsellers: { ...content.bestsellers, title: e.target.value } })} />
+                </label>
+                <Picker ids={content.bestsellers.ids} names={names} onChange={(ids) => setContent({ ...content, bestsellers: { ...content.bestsellers, ids } })} />
+                <div className="rk-adm-actions">
+                    <button type="button" className="rk-adm-primary" onClick={() => save('bestsellers', content.bestsellers)} disabled={busy}>
+                        حفظ
+                    </button>
+                </div>
+            </div>
+
+            <div className="rk-adm-card rk-adm-form">
+                <h2>العروض</h2>
+                <label className="rk-adm-check">
+                    <input type="checkbox" checked={content.offers.on} onChange={(e) => setContent({ ...content, offers: { ...content.offers, on: e.target.checked } })} />
+                    <span>شريط العروض ظاهر في الصفحة</span>
+                </label>
+                <label>
+                    <span>عنوان الشريط</span>
+                    <input value={content.offers.title} onChange={(e) => setContent({ ...content, offers: { ...content.offers, title: e.target.value } })} />
+                </label>
+                <div className="rk-adm-chips">
+                    {names
+                        .filter((n) => !content.offers.items.some((i) => i.id === n.id))
+                        .map((n) => (
+                            <button
+                                key={n.id}
+                                type="button"
+                                onClick={() => setContent({ ...content, offers: { ...content.offers, items: [...content.offers.items, { id: n.id, note: '' }] } })}
+                            >
+                                + {n.name}
+                            </button>
+                        ))}
+                </div>
+                {content.offers.items.map((it, idx) => (
+                    <label key={it.id}>
+                        <span>
+                            {idx + 1}. {names.find((n) => n.id === it.id)?.name || it.id} — كلام العرض
+                        </span>
+                        <input
+                            value={it.note}
+                            placeholder="خصم ٢٠٪ لحد آخر الأسبوع"
+                            onChange={(e) =>
+                                setContent({
+                                    ...content,
+                                    offers: { ...content.offers, items: content.offers.items.map((x) => (x.id === it.id ? { ...x, note: e.target.value } : x)) },
+                                })
+                            }
+                        />
+                    </label>
+                ))}
+                <div className="rk-adm-actions">
+                    <button type="button" className="rk-adm-primary" onClick={() => save('offers', content.offers)} disabled={busy}>
+                        حفظ العروض
+                    </button>
+                </div>
+            </div>
+
+            <div className="rk-adm-card rk-adm-form">
+                <h2>قسم موسمي</h2>
+                <label className="rk-adm-check">
+                    <input type="checkbox" checked={content.seasonal.on} onChange={(e) => setContent({ ...content, seasonal: { ...content.seasonal, on: e.target.checked } })} />
+                    <span>القسم ظاهر في الصفحة</span>
+                </label>
+                <label>
+                    <span>العنوان</span>
+                    <input value={content.seasonal.title} onChange={(e) => setContent({ ...content, seasonal: { ...content.seasonal, title: e.target.value } })} />
+                </label>
+                <label>
+                    <span>كلام القسم</span>
+                    <textarea rows={2} value={content.seasonal.body} onChange={(e) => setContent({ ...content, seasonal: { ...content.seasonal, body: e.target.value } })} />
+                </label>
+                <Picker ids={content.seasonal.ids} names={names} onChange={(ids) => setContent({ ...content, seasonal: { ...content.seasonal, ids } })} />
+                <div className="rk-adm-actions">
+                    <button type="button" className="rk-adm-primary" onClick={() => save('seasonal', content.seasonal)} disabled={busy}>
+                        حفظ القسم
+                    </button>
+                </div>
             </div>
         </section>
     );

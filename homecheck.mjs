@@ -1,0 +1,11 @@
+import puppeteer from 'puppeteer-core';
+const b=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox','--disable-dev-shm-usage'],headless:'new'});
+const p=await b.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
+await p.setViewport({width:390,height:844});
+await p.goto('http://127.0.0.1:8099/Yoka-store/?cb='+Math.random(),{waitUntil:'networkidle0'});
+await p.evaluate(()=>document.fonts.ready);
+await new Promise(r=>setTimeout(r,900));
+const order=await p.evaluate(()=>[...document.querySelectorAll('.rk-h2, .rk-ask, .rk-ess, .rk-edit, .rk-cloud, .rk-sealband, .rk-trust, .rk-hcards')].map(e=>e.className.split(' ')[0]));
+console.log('blocks',JSON.stringify(order));
+console.log('errs',errs);
+await b.close();

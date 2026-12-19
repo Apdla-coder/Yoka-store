@@ -26,6 +26,9 @@ type Row = {
     stock?: number;
     sort?: number;
     active?: boolean;
+    compare_at?: number | null;
+    badge?: string | null;
+    features?: { label: string; value: string }[] | null;
 };
 
 let cache: { at: number; rows: Row[] | null } | null = null;
@@ -36,7 +39,7 @@ async function readRows(): Promise<Row[] | null> {
     const ctl = new AbortController();
     const timer = setTimeout(() => ctl.abort(), TIMEOUT_MS);
     try {
-        const res = await fetch(`${URL}/rest/v1/products?select=id,name,category,price,description,image,stock,sort,active&active=eq.true&order=sort.asc`, {
+        const res = await fetch(`${URL}/rest/v1/products?select=id,name,category,price,description,image,stock,sort,active,compare_at,badge,features&active=eq.true&order=sort.asc`, {
             headers: { apikey: KEY, Accept: 'application/json' },
             signal: ctl.signal,
         });
@@ -95,6 +98,9 @@ function merge(rows: Row[]): Product[] {
             available: (typeof r.stock === 'number' ? r.stock : (p.stock ?? 1)) > 0,
             description: r.description?.trim() || p.description,
             order: typeof r.sort === 'number' ? r.sort : p.order,
+            compareAt: typeof r.compare_at === 'number' && r.compare_at > 0 ? r.compare_at : p.compareAt,
+            badge: r.badge?.trim() || p.badge,
+            facts: Array.isArray(r.features) && r.features.length > 0 ? r.features : p.facts,
         });
     }
     // products that exist only in the database (added from the admin page)

@@ -15,6 +15,7 @@ import { useCatalogue, useProduct } from './data/useCatalogue';
 import { BUDGETS, GOALS, SKINS, consult, detect, replyTo, type Budget, type Concern, type Goal, type Skin } from './consult';
 import { askModel, compose, modelReady, read, type Turn } from './advisor';
 import { AdminPage } from './admin';
+import { useContent } from './data/content';
 
 import mascot from './photos/mascot.jpg';
 import flatlay from './photos/flatlay.jpg';
@@ -340,11 +341,19 @@ export function Shop() {
 }
 
 export function Home() {
-    const { products, cats, featured } = useCatalogue();
-    const [cat, setCat] = useState<string>('all');
-    const cloud = useMemo(() => products.filter((p) => cat === 'all' || p.cat === cat), [products, cat]);
-    const slides = useMemo(() => slidesFrom(featured), [featured]);
-    const picks = useMemo(() => products.slice(0, 4), [products]);
+    const { products, featured } = useCatalogue();
+    const content = useContent();
+    const slides = useMemo(() => {
+        const all = slidesFrom(featured);
+        const chosen = content.hero.ids.map((id) => all.find((s2) => s2.id === id)).filter(Boolean) as typeof all;
+        return chosen.length > 0 ? chosen : all;
+    }, [featured, content.hero.ids]);
+    const picks = useMemo(() => {
+        const chosen = content.bestsellers.ids
+            .map((id) => products.find((p) => p.id === id))
+            .filter((p): p is (typeof products)[number] => Boolean(p));
+        return (chosen.length > 0 ? chosen : products.slice(0, 4)).slice(0, 8);
+    }, [content.bestsellers.ids, products]);
 
     useEffect(() => {
         const head = document.querySelector('.rk-head');
@@ -372,13 +381,35 @@ export function Home() {
         if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' });
     };
 
-    return (
-        <>
-            <div className="rk-note">نسخة تجريبية · المنتجات والأسعار والتفاصيل هنا مؤقتة</div>
-            <Head />
+    const card = (p: (typeof products)[number], i: number) => (
+        <Link
+            key={p.id}
+            to={'/product/' + p.slug}
+            className="rk-gcard"
+            style={
+                {
+                    background: p.colorway.field,
+                    '--ink': p.colorway.ink,
+                    '--glow': p.colorway.glow,
+                    '--d': i * 45 + 'ms',
+                } as React.CSSProperties
+            }
+        >
+            <span className="rk-gcard-img">
+                <Tile src={p.render || p.photo} alt={p.alt} />
+            </span>
+            <span className="rk-gcard-foot">
+                <span className="rk-gcard-name">{p.name}</span>
+                <span className="rk-gcard-price">
+                    {money(p.price)} <i>ج.م</i>
+                </span>
+            </span>
+        </Link>
+    );
 
-            {slides.length ? <Hero slides={slides} /> : <section className="rk-h2 rk-h2-skel" aria-hidden="true" />}
-
+    const blocks: Record<string, React.ReactNode> = {
+        hero: slides.length ? <Hero slides={slides} copy={content.hero} /> : <section className="rk-h2 rk-h2-skel" aria-hidden="true" />,
+        consult: (
             <section className="rk-ask" aria-label="مستشار YOKA">
                 <Link to="/consult" className="rk-askcard">
                     <span className="rk-asktxt">
@@ -390,47 +421,40 @@ export function Home() {
                     </span>
                 </Link>
             </section>
-
-            <Essentials slides={slides} />
-
-            <Editorial />
-
+        ),
+        essentials: <Essentials slides={slides} />,
+        editorial: <Editorial />,
+        bestsellers: (
             <section className="rk-cloud" id="rk-all">
                 <div className="rk-cloudhead">
-                    <h2 className="rk-h3">من المتجر</h2>
+                    <h2 className="rk-h3">{content.bestsellers.title || 'من المتجر'}</h2>
                     <Link to="/shop" className="rk-caps rk-seeall">
                         كل المنتجات ({products.length})
                     </Link>
                 </div>
-                <div className="rk-cloudgrid rk-cloudgrid-home">
-                    {picks.map((p, i) => (
-                        <Link
-                            key={p.id}
-                            to={'/product/' + p.slug}
-                            className="rk-gcard"
-                            style={
-                                {
-                                    background: p.colorway.field,
-                                    '--ink': p.colorway.ink,
-                                    '--glow': p.colorway.glow,
-                                    '--d': i * 45 + 'ms',
-                                } as React.CSSProperties
-                            }
-                        >
-                            <span className="rk-gcard-img">
-                                <Tile src={p.render || p.photo} alt={p.alt} />
-                            </span>
-                            <span className="rk-gcard-foot">
-                                <span className="rk-gcard-name">{p.name}</span>
-                                <span className="rk-gcard-price">
-                                    {money(p.price)} <i>ج.م</i>
-                                </span>
-                            </span>
-                        </Link>
-                    ))}
-                </div>
+                <div className="rk-cloudgrid rk-cloudgrid-home">{picks.map(card)}</div>
             </section>
-
+        ),
+        offers:
+            content.offers.on && content.offers.items.length > 0 ? (
+                <Strip
+                    title={content.offers.title}
+                    items={content.offers.items}
+                    products={products}
+                    tone="offer"
+                />
+            ) : null,
+        seasonal:
+            content.seasonal.on && content.seasonal.ids.length > 0 ? (
+                <Strip
+                    title={content.seasonal.title}
+                    body={content.seasonal.body}
+                    items={content.seasonal.ids.map((id) => ({ id, note: '' }))}
+                    products={products}
+                    tone="season"
+                />
+            ) : null,
+        sealband: (
             <section className="rk-sealband">
                 <div className="rk-sealrow">
                     <BrandSeal size={52} />
@@ -442,7 +466,8 @@ export function Home() {
                     </div>
                 </div>
             </section>
-
+        ),
+        trust: (
             <ul className="rk-trust">
                 {TRUST.map(([t, n]) => (
                     <li key={t}>
@@ -451,7 +476,8 @@ export function Home() {
                     </li>
                 ))}
             </ul>
-
+        ),
+        cards: (
             <section className="rk-hcards" aria-label="قبل ما تشتري">
                 <Link to="/about" className="rk-hcard">
                     <b>من إحنا</b>
@@ -466,12 +492,68 @@ export function Home() {
                     <span>الدفع، الاستبدال، وكل حاجة بتتسأل قبل الشراء.</span>
                 </Link>
             </section>
+        ),
+    };
 
+    const visible = content.order.filter((k) => !content.hidden.includes(k));
+
+    return (
+        <>
+            <div className="rk-note">نسخة تجريبية · المنتجات والأسعار والتفاصيل هنا مؤقتة</div>
+            <Head />
+            {visible.map((k) => (
+                <React.Fragment key={k}>{blocks[k] ?? null}</React.Fragment>
+            ))}
         </>
     );
 }
 
-
+/* شريط منتجات يتحكم فيه من اللوحة: العروض أو قسم موسمي */
+function Strip({
+    title,
+    body,
+    items,
+    products,
+    tone,
+}: {
+    title: string;
+    body?: string;
+    items: { id: string; note: string }[];
+    products: { id: string; slug: string; name: string; price: number; render?: string; photo?: string; alt: string; colorway: { field: string; ink: string; glow: string } }[];
+    tone: 'offer' | 'season';
+}) {
+    const rows = items
+        .map((it) => ({ it, p: products.find((x) => x.id === it.id) }))
+        .filter((r): r is { it: { id: string; note: string }; p: NonNullable<(typeof products)[number]> } => Boolean(r.p));
+    if (rows.length === 0) return null;
+    return (
+        <section className={'rk-strip rk-strip-' + tone} aria-label={title}>
+            {title ? <h2 className="rk-h3 rk-strip-h">{title}</h2> : null}
+            {body ? <p className="rk-strip-body">{body}</p> : null}
+            <div className="rk-cloudgrid rk-cloudgrid-home">
+                {rows.map(({ it, p }, i) => (
+                    <Link
+                        key={it.id + i}
+                        to={'/product/' + p.slug}
+                        className="rk-gcard"
+                        style={{ background: p.colorway.field, '--ink': p.colorway.ink, '--glow': p.colorway.glow } as React.CSSProperties}
+                    >
+                        <span className="rk-gcard-img">
+                            <Tile src={p.render || p.photo} alt={p.alt} />
+                        </span>
+                        <span className="rk-gcard-foot">
+                            <span className="rk-gcard-name">{p.name}</span>
+                            <span className="rk-gcard-price">
+                                {money(p.price)} <i>ج.م</i>
+                            </span>
+                            {it.note ? <span className="rk-gcard-note">{it.note}</span> : null}
+                        </span>
+                    </Link>
+                ))}
+            </div>
+        </section>
+    );
+}
 
 /* ---------- wishlist ---------- */
 

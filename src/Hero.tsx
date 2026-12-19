@@ -19,7 +19,9 @@ export type HeroSlide = {
     wv: number;
 };
 
-export function Hero({ slides }: { slides: HeroSlide[] }) {
+export type HeroCopy = { kicker: string; title: string; sub: string; cta: string; href: string; ids: string[] };
+
+export function Hero({ slides, copy }: { slides: HeroSlide[]; copy?: Partial<HeroCopy> }) {
     const N = slides.length;
     const [index, setIndex] = useState(0);
     const [boot, setBoot] = useState(true);
@@ -240,15 +242,15 @@ export function Hero({ slides }: { slides: HeroSlide[] }) {
                 {slides.map((sl, i) => (
                     <div className="rk-h2-slide" key={sl.id} aria-hidden={i !== index}>
                         <div className="rk-h2-copy">
-                            <span className="rk-h2-kicker">{sl.kicker}</span>
+                            <span className="rk-h2-kicker">{copy?.kicker || sl.kicker}</span>
                             <h2 className="rk-h2-title">
-                                <span>{sl.title[0]}</span>
-                                {sl.title[1] ? <span>{sl.title[1]}</span> : null}
+                                <span>{copy?.title || sl.title[0]}</span>
+                                {copy?.title ? null : sl.title[1] ? <span>{sl.title[1]}</span> : null}
                             </h2>
-                            <p className="rk-h2-sub">{sl.sub}</p>
+                            <p className="rk-h2-sub">{copy?.sub || sl.sub}</p>
                             <div className="rk-h2-cta">
-                                <Link to={'/product/' + sl.id} className="rk-h2-pill">
-                                    اشتري
+                                <Link to={copy?.href || '/product/' + sl.id} className="rk-h2-pill">
+                                    {copy?.cta || 'اشتري'}
                                 </Link>
                                 <span className="rk-h2-price">
                                     {money(sl.price)} <i>ج.م</i>

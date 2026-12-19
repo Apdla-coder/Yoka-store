@@ -2804,6 +2804,7 @@
 .rk-adm label {
     display: grid;
     gap: 6px;
+    min-width: 0;
     font-size: 12px;
     color: #6b5560;
 }
@@ -2896,8 +2897,13 @@
 }
 .rk-adm-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 10px;
+}
+@media (min-width: 560px) {
+    .rk-adm-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 }
 .rk-adm-wide {
     grid-column: 1 / -1;
@@ -3057,4 +3063,50 @@
     .rk-adm-grid {
         grid-template-columns: repeat(3, minmax(0, 1fr));
     }
+    .rk-adm-card {
+        max-width: 100%;
+    }
+}
+
+.rk-adm-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+.rk-adm-chips button {
+    padding: 7px 11px;
+    font-size: 12px;
+}
+.rk-adm-chips button[data-on='1'] {
+    background: #8c2a4a;
+    border-color: #8c2a4a;
+    color: #fbf5f1;
+}
+.rk-strip {
+    padding: 26px 0 10px;
+    background: #fbf5f1;
+}
+.rk-strip-h {
+    margin: 0 0 6px;
+    padding: 0 20px;
+    color: #6e2438;
+}
+.rk-strip-body {
+    margin: 0 0 10px;
+    padding: 0 20px;
+    font-size: 13px;
+    line-height: 1.7;
+    color: #6b5560;
+}
+.rk-gcard-note {
+    display: block;
+    margin-top: 4px;
+    font-size: 11.5px;
+    color: #fbf5f1;
+    opacity: 0.86;
+}
+
+.rk-adm-pick {
+    display: grid;
+    gap: 8px;
 }
