@@ -1099,7 +1099,7 @@ body {
 .yoka-herofig img {
     display: block;
     width: 100%;
-    height: min(50svh, 420px);
+    height: min(46svh, 390px);
     min-height: 0;
     aspect-ratio: auto;
     object-fit: cover;
