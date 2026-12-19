@@ -2109,3 +2109,55 @@
         font-size: 24px;
     }
 }
+
+/* ---------- unknown route ---------- */
+.rk-nf {
+    padding: 64px 24px 40px;
+    text-align: right;
+    min-height: 62vh;
+}
+.rk-nf-code {
+    margin: 0;
+    font-family: Alexandria, system-ui, sans-serif;
+    font-size: 13px;
+    letter-spacing: 0.18em;
+    color: #8c2a4a;
+    opacity: 0.7;
+}
+.rk-nf-title {
+    margin: 10px 0 0;
+    font-family: Alexandria, 'Noto Sans Arabic', system-ui, sans-serif;
+    font-size: 26px;
+    line-height: 1.4;
+    color: #2a1620;
+}
+.rk-nf-sub {
+    margin: 12px 0 0;
+    font-size: 13px;
+    line-height: 1.9;
+    color: #6b5560;
+    max-width: 32ch;
+}
+.rk-nf-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 22px;
+}
+.rk-nf-primary,
+.rk-nf-second {
+    text-decoration: none;
+    border-radius: 999px;
+    padding: 13px 22px;
+    font-size: 13.5px;
+    font-weight: 700;
+    font-family: Alexandria, system-ui, sans-serif;
+}
+.rk-nf-primary {
+    background: #6e2438;
+    color: #fbf5f1;
+}
+.rk-nf-second {
+    background: #fff;
+    color: #6e2438;
+    border: 1px solid #6e243829;
+}

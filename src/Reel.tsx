@@ -453,6 +453,33 @@ export function Home() {
     );
 }
 
+
+/* ---------- unknown route ---------- */
+
+function NotFound() {
+    return (
+        <>
+            <div className="rk-note">نسخة تجريبية · المنتجات والأسعار والتفاصيل هنا مؤقتة</div>
+            <Head />
+            <section className="rk-nf" dir="rtl">
+                <p className="rk-nf-code">404</p>
+                <h1 className="rk-nf-title">الصفحة مش موجودة</h1>
+                <p className="rk-nf-sub">
+                    يمكن الرابط قديم أو فيه حرف غلط. دي كل حاجة في المتجر دلوقتي.
+                </p>
+                <div className="rk-nf-actions">
+                    <Link to="/shop" className="rk-nf-primary">
+                        كل المنتجات
+                    </Link>
+                    <Link to="/" className="rk-nf-second">
+                        الرئيسية
+                    </Link>
+                </div>
+            </section>
+        </>
+    );
+}
+
 /* ---------- product ---------- */
 
 export function ProductPage({ id }: { id: string }) {
@@ -788,6 +815,7 @@ export function View() {
     else {
         const m = /^\/product\/([^/?#]+)/.exec(path);
         if (m) page = <ProductPage id={m[1]} />;
+        else page = <NotFound />;
     }
 
     return (
