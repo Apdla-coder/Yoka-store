@@ -2161,3 +2161,19 @@
     color: #6e2438;
     border: 1px solid #6e243829;
 }
+
+@media (min-width: 900px) {
+    /* desktop: the photo should not eat the first screen, and a sticky bar
+       over a static column reads as a bug */
+    .rk-pdp-gal {
+        padding: 14px;
+    }
+    .rk-pdp-img img {
+        max-width: 360px;
+        margin: 0 auto;
+        border-radius: 14px;
+    }
+    .rk-pdp-buy {
+        position: static;
+    }
+}
