@@ -437,12 +437,7 @@ export function Home() {
         ),
         offers:
             content.offers.on && content.offers.items.length > 0 ? (
-                <Strip
-                    title={content.offers.title}
-                    items={content.offers.items}
-                    products={products}
-                    tone="offer"
-                />
+                <Offers title={content.offers.title} items={content.offers.items} products={products} />
             ) : null,
         seasonal:
             content.seasonal.on && content.seasonal.ids.length > 0 ? (
@@ -505,6 +500,80 @@ export function Home() {
                 <React.Fragment key={k}>{blocks[k] ?? null}</React.Fragment>
             ))}
         </>
+    );
+}
+
+
+/* ---------- العروض: لحظة خاصة في الصفحة، مش شبكة منتجات تانية ---------- */
+function Offers({
+    title,
+    items,
+    products,
+}: {
+    title: string;
+    items: { id: string; note: string }[];
+    products: { id: string; slug: string; name: string; price: number; was: number | null; render?: string; photo?: string; alt: string }[];
+}) {
+    const rows = items
+        .map((it) => ({ it, p: products.find((x) => x.id === it.id) }))
+        .filter((r): r is { it: { id: string; note: string }; p: NonNullable<(typeof products)[number]> } => Boolean(r.p));
+    if (rows.length === 0) return null;
+
+    // الخصم بيتحسب من السعر القديم المخزّن، ومش بنخترع نسبة ولا عدّاد
+    const off = (p: { price: number; was: number | null }) =>
+        p.was && p.was > p.price ? Math.round(((p.was - p.price) / p.was) * 100) : 0;
+    const [lead, ...rest] = rows;
+    const leadPct = off(lead.p);
+
+    return (
+        <section className="rk-off" aria-label={title || 'العروض'}>
+            <div className={'rk-off-head' + (leadPct > 0 ? ' has-fig' : '')}>
+                <span className="rk-off-copy">
+                    <span className="rk-off-kick">عرض</span>
+                    <h2 className="rk-off-title">{title || 'عروض الأسبوع'}</h2>
+                    <span className="rk-off-on">{lead.p.name}</span>
+                </span>
+                {leadPct > 0 ? (
+                    <span className="rk-off-fig" aria-label={`خصم ${leadPct} في المية`}>
+                        <i>٪</i>
+                        {leadPct}
+                    </span>
+                ) : null}
+            </div>
+
+            <div className="rk-off-row">
+                <Link to={'/product/' + lead.p.slug} className="rk-off-card is-lead">
+                    <span className="rk-off-pic">
+                        <Tile src={lead.p.render || lead.p.photo} alt={lead.p.alt} />
+                    </span>
+                    <span className="rk-off-body">
+                        {leadPct > 0 ? <span className="rk-off-chip">وفّر {leadPct}٪</span> : null}
+                        <b>{lead.p.name}</b>
+                        <span className="rk-off-prices">
+                            <em>{money(lead.p.price)} ج.م</em>
+                            {lead.p.was && lead.p.was > lead.p.price ? <s>{money(lead.p.was)} ج.م</s> : null}
+                        </span>
+                        {lead.it.note ? <span className="rk-off-note">{lead.it.note}</span> : null}
+                    </span>
+                </Link>
+
+                {rest.map(({ it, p }, i) => (
+                    <Link key={it.id + i} to={'/product/' + p.slug} className="rk-off-card">
+                        <span className="rk-off-pic">
+                            <Tile src={p.render || p.photo} alt={p.alt} />
+                        </span>
+                        <span className="rk-off-body">
+                            <b>{p.name}</b>
+                            <span className="rk-off-prices">
+                                <em>{money(p.price)} ج.م</em>
+                                {p.was && p.was > p.price ? <s>{money(p.was)} ج.م</s> : null}
+                            </span>
+                            {it.note ? <span className="rk-off-note">{it.note}</span> : null}
+                        </span>
+                    </Link>
+                ))}
+            </div>
+        </section>
     );
 }
 

@@ -35,7 +35,7 @@ export const SECTION_LABEL: Record<string, string> = {
 
 export const DEFAULTS: Content = {
     hero: { kicker: '', title: '', sub: '', cta: '', href: '', ids: [] },
-    order: ['hero', 'consult', 'essentials', 'editorial', 'bestsellers', 'offers', 'seasonal', 'sealband', 'trust', 'cards'],
+    order: ['hero', 'consult', 'offers', 'essentials', 'editorial', 'bestsellers', 'seasonal', 'sealband', 'trust', 'cards'],
     hidden: [],
     bestsellers: { title: 'من المتجر', ids: [] },
     offers: { on: false, title: 'عروض الأسبوع', items: [] },

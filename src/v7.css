@@ -3110,3 +3110,167 @@
     display: grid;
     gap: 8px;
 }
+
+/* ---------- العروض: شريط بلون البرقوق، الرقم هو البطل ---------- */
+.rk-off {
+    margin: 26px 0 8px;
+    padding: 26px 0 22px;
+    background: #6e2438;
+    color: #fbf5f1;
+    display: grid;
+    gap: 16px;
+}
+.rk-off-head {
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+}
+.rk-off-copy {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+}
+.rk-off-kick {
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    color: #e9a6bb;
+}
+.rk-off-title {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 800;
+    color: #fbf5f1;
+}
+.rk-off-fig {
+    flex: 0 0 auto;
+    font-family: 'Alexandria', 'Almarai', system-ui, sans-serif;
+    font-weight: 900;
+    font-size: 58px;
+    line-height: 0.9;
+    color: #f2a8be;
+    display: flex;
+    align-items: flex-start;
+    gap: 1px;
+}
+.rk-off-fig i {
+    font-style: normal;
+    font-size: 20px;
+    margin-top: 6px;
+}
+.rk-off-on {
+    font-size: 12.5px;
+    color: #e9c3d0;
+}
+.rk-off-row {
+    display: flex;
+    gap: 12px;
+    padding: 0 20px 4px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+}
+.rk-off-row::-webkit-scrollbar {
+    display: none;
+}
+.rk-off-card {
+    flex: 0 0 46%;
+    max-width: 190px;
+    scroll-snap-align: start;
+    text-decoration: none;
+    color: #fbf5f1;
+    background: #7d2c45;
+    border: 1px solid rgb(251 245 241 / 0.16);
+    border-radius: 16px;
+    overflow: hidden;
+    display: grid;
+}
+.rk-off-card.is-lead {
+    flex: 0 0 66%;
+    max-width: 280px;
+    background: #fbf5f1;
+    color: #3b1a28;
+    border-color: #fbf5f1;
+}
+.rk-off-pic {
+    display: block;
+    padding: 12px 10px 4px;
+    aspect-ratio: 1 / 0.86;
+}
+.rk-off-pic img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+.rk-off-body {
+    display: grid;
+    gap: 3px;
+    padding: 8px 12px 12px;
+}
+.rk-off-body b {
+    font-size: 13px;
+    font-weight: 700;
+}
+.rk-off-prices {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+}
+.rk-off-prices em {
+    font-style: normal;
+    font-weight: 800;
+    font-size: 13.5px;
+}
+.rk-off-prices s {
+    font-size: 11.5px;
+    opacity: 0.65;
+}
+.rk-off-note {
+    font-size: 11.5px;
+    line-height: 1.6;
+    color: #e9c3d0;
+}
+.rk-off-card.is-lead .rk-off-note {
+    color: #8c2a4a;
+}
+.rk-off-chip {
+    justify-self: start;
+    font-size: 11px;
+    font-weight: 800;
+    color: #6e2438;
+    background: #f2a8be;
+    border-radius: 999px;
+    padding: 3px 9px;
+    margin-bottom: 2px;
+}
+@media (min-width: 900px) {
+    .rk-off {
+        margin: 34px 0 10px;
+        padding: 34px 56px 30px;
+    }
+    .rk-off-head {
+        padding: 0;
+        max-width: 1080px;
+        margin: 0 auto;
+        width: 100%;
+    }
+    .rk-off-fig {
+        font-size: 84px;
+    }
+    .rk-off-row {
+        padding: 0;
+        max-width: 1080px;
+        margin: 0 auto;
+        width: 100%;
+        gap: 16px;
+    }
+    .rk-off-card {
+        flex: 0 0 26%;
+        max-width: none;
+    }
+    .rk-off-card.is-lead {
+        flex: 0 0 38%;
+        max-width: none;
+    }
+}
