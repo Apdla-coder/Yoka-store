@@ -1051,7 +1051,7 @@ body {
     margin: 0;
 }
 .yoka-hero h1.yoka-display {
-    font-size: clamp(36px, 11.5vw, 82px);
+    font-size: clamp(34px, 10.4vw, 68px);
     color: #fff;
 }
 .yoka-hero h1.yoka-display em {
@@ -1099,7 +1099,7 @@ body {
 .yoka-herofig img {
     display: block;
     width: 100%;
-    height: min(58svh, 460px);
+    height: min(50svh, 420px);
     min-height: 0;
     aspect-ratio: auto;
     object-fit: cover;
@@ -1130,7 +1130,7 @@ body {
     position: relative;
     z-index: 2;
     max-width: none;
-    margin: -44px 20px 0;
+    margin: -40px 20px 0;
     padding: 26px 2px 0;
     background: #fdfcfb;
     border-radius: 26px 26px 0 0;
@@ -1423,10 +1423,10 @@ body {
         margin: 0 -36px;
     }
     .yoka-herofig img {
-        height: min(52vh, 500px);
+        height: min(42vh, 400px);
     }
     .yoka-herotext {
-        margin: -56px 44px 0;
+        margin: -48px 44px 0;
         padding: 40px 2px 0;
     }
     .yoka-hero .yoka-dots {
