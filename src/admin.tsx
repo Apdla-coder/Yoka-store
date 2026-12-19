@@ -5,7 +5,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from './kit';
 import { money } from './data';
-import { categories } from './data/products';
+import { categories, pdpRenders } from './data/products';
 import { DEFAULTS, SECTION_LABEL, type Content } from './data/content';
 
 const URL = 'https://pzzurpnmcreiulrokqih.supabase.co';
@@ -423,7 +423,9 @@ function ProductsTab({
                         <textarea rows={3} value={edit.description || ''} onChange={(e) => setEdit({ ...edit, description: e.target.value })} />
                     </label>
                     <div className="rk-adm-img">
-                        <div className="rk-adm-thumb">{edit.image ? <img src={edit.image} alt="" /> : <span>مفيش صورة</span>}</div>
+                        <div className="rk-adm-thumb">
+                            {edit.image || pdpRenders[edit.id] ? <img src={edit.image || pdpRenders[edit.id]} alt="" /> : <span>مفيش صورة</span>}
+                        </div>
                         <div>
                             <button type="button" onClick={() => file.current?.click()} disabled={busy}>
                                 ارفع صورة
@@ -458,7 +460,7 @@ function ProductsTab({
             <div className="rk-adm-list">
                 {rows.map((r) => (
                     <article className="rk-adm-row" key={r.id} data-hidden={r.active ? '0' : '1'}>
-                        <div className="rk-adm-thumb">{r.image ? <img src={r.image} alt="" loading="lazy" /> : <span>—</span>}</div>
+                        <div className="rk-adm-thumb">{r.image || pdpRenders[r.id] ? <img src={r.image || pdpRenders[r.id]} alt={r.name} loading="lazy" /> : <span>—</span>}</div>
                         <div className="rk-adm-rowmain">
                             <b>{r.name}</b>
                             <span>
