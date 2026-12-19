@@ -377,6 +377,18 @@ export function Home() {
 
             {slides.length ? <Hero slides={slides} /> : <section className="rk-h2 rk-h2-skel" aria-hidden="true" />}
 
+            <section className="rk-ask" aria-label="مستشار YOKA">
+                <Link to="/consult" className="rk-askcard">
+                    <span className="rk-asktxt">
+                        <b>مش عارفة تختاري؟</b>
+                        <span>اسألي مستشار YOKA وهو يرشحلك من اللي عندنا.</span>
+                    </span>
+                    <span className="rk-askgo" aria-hidden="true">
+                        →
+                    </span>
+                </Link>
+            </section>
+
             <Essentials slides={slides} />
 
             <Editorial />
