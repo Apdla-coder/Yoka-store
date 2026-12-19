@@ -1923,7 +1923,7 @@ body {
 .rk-cloudgrid {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
+    align-items: flex-start;
     justify-content: center;
     gap: 14px 18px;
     max-width: 1180px;
@@ -1940,14 +1940,8 @@ body {
     animation-delay: var(--d, 0ms);
     transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
-.rk-thumb:nth-child(3n) {
-    transform: translateY(16px);
-}
-.rk-thumb:nth-child(4n) {
-    transform: translateY(-12px);
-}
-.rk-thumb:nth-child(5n) {
-    opacity: 0.9;
+.rk-thumb {
+    width: clamp(78px, 16vw, 132px);
 }
 .rk-thumb:hover {
     transform: translateY(-4px) scale(1.03);
