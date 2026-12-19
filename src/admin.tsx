@@ -6,6 +6,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from './kit';
 import { money } from './data';
 import { categories, pdpRenders } from './data/products';
+import { clearContentCache } from './data/content';
 import { DEFAULTS, SECTION_LABEL, type Content } from './data/content';
 
 const URL = 'https://pzzurpnmcreiulrokqih.supabase.co';
@@ -54,6 +55,22 @@ const STATUS: { id: string; label: string }[] = [
     { id: 'cancelled', label: 'ملغي' },
 ];
 
+/* مقارنة قيم jsonb: الترتيب مش مضمون، فبنرتّب المفاتيح قبل المقارنة */
+const norm = (v: unknown): unknown => {
+    if (Array.isArray(v)) return v.map(norm);
+    if (v && typeof v === 'object') {
+        const src = v as Record<string, unknown>;
+        const out: Record<string, unknown> = {};
+        Object.keys(src)
+            .sort()
+            .forEach((k) => {
+                out[k] = norm(src[k]);
+            });
+        return out;
+    }
+    return v;
+};
+
 const readSession = (): Session | null => {
     try {
         const raw = sessionStorage.getItem(SESSION);
@@ -84,7 +101,19 @@ async function signIn(email: string, password: string): Promise<Session> {
     return { token: data.access_token, refresh: data.refresh_token, email, at: Date.now() };
 }
 
-function useApi(session: Session | null, onExpire: () => void) {
+/* التوكن بيعيش ساعة. لو خلص بنجدده بالـrefresh token بدل ما نطرد صاحب اللوحة. */
+async function refreshSession(s: Session): Promise<Session> {
+    const res = await fetch(`${URL}/auth/v1/token?grant_type=refresh_token`, {
+        method: 'POST',
+        headers: { apikey: KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ refresh_token: s.refresh }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.access_token) throw new Error('الجلسة خلصت، سجّلي الدخول تاني');
+    return { token: data.access_token as string, refresh: (data.refresh_token as string) || s.refresh, email: s.email, at: Date.now() };
+}
+
+function useApi(session: Session | null, onExpire: () => void, onSession: (s: Session) => void) {
     return useCallback(
         async (path: string, init: RequestInit = {}) => {
             if (!session) throw new Error('no session');
@@ -93,10 +122,40 @@ function useApi(session: Session | null, onExpire: () => void) {
                 Authorization: `Bearer ${session.token}`,
                 ...(init.headers as Record<string, string> | undefined),
             };
-            const res = await fetch(`${URL}${path}`, { ...init, headers });
+            let live = session;
+            if (Date.now() - session.at > 50 * 60 * 1000) {
+                try {
+                    live = await refreshSession(session);
+                    onSession(live);
+                } catch {
+                    /* لو التجديد فشل، الطلب نفسه هيقول إن الجلسة خلصت */
+                }
+            }
+            const call = (token: string) =>
+                fetch(`${URL}${path}`, { ...init, headers: { ...headers, Authorization: `Bearer ${token}` } });
+            let res = await call(live.token);
             if (res.status === 401) {
-                onExpire();
-                throw new Error('الجلسة خلصت، سجّلي الدخول تاني');
+                /* PostgREST بيستخدم 401 للاتنين: توكن خلص، أو RLS رافض.
+                   لازم نفرق، وإلا أي رفض صلاحيات بيطرد من اللوحة بدل ما يقول السبب. */
+                let body: { code?: string; message?: string; hint?: string } | null = null;
+                try {
+                    body = (await res.clone().json()) as { code?: string; message?: string; hint?: string };
+                } catch {}
+                const text = String(body?.message || body?.hint || '');
+                const stale = body?.code === 'PGRST301' || /jwt|expired|invalid claim/i.test(text);
+                if (stale) {
+                    const fresh = await refreshSession(live);
+                    onSession(fresh);
+                    res = await call(fresh.token);
+                    if (res.status === 401) {
+                        onExpire();
+                        throw new Error('الجلسة خلصت، سجّلي الدخول تاني');
+                    }
+                } else if (/row-level security|permission denied/i.test(text)) {
+                    throw new Error('الحساب اللي داخل مش مسموح له يكتب. اتأكد إنه متسجل أدمن في جدول admins.');
+                } else {
+                    throw new Error(text || 'الطلب اترفض (' + res.status + ')');
+                }
             }
             if (!res.ok) {
                 let msg = String(res.status);
@@ -108,7 +167,7 @@ function useApi(session: Session | null, onExpire: () => void) {
             }
             return res;
         },
-        [session, onExpire],
+        [session, onExpire, onSession],
     );
 }
 
@@ -129,8 +188,10 @@ export function AdminPage() {
     const drop = useCallback(() => {
         saveSession(null);
         setSession(null);
+        setAuthErr('الجلسة خلصت، سجّلي الدخول تاني');
     }, []);
-    const api = useApi(session, drop);
+    const keep = useCallback((s: Session) => setSession(s), []);
+    const api = useApi(session, drop, keep);
 
     const loadProducts = useCallback(async () => {
         if (!session) return;
@@ -229,8 +290,16 @@ export function AdminPage() {
                 </button>
             </nav>
 
-            {note && <p className="rk-adm-note">{note}</p>}
-            {err && <p className="rk-adm-err">{err}</p>}
+            {(note || err) && (
+                <div className={'rk-adm-toast' + (err ? ' is-err' : '')} role="status" aria-live="polite">
+                    {err || note}
+                    {err ? (
+                        <button type="button" className="rk-adm-toastx" onClick={() => setErr(null)} aria-label="اقفل التنبيه">
+                            ×
+                        </button>
+                    ) : null}
+                </div>
+            )}
 
             {tab === 'content' ? (
                 <ContentTab api={api} setNote={setNote} setErr={setErr} />
@@ -296,11 +365,14 @@ function ProductsTab({
             };
             if (!body.id || !body.name || body.price <= 0) throw new Error('لازم ID واسم وسعر أكبر من صفر');
             const exists = rows.some((r) => r.id === body.id);
-            await api(exists ? `/rest/v1/products?id=eq.${encodeURIComponent(body.id)}` : '/rest/v1/products', {
+            /* return=representation عشان نعرف إن الصف اتكتب فعلاً، مش بس إن الطلب عدّى */
+            const res = await api(exists ? `/rest/v1/products?id=eq.${encodeURIComponent(body.id)}&select=id` : '/rest/v1/products?select=id', {
                 method: exists ? 'PATCH' : 'POST',
-                headers: { 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+                headers: { 'Content-Type': 'application/json', Prefer: 'return=representation' },
                 body: JSON.stringify(body),
             });
+            const wrote = (await res.json()) as { id: string }[];
+            if (!Array.isArray(wrote) || wrote.length === 0) throw new Error('التعديل ماوصلش للسيرفر. جرّب تاني.');
             await reload();
             setEdit(null);
             setNote(exists ? 'اتحفظت التعديلات' : 'اتضاف المنتج');
@@ -708,13 +780,32 @@ function ContentTab({
     const save = async (key: string, value: unknown) => {
         setBusy(true);
         setErr(null);
+        setNote(null);
+        const stamp = new Date().toISOString();
         try {
-            await api('/rest/v1/site_content', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal' },
-                body: JSON.stringify({ key, value, updated_at: new Date().toISOString() }),
+            /* الصف بيبقى موجود من أول مرة، فبنحدّثه. لو مش موجود بنضيفه.
+               وبعدين بنقراه تاني — الرد 204 مش دليل إن حاجة اتكتبت. */
+            const patch = await api(`/rest/v1/site_content?key=eq.${encodeURIComponent(key)}&select=key,value`, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json', Prefer: 'return=representation' },
+                body: JSON.stringify({ value, updated_at: stamp }),
             });
+            const patched = (await patch.json()) as { key: string; value: unknown }[];
+            if (patched.length === 0) {
+                await api('/rest/v1/site_content', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+                    body: JSON.stringify({ key, value, updated_at: stamp }),
+                });
+            }
+            const back = await api(`/rest/v1/site_content?select=key,value&key=eq.${encodeURIComponent(key)}`);
+            const rows = (await back.json()) as { key: string; value: unknown }[];
+            if (!rows.length || JSON.stringify(norm(rows[0].value)) !== JSON.stringify(norm(value))) {
+                throw new Error('الطلب عدّى بس المحتوى ما اتغيّرش على السيرفر. حدّث الصفحة وجرّب تاني.');
+            }
+            clearContentCache();
             setNote('اتحفظ');
+            window.setTimeout(() => setNote((n) => (n === 'اتحفظ' ? null : n)), 3200);
         } catch (e) {
             setErr((e as Error).message);
         } finally {

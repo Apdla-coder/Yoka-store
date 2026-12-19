@@ -54,7 +54,7 @@ await p.goto(B + '/shop?cb=' + Math.random(), { waitUntil: 'domcontentloaded' })
 await p.evaluate(() => document.fonts.ready); await new Promise((r) => setTimeout(r, 1200));
 await p.screenshot({ path: '/downloads/logo/X3-shop.png' });
 console.log('SHOP_ORN', await p.evaluate(() => document.querySelectorAll('.rk-shop-orn').length));
-await p.goto(B + '/wishlist?cb=' + Math.random(), { waitUntil: 'domcontentloaded' });
+await p.goto(B + '/cart?cb=' + Math.random(), { waitUntil: 'domcontentloaded' });
 await p.evaluate(() => document.fonts.ready); await new Promise((r) => setTimeout(r, 900));
-await p.screenshot({ path: '/downloads/logo/X4-wish.png' });
+await p.screenshot({ path: '/downloads/logo/X4-cart.png' });
 await b.close();

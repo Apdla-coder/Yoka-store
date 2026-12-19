@@ -70,6 +70,11 @@ const merge = (row: Record<string, unknown>): Content => {
 
 let cache: { at: number; data: Content } | null = null;
 
+/* بعد أي حفظ من اللوحة: المتجر يقرا من السيرفر تاني بدل ما يفضل على نسخة قديمة */
+export function clearContentCache() {
+    cache = null;
+}
+
 export async function loadContent(): Promise<Content> {
     if (cache && Date.now() - cache.at < 60_000) return cache.data;
     const ctl = new AbortController();

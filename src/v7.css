@@ -3587,3 +3587,39 @@
     display: block;
     margin: 0 auto 6px;
 }
+
+/* تنبيه اللوحة: ثابت تحت الشاشة عشان يبان مهما كان هو واقف فين في الصفحة */
+.rk-adm-toast {
+    position: fixed;
+    inset-inline: 16px;
+    bottom: 16px;
+    z-index: 60;
+    margin: 0 auto;
+    max-width: 420px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: #1b5a3e;
+    color: #fbf5f1;
+    font-size: 13px;
+    line-height: 1.6;
+    box-shadow: 0 12px 28px rgb(30 4 14 / 0.35);
+}
+.rk-adm-toast.is-err {
+    background: #8e1f27;
+}
+.rk-adm-toastx {
+    flex: 0 0 auto;
+    border: 0;
+    background: rgb(251 245 241 / 0.18);
+    color: inherit;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    font-size: 16px;
+    line-height: 1;
+    cursor: pointer;
+}
