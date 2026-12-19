@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Closing, Link, go, usePath } from './kit';
 import { BrandSeal } from './Brand';
+import { Hero, HERO_SLIDES } from './Hero';
 import { useReveal } from './useReveal';
 import { useCart } from './cart';
 import { CATS, CAT_LABEL, FREE_OVER, PRODUCTS, SHIPPING, money, type Product } from './data';
@@ -39,15 +40,7 @@ function Ico({ name }: { name: 'bag' | 'close' | 'plus' | 'minus' }) {
     );
 }
 
-const SLIDES = [
-    { art: heroRender, alt: 'برطمان كريم يوكا بشخصية كرتونية على ستاند مضيء', word: ['روتينك', 'اليومي'], from: 'من 180 ج.م' },
-    { art: renderSerum, alt: 'سيروم فيتامين سي على ستاند مضيء', word: ['سكين', 'كير'], from: 'من 260 ج.م' },
-    { art: renderBlush, alt: 'بلاش وردي على ستاند مضيء', word: ['مكياج', 'وعطور'], from: 'من 220 ج.م' },
-];
-
 const CHROME = ['مكياج', 'سكين كير', 'عطور', 'العروض'];
-
-let seenIntro = false;
 
 function Head() {
     const { count } = useCart();
@@ -90,70 +83,62 @@ const FRAMES = [
     { photo: flatlay, alt: 'منتجات على قماش كريمي', r: '3deg' },
 ];
 
+function Essentials() {
+    return (
+        <section className="rk-ess">
+            <div className="rk-ess-head" data-reveal="up">
+                <h2 className="rk-ess-h">خمسة أساسيات. روتينك.</h2>
+                <span className="rk-ess-note">اسحب</span>
+            </div>
+            <div className="rk-ess-row">
+                {HERO_SLIDES.map((sl) => (
+                    <Link
+                        key={sl.id}
+                        to={'/product/' + sl.id}
+                        className="rk-ess-card"
+                        style={{ background: sl.field }}
+                        data-reveal="up"
+                    >
+                        <span className="rk-ess-img">
+                            <img src={sl.render} alt={sl.alt} loading="lazy" decoding="async" />
+                        </span>
+                        <span className="rk-ess-foot">
+                            <span className="rk-ess-name">{sl.name}</span>
+                            <span className="rk-ess-price">{money(sl.price)} ج.م</span>
+                        </span>
+                    </Link>
+                ))}
+            </div>
+        </section>
+    );
+}
+
+function Editorial() {
+    return (
+        <section className="rk-edit">
+            <div className="rk-edit-photo" data-reveal="up">
+                <img src={flatlay} alt="منتجات يوكا على قماش كريمي" loading="lazy" decoding="async" />
+            </div>
+            <div className="rk-edit-copy" data-reveal="up">
+                <span className="rk-edit-kick">يوكا ستور</span>
+                <h2 className="rk-edit-h">
+                    عناية نباتية
+                    <br />
+                    للوش والجسم
+                </h2>
+                <p className="rk-edit-p">
+                    كل حاجة بنعملها بتبدأ من مكوّن واحد واضح ومقصود. من غير كلام كتير، ومن غير حاجة زيادة عن اللزوم.
+                </p>
+                <Link to="/" className="rk-edit-link">
+                    اتفرج على كل حاجة
+                </Link>
+            </div>
+        </section>
+    );
+}
+
 export function Home() {
-    const [slide, setSlide] = useState(0);
     const [cat, setCat] = useState<'all' | Product['cat']>('all');
-    const s = SLIDES[slide];
-
-    /* ---- the opening moment: a short curtain, skipped when motion is off ---- */
-    const [intro, setIntro] = useState(() => {
-        if (typeof window === 'undefined' || seenIntro) return false;
-        seenIntro = true;
-        return !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    });
-    const [boot, setBoot] = useState(intro);
-    useEffect(() => {
-        if (!intro) return;
-        const t = window.setTimeout(() => setIntro(false), 2000);
-        return () => window.clearTimeout(t);
-    }, [intro]);
-    useEffect(() => {
-        const t = window.setTimeout(() => setBoot(false), 2300);
-        return () => window.clearTimeout(t);
-    }, []);
-
-    /* ---- hero carousel: drag with a finger or the mouse, snap on release ---- */
-    const [drag, setDrag] = useState(0);
-    const [held, setHeld] = useState(false);
-    const press = useRef({ x: 0, y: 0, t: 0, on: false, moved: 0 });
-    const clamp = (i: number) => Math.max(0, Math.min(SLIDES.length - 1, i));
-
-    const onDown = (e: React.PointerEvent) => {
-        if (e.pointerType === 'mouse' && e.button !== 0) return;
-        press.current = { x: e.clientX, y: e.clientY, t: Date.now(), on: true, moved: 0 };
-        setHeld(true);
-        (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
-    };
-    const onMove = (e: React.PointerEvent) => {
-        if (!press.current.on) return;
-        const dx = e.clientX - press.current.x;
-        const dy = e.clientY - press.current.y;
-        if (Math.abs(dy) > Math.abs(dx) && Math.abs(dy) > 14) {
-            press.current.on = false;
-            setHeld(false);
-            setDrag(0);
-            return;
-        }
-        press.current.moved = Math.max(press.current.moved, Math.abs(dx));
-        setDrag(dx);
-    };
-    const onUp = (e: React.PointerEvent) => {
-        if (!press.current.on) return;
-        press.current.on = false;
-        setHeld(false);
-        const dx = e.clientX - press.current.x;
-        const dt = Math.max(1, Date.now() - press.current.t);
-        const flick = Math.abs(dx) / dt > 0.4;
-        if (dx < -46 || (flick && dx < -16)) setSlide((i) => clamp(i + 1));
-        else if (dx > 46 || (flick && dx > 16)) setSlide((i) => clamp(i - 1));
-        setDrag(0);
-    };
-    const onClickCapture = (e: React.MouseEvent) => {
-        if (press.current.moved > 10) {
-            e.preventDefault();
-            e.stopPropagation();
-        }
-    };
     const cloud = useMemo(() => PRODUCTS.filter((p) => cat === 'all' || p.cat === cat), [cat]);
     const hero = PRODUCTS.find((p) => p.best) || PRODUCTS[0];
 
@@ -164,98 +149,14 @@ export function Home() {
 
     return (
         <>
-            {intro && (
-                <div className="rk-intro" aria-hidden="true">
-                    <div className="rk-intro-in">
-                        <span className="rk-intro-mark">
-                            <BrandSeal size={46} />
-                        </span>
-                        <span className="rk-intro-word">
-                            YOKA<i>STORE</i>
-                        </span>
-                        <span className="rk-intro-rule" />
-                        <span className="rk-intro-sub">مستحضرات تجميل · القاهرة</span>
-                    </div>
-                </div>
-            )}
             <div className="rk-note">نسخة تجريبية · المنتجات والأسعار والتفاصيل هنا مؤقتة</div>
             <Head />
 
-            <section
-                className={'rk-hero' + (boot ? ' rk-hero-boot' : '')}
-                onPointerDown={onDown}
-                onPointerMove={onMove}
-                onPointerUp={onUp}
-                onPointerCancel={onUp}
-                onClickCapture={onClickCapture}
-            >
-                <h1 className="rk-word" key={slide}>
-                    <span>{s.word[0]}</span>
-                    <em>{s.word[1]}</em>
-                </h1>
+            <Hero />
 
-                <div
-                    className={'rk-track' + (held ? ' is-held' : '')}
-                    style={{ transform: `translate3d(calc(${-slide * 100}% + ${drag}px), 0, 0)` }}
-                >
-                    {SLIDES.map((sl, i) => (
-                        <div className="rk-slide" key={i} aria-hidden={i !== slide}>
-                            <div className="rk-stage">
-                                <img
-                                    src={sl.art}
-                                    alt={sl.alt}
-                                    fetchPriority={i === 0 ? 'high' : 'auto'}
-                                    loading={i === 0 ? 'eager' : 'lazy'}
-                                    decoding="async"
-                                    draggable={false}
-                                />
-                                <span className="rk-vig" aria-hidden="true" />
-                            </div>
-                        </div>
-                    ))}
-                </div>
+            <Essentials />
 
-                <div className="rk-herofoot">
-                    <div className="rk-heroleft">
-                        <button type="button" className="rk-pill rk-pill-light" onClick={goAll}>
-                            اتفرج على المنتجات
-                        </button>
-                        <span className="rk-from">{s.from}</span>
-                    </div>
-                    <div className="rk-dots" role="group" aria-label="البانرات">
-                        {SLIDES.map((_, i) => (
-                            <button
-                                key={i}
-                                type="button"
-                                className="rk-dot"
-                                aria-label={'البانر ' + (i + 1)}
-                                aria-pressed={i === slide}
-                                onClick={() => setSlide(i)}
-                            />
-                        ))}
-                    </div>
-                </div>
-            </section>
-
-            <section className="rk-band">
-                <span className="rk-giantword" aria-hidden="true">
-                    سكين كير
-                </span>
-                <div className="rk-pedestal" data-reveal="up">
-                    <img src={hero.render} alt={hero.alt} loading="lazy" decoding="async" />
-                </div>
-                <div className="rk-bandfoot">
-                    <div>
-                        <span className="rk-caps">الأكثر طلباً</span>
-                        <p className="rk-bandline">
-                            {hero.name} · {money(hero.price)} ج.م
-                        </p>
-                    </div>
-                    <Link to={'/product/' + hero.id} className="rk-pill rk-pill-dark">
-                        شوف المنتج
-                    </Link>
-                </div>
-            </section>
+            <Editorial />
 
             <section className="rk-cloud" id="rk-all">
                 <div className="rk-cloudhead">

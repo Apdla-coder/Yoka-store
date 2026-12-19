@@ -25,16 +25,21 @@ export function Link({
     className,
     children,
     onClick,
+    style,
+    ...rest
 }: {
     to: string;
     className?: string;
     children: React.ReactNode;
     onClick?: (e: React.MouseEvent) => void;
-}) {
+    style?: React.CSSProperties;
+} & Record<string, unknown>) {
     return (
         <a
             href={'#' + to}
             className={className}
+            style={style}
+            {...rest}
             onClick={(e) => {
                 if (onClick) onClick(e);
                 if (e.defaultPrevented) return;
