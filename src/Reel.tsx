@@ -16,8 +16,9 @@ import { BUDGETS, GOALS, SKINS, consult, detect, replyTo, type Budget, type Conc
 import { askModel, compose, modelReady, read, type Turn } from './advisor';
 import { AdminPage } from './admin';
 import { useContent } from './data/content';
-import { StarIcon, useXmas } from './xmas';
+import { Snow, StarIcon, useXmas } from './xmas';
 import bandPhoto from './photos/xmas-band.webp';
+import treePhoto from './photos/mascot-tree.webp';
 
 import mascot from './photos/mascot.jpg';
 import flatlay from './photos/flatlay.jpg';
@@ -567,6 +568,11 @@ function Winter({
                     </h2>
                     {body ? <p className="rk-win-body">{body}</p> : null}
                 </div>
+                {theme ? (
+                    <div className="rk-win-art rk-win-art-photo">
+                        <img src={treePhoto} alt="" draggable={false} decoding="async" />
+                    </div>
+                ) : null}
             </div>
             <div className="rk-win-row">
                 {rows.map(({ it, p }, i) => (
@@ -1472,6 +1478,8 @@ function ConsultPage() {
 
 export function View() {
     const path = usePath();
+    const xmas = useXmas();
+    const winter = xmas && path !== '/admin';
     // catalogue resolves async, so blocks that only exist once products arrive
     // (the essentials row) must be re-observed when the data lands; the key
     // change re-runs the observer and never un-hides anything already shown.
@@ -1507,7 +1515,8 @@ export function View() {
     }
 
     return (
-        <div className="rk-route" key={path}>
+        <div className={'rk-route' + (winter ? ' is-xmas' : '')} key={path}>
+            {winter ? <Snow fixed /> : null}
             {page}
             {path === '/checkout' || path === '/consult' || path === '/admin' ? null : <Footer path={path} />}
         </div>

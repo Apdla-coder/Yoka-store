@@ -3756,3 +3756,90 @@
     background-position: center;
     background-repeat: no-repeat;
 }
+
+/* كاركترز المستخدم: صور جاهزة بخلفية شفافة */
+.rk-h2-mascot {
+    position: absolute;
+    left: -14px;
+    bottom: -10px;
+    width: 36%;
+    max-width: 158px;
+    z-index: 2;
+    pointer-events: none;
+}
+.rk-h2-mascot img {
+    display: block;
+    width: 100%;
+    height: auto;
+    filter: drop-shadow(0 18px 26px rgb(10 2 6 / 0.5));
+}
+.rk-win-art-photo {
+    align-self: end;
+    width: 44vw;
+    max-width: 196px;
+}
+.rk-win-art-photo img {
+    display: block;
+    width: 100%;
+    height: auto;
+    filter: drop-shadow(0 14px 20px rgb(0 0 0 / 0.4));
+}
+
+/* ثيم الشتاء على كل الصفحات */
+.rk-snow-fixed {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    pointer-events: none;
+}
+.rk-route.is-xmas {
+    background-color: #fbf5f1;
+    background-image: linear-gradient(rgb(251 245 241 / 0.5), rgb(251 245 241 / 0.5)), url('./photos/bg-linen-tile.webp');
+    background-size: 100% 100%, 200px 200px;
+}
+.rk-route.is-xmas .rk-home {
+    background-image: none;
+}
+.rk-route.is-xmas .rk-gcard,
+.rk-route.is-xmas .rk-wishcard,
+.rk-route.is-xmas .rk-pdp-card,
+.rk-route.is-xmas .rk-cocard,
+.rk-route.is-xmas .rk-hcard {
+    border-color: rgb(217 169 74 / 0.5);
+}
+.rk-route.is-xmas .rk-shop-h,
+.rk-route.is-xmas .rk-h3,
+.rk-route.is-xmas .rk-pdp-name,
+.rk-route.is-xmas .rk-wish-head h1 {
+    color: #6e2438;
+}
+.rk-route.is-xmas .rk-shop-h::after,
+.rk-route.is-xmas .rk-h3::after {
+    content: '';
+    display: block;
+    width: 46px;
+    height: 2px;
+    margin-top: 8px;
+    background: linear-gradient(90deg, #d9a94a, rgb(217 169 74 / 0));
+    border-radius: 2px;
+}
+.rk-route.is-xmas .rk-wish-empty,
+.rk-route.is-xmas .rk-cart-empty {
+    background: rgb(251 245 241 / 0.72);
+    border: 1px dashed rgb(217 169 74 / 0.55);
+}
+@media (prefers-reduced-motion: reduce) {
+    .rk-snow-fixed i {
+        animation: none;
+        opacity: 0.35;
+    }
+}
+
+.rk-route.is-xmas .rk-panel {
+    background-color: #fbf5f1;
+    background-image: linear-gradient(rgb(251 245 241 / 0.55), rgb(251 245 241 / 0.55)), url('./photos/bg-linen-tile.webp');
+    background-size: 100% 100%, 200px 200px;
+}
+.rk-route.is-xmas .rk-panelhead {
+    border-bottom-color: rgb(217 169 74 / 0.5);
+}

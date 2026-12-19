@@ -77,9 +77,9 @@ const FLAKES = (() => {
     return out;
 })();
 
-export function Snow() {
+export function Snow({ fixed = false }: { fixed?: boolean } = {}) {
     return (
-        <div className="rk-snow" aria-hidden="true">
+        <div className={'rk-snow' + (fixed ? ' rk-snow-fixed' : '')} aria-hidden="true">
             {FLAKES.map((f, i) => (
                 <i
                     key={i}
