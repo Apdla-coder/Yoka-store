@@ -43,6 +43,10 @@ export function useMeta(path: string, extra: Extra = {}) {
             const name = extra.productName || 'منتج';
             title = `${name} — ${SITE}`;
             desc = `${name} من يوكا ستور، بأسعار مكتوبة وشحن لكل المحافظات.`;
+        } else {
+            // anything the router cannot place lands on the not-found screen
+            title = `الصفحة مش موجودة — ${SITE}`;
+            desc = 'الصفحة اللي بتدور عليها مش موجودة في يوكا ستور. ارجع للمنتجات أو للرئيسية.';
         }
 
         document.title = title;
