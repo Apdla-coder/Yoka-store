@@ -6,10 +6,10 @@
    Nothing else in the app changes: same function names, same arguments,
    same return shapes, still async. */
 
-import { localCatalogue } from './adapter-local';
+import { supabaseCatalogue } from './adapter-supabase';
 import { type CatalogueSource } from './schema';
 
-export const catalogue: CatalogueSource = localCatalogue;
+export const catalogue: CatalogueSource = supabaseCatalogue;
 
 export const getCategories = () => catalogue.getCategories();
 export const getProducts = (q?: Parameters<CatalogueSource['getProducts']>[0]) => catalogue.getProducts(q);

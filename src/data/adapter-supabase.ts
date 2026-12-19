@@ -1,0 +1,101 @@
+/* Supabase adapter: the store's backend behind the same async seam.
+   The database owns the commercial facts (name, price, stock, category,
+   description, image). The design data (renders, colourways, facts, variants)
+   stays in the local seed, because it is what the pages are built from and it
+   is not something a row should be able to break. A row that is not in the
+   seed is ignored: the store never invents a product it cannot render.
+
+   Every read falls back to the local seed. A slow or unreachable backend costs
+   the shop nothing. */
+
+import { localCatalogue } from './adapter-local';
+import { products as seed } from './products';
+import { type CatalogueSource, type Product, type ProductQuery } from './schema';
+
+const URL = 'https://pzzurpnmcreiulrokqih.supabase.co';
+const KEY = 'sb_publishable_MeGwp37l-VgqvDCgRbz8pA_99RYl2x0';
+const TIMEOUT_MS = 2500;
+
+type Row = {
+    id: string;
+    name?: string;
+    category?: string;
+    price?: number;
+    description?: string;
+    image?: string;
+    stock?: number;
+    sort?: number;
+    active?: boolean;
+};
+
+let cache: { at: number; rows: Row[] | null } | null = null;
+
+async function readRows(): Promise<Row[] | null> {
+    const now = Date.now();
+    if (cache && now - cache.at < 60_000) return cache.rows;
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), TIMEOUT_MS);
+    try {
+        const res = await fetch(`${URL}/rest/v1/products?select=id,name,category,price,description,image,stock,sort,active&active=eq.true&order=sort.asc`, {
+            headers: { apikey: KEY, Accept: 'application/json' },
+            signal: ctl.signal,
+        });
+        if (!res.ok) throw new Error(String(res.status));
+        const rows = (await res.json()) as Row[];
+        if (!Array.isArray(rows) || rows.length === 0) throw new Error('empty');
+        cache = { at: now, rows };
+        return rows;
+    } catch {
+        cache = { at: now, rows: null };
+        return null;
+    } finally {
+        clearTimeout(timer);
+    }
+}
+
+function merge(rows: Row[]): Product[] {
+    const byId = new Map(rows.map((r) => [r.id, r]));
+    const out: Product[] = [];
+    for (const p of seed) {
+        const r = byId.get(p.id);
+        if (!r) continue;
+        out.push({
+            ...p,
+            name: r.name?.trim() || p.name,
+            price: typeof r.price === 'number' && r.price > 0 ? r.price : p.price,
+            stock: typeof r.stock === 'number' ? r.stock : p.stock,
+            available: (typeof r.stock === 'number' ? r.stock : (p.stock ?? 1)) > 0,
+            description: r.description?.trim() || p.description,
+            order: typeof r.sort === 'number' ? r.sort : p.order,
+        });
+    }
+    return out.length > 0 ? out.sort((a, b) => a.order - b.order) : [...seed].sort((a, b) => a.order - b.order);
+}
+
+async function all(): Promise<Product[]> {
+    const rows = await readRows();
+    return rows ? merge(rows) : localCatalogue.getProducts();
+}
+
+export const supabaseCatalogue: CatalogueSource = {
+    async getCategories() {
+        return localCatalogue.getCategories();
+    },
+
+    async getProducts(query: ProductQuery = {}) {
+        let rows = await all();
+        if (query.category) rows = rows.filter((p) => p.category === query.category);
+        if (query.available !== undefined) rows = rows.filter((p) => p.available === query.available);
+        if (query.featured !== undefined) rows = rows.filter((p) => p.featured === query.featured);
+        if (query.limit) rows = rows.slice(0, query.limit);
+        return rows;
+    },
+
+    async getProduct(slug: string) {
+        return (await all()).find((p) => p.slug === slug) ?? null;
+    },
+
+    async getFeatured(limit = 5) {
+        return (await all()).filter((p) => p.featured).slice(0, limit);
+    },
+};
