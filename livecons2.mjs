@@ -8,7 +8,7 @@ for(let i=0;i<15;i++){
   await p.goto(B+'/consult/?cb='+Math.random(),{waitUntil:'networkidle0'});
   js=await p.evaluate(()=>[...performance.getEntriesByType('resource')].map(r=>r.name).filter(n=>/index-.*\.js/.test(n)).map(n=>n.split('/').pop()).join(','));
   await p.close();
-  if(js.includes('DdvyZPfZ')) break;
+  if(js.includes('BkeHkl3M')) break;
   await new Promise(r=>setTimeout(r,5000));
 }
 console.log('LIVE JS:',js);
