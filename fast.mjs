@@ -1,0 +1,10 @@
+import puppeteer from 'puppeteer-core';
+const b=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox','--disable-dev-shm-usage'],headless:'new'});
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const p=await b.newPage(); await p.setViewport({width:390,height:844,isMobile:true,hasTouch:true});
+await p.goto('https://apdla-coder.github.io/Yoka-store/',{waitUntil:'networkidle0'}); await p.evaluate(()=>document.fonts.ready); await sleep(600);
+await p.evaluate(()=>document.querySelector('.rk-gcard').scrollIntoView({block:'start'}));
+await sleep(200); await p.screenshot({path:'/downloads/logo/T200.png'});
+const dec=await p.evaluate(async()=>{const im=[...document.querySelectorAll('.rk-gcard-img img')];const r=[];for(const i of im){try{await i.decode();r.push(1)}catch(e){r.push(0)}}return r.join('')});
+console.log('decoded',dec);
+await b.close();

@@ -1,19 +1,14 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Closing, Link, go, usePath } from './kit';
 import { BrandSeal } from './Brand';
-import { Hero, HERO_SLIDES } from './Hero';
+import { Hero, type HeroSlide } from './Hero';
 import { useReveal } from './useReveal';
 import { useCart } from './cart';
-import { CATS, CAT_LABEL, FREE_OVER, PRODUCTS, SHIPPING, money, type Product } from './data';
+import { FREE_OVER, SHIPPING, money, toView } from './data';
+import { useCatalogue, useProduct } from './data/useCatalogue';
 
 import mascot from './photos/mascot.jpg';
 import flatlay from './photos/flatlay.jpg';
-import serumPhoto from './photos/serum.jpg';
-import blushPhoto from './photos/blush.jpg';
-import perfumePhoto from './photos/perfume.jpg';
-import heroRender from './photos/render-hero.webp';
-import renderSerum from './photos/render-serum.webp';
-import renderBlush from './photos/render-blush.webp';
 
 /* ---------- small drawn chrome ---------- */
 
@@ -42,6 +37,35 @@ function Ico({ name }: { name: 'bag' | 'close' | 'plus' | 'minus' }) {
 
 const CHROME = ['مكياج', 'سكين كير', 'عطور', 'العروض'];
 
+/* a tile never shows as an empty box: the field is painted by the card,
+   the render fades in only once it has decoded */
+function Tile({ src, alt, className }: { src: string; alt: string; className?: string }) {
+    const [on, setOn] = useState(false);
+    const ref = useRef<HTMLImageElement | null>(null);
+    useEffect(() => {
+        const el = ref.current;
+        if (!el) return;
+        if (el.complete && el.naturalWidth > 0) setOn(true);
+        let alive = true;
+        if (el.decode) el.decode().then(() => alive && setOn(true)).catch(() => alive && setOn(true));
+        return () => {
+            alive = false;
+        };
+    }, [src]);
+    return (
+        <img
+            ref={ref}
+            src={src}
+            alt={alt}
+            loading="eager"
+            decoding="async"
+            className={(className || '') + (on ? ' is-on' : '')}
+            onLoad={() => setOn(true)}
+            onError={() => setOn(true)}
+        />
+    );
+}
+
 function Head() {
     const { count } = useCart();
     return (
@@ -69,16 +93,28 @@ function Head() {
 
 /* ---------- home ---------- */
 
-/* one colour field per product, taken from its packaging */
-const PAL: Record<string, { field: string; ink: string }> = {
-    cream: { field: '#B8436A', ink: '#F2AFC4' },
-    serum: { field: '#B8791F', ink: '#F3C776' },
-    blush: { field: '#8B9A1E', ink: '#DCE89A' },
-    lipstick: { field: '#B03E1C', ink: '#F4A98C' },
-    perfume: { field: '#1E5CBE', ink: '#A9C8F5' },
-    balm: { field: '#7C4A63', ink: '#E3B9CC' },
-    brush: { field: '#6B4A2E', ink: '#E4C39C' },
-};
+const FALLBACK_FIELD = '#8C2A4A';
+const FALLBACK_INK = '#E3B9CC';
+
+/* the hero slides are built from the catalogue, never typed here */
+function slidesFrom(featured: ReturnType<typeof useCatalogue>['featured']): HeroSlide[] {
+    return featured.slice(0, 5).map((p) => ({
+        id: p.id,
+        word: p.colorway.word,
+        kicker: p.catLabel,
+        title: [p.name, p.tagline] as [string, string],
+        sub: p.short,
+        price: p.price,
+        name: p.name,
+        render: p.render,
+        alt: p.alt,
+        field: p.colorway.field,
+        fieldDeep: p.colorway.fieldDeep,
+        ink: p.colorway.ink,
+        glow: p.colorway.glow,
+        wv: 27,
+    }));
+}
 
 const TRUST = [
     ['توصيل لكل المحافظات', 'من 2 لـ 5 أيام'],
@@ -87,14 +123,7 @@ const TRUST = [
     ['شحن مجاني', 'فوق 600 ج.م'],
 ];
 
-const FRAMES = [
-    { photo: blushPhoto, alt: 'بلاش وردي', r: '-3.5deg' },
-    { photo: perfumePhoto, alt: 'برفان زجاجي', r: '2.5deg' },
-    { photo: serumPhoto, alt: 'سيروم فيتامين سي', r: '-1.5deg' },
-    { photo: flatlay, alt: 'منتجات على قماش كريمي', r: '3deg' },
-];
-
-function Essentials() {
+function Essentials({ slides }: { slides: HeroSlide[] }) {
     return (
         <section className="rk-ess">
             <div className="rk-ess-head" data-reveal="up">
@@ -102,7 +131,7 @@ function Essentials() {
                 <span className="rk-ess-note">اسحب</span>
             </div>
             <div className="rk-ess-row">
-                {HERO_SLIDES.map((sl) => (
+                {slides.map((sl) => (
                     <Link
                         key={sl.id}
                         to={'/product/' + sl.id}
@@ -111,7 +140,7 @@ function Essentials() {
                         data-reveal="up"
                     >
                         <span className="rk-ess-img">
-                            <img src={sl.render} alt={sl.alt} loading="lazy" decoding="async" />
+                            <Tile src={sl.render} alt={sl.alt} />
                         </span>
                         <span className="rk-ess-foot">
                             <span className="rk-ess-name">{sl.name}</span>
@@ -148,10 +177,89 @@ function Editorial() {
     );
 }
 
+
+/* ---------- the shop, its own page ---------- */
+
+export function Shop() {
+    const { products, cats } = useCatalogue();
+    const [cat, setCat] = useState<string>('all');
+    const rows = useMemo(() => products.filter((p) => cat === 'all' || p.cat === cat), [products, cat]);
+
+    return (
+        <>
+            <div className="rk-note">نسخة تجريبية · المنتجات والأسعار والتفاصيل هنا مؤقتة</div>
+            <Head />
+
+            <section className="rk-shop">
+                <header className="rk-shop-head">
+                    <h1 className="rk-shop-h">المتجر</h1>
+                    <span className="rk-caps">{rows.length} منتجات</span>
+                </header>
+
+                <div className="rk-filters" role="group" aria-label="فلترة المنتجات">
+                    <button type="button" aria-pressed={cat === 'all'} onClick={() => setCat('all')}>
+                        كل حاجة
+                    </button>
+                    {cats.map((c) => (
+                        <button key={c.id} type="button" aria-pressed={cat === c.id} onClick={() => setCat(c.id)}>
+                            {c.label}
+                        </button>
+                    ))}
+                </div>
+
+                <div className="rk-cloudgrid rk-shopgrid">
+                    {rows.map((p, i) => (
+                        <Link
+                            key={p.id}
+                            to={'/product/' + p.slug}
+                            className="rk-gcard"
+                            style={
+                                {
+                                    background: p.colorway.field,
+                                    '--ink': p.colorway.ink,
+                                    '--d': i * 45 + 'ms',
+                                } as React.CSSProperties
+                            }
+                        >
+                            <span className="rk-gcard-img">
+                                <Tile src={p.render || p.photo} alt={p.alt} />
+                            </span>
+                            <span className="rk-gcard-foot">
+                                <span className="rk-gcard-name">{p.name}</span>
+                                <span className="rk-gcard-price">
+                                    {money(p.price)} <i>ج.م</i>
+                                </span>
+                            </span>
+                        </Link>
+                    ))}
+                </div>
+            </section>
+
+            <section className="rk-sealband">
+                <div className="rk-sealrow">
+                    <BrandSeal size={52} />
+                    <div className="rk-sealtxt">
+                        <p className="rk-sealline">منتجات مختارة، أسعار مكتوبة، وشحن واضح من أول صفحة.</p>
+                        <span className="rk-sealword" aria-hidden="true">
+                            YOKA STORE
+                        </span>
+                    </div>
+                </div>
+            </section>
+
+            <div className="rk-close">
+                <Closing>دي واجهة تجريبية بس: المنتجات والأسعار مؤقتة، ومفيش دفع ولا أوردر حقيقي.</Closing>
+            </div>
+        </>
+    );
+}
+
 export function Home() {
-    const [cat, setCat] = useState<'all' | Product['cat']>('all');
-    const cloud = useMemo(() => PRODUCTS.filter((p) => cat === 'all' || p.cat === cat), [cat]);
-    const hero = PRODUCTS.find((p) => p.best) || PRODUCTS[0];
+    const { products, cats, featured } = useCatalogue();
+    const [cat, setCat] = useState<string>('all');
+    const cloud = useMemo(() => products.filter((p) => cat === 'all' || p.cat === cat), [products, cat]);
+    const slides = useMemo(() => slidesFrom(featured), [featured]);
+    const picks = useMemo(() => products.slice(0, 4), [products]);
 
     useEffect(() => {
         const head = document.querySelector('.rk-head');
@@ -184,76 +292,57 @@ export function Home() {
             <div className="rk-note">نسخة تجريبية · المنتجات والأسعار والتفاصيل هنا مؤقتة</div>
             <Head />
 
-            <Hero />
+            {slides.length ? <Hero slides={slides} /> : <section className="rk-h2 rk-h2-skel" aria-hidden="true" />}
 
-            <Essentials />
+            <Essentials slides={slides} />
 
             <Editorial />
 
             <section className="rk-cloud" id="rk-all">
                 <div className="rk-cloudhead">
-                    <h2 className="rk-ghosttitle">المتجر</h2>
-                    <span className="rk-caps">{cloud.length} منتجات</span>
+                    <h2 className="rk-h3">من المتجر</h2>
+                    <Link to="/shop" className="rk-caps rk-seeall">
+                        كل المنتجات ({products.length})
+                    </Link>
                 </div>
-                <div className="rk-cloudgrid">
-                    {cloud.map((p, i) => {
-                        const pal = PAL[p.id] || PAL.cream;
-                        return (
-                            <Link
-                                key={p.id}
-                                to={'/product/' + p.id}
-                                className="rk-gcard"
-                                style={
-                                    {
-                                        background: pal.field,
-                                        '--ink': pal.ink,
-                                        '--d': i * 45 + 'ms',
-                                    } as React.CSSProperties
-                                }
-                            >
-                                <span className="rk-gcard-img">
-                                    <img src={p.render || p.photo} alt={p.alt} loading="eager" decoding="async" />
+                <div className="rk-cloudgrid rk-cloudgrid-home">
+                    {picks.map((p, i) => (
+                        <Link
+                            key={p.id}
+                            to={'/product/' + p.slug}
+                            className="rk-gcard"
+                            style={
+                                {
+                                    background: p.colorway.field,
+                                    '--ink': p.colorway.ink,
+                                    '--d': i * 45 + 'ms',
+                                } as React.CSSProperties
+                            }
+                        >
+                            <span className="rk-gcard-img">
+                                <Tile src={p.render || p.photo} alt={p.alt} />
+                            </span>
+                            <span className="rk-gcard-foot">
+                                <span className="rk-gcard-name">{p.name}</span>
+                                <span className="rk-gcard-price">
+                                    {money(p.price)} <i>ج.م</i>
                                 </span>
-                                <span className="rk-gcard-foot">
-                                    <span className="rk-gcard-name">{p.name}</span>
-                                    <span className="rk-gcard-price">
-                                        {money(p.price)} <i>ج.م</i>
-                                    </span>
-                                </span>
-                            </Link>
-                        );
-                    })}
-                </div>
-                <div className="rk-filters" role="group" aria-label="فلترة المنتجات">
-                    <button type="button" aria-pressed={cat === 'all'} onClick={() => setCat('all')}>
-                        كل حاجة
-                    </button>
-                    {CATS.filter((c) => c.id !== 'all').map((c) => (
-                        <button key={c.id} type="button" aria-pressed={cat === c.id} onClick={() => setCat(c.id)}>
-                            {c.label}
-                        </button>
-                    ))}
-                </div>
-            </section>
-
-            <section className="rk-portraits">
-                <h2 className="rk-ghosttitle">من المتجر</h2>
-                <div className="rk-frames">
-                    {FRAMES.map((f) => (
-                        <figure key={f.alt} className="rk-frame" style={{ '--r': f.r } as React.CSSProperties}>
-                            <span className="rk-nail" aria-hidden="true" />
-                            <img src={f.photo} alt={f.alt} loading="lazy" decoding="async" />
-                        </figure>
+                            </span>
+                        </Link>
                     ))}
                 </div>
             </section>
 
             <section className="rk-sealband">
-                <BrandSeal size={132} />
-                <p className="rk-sealline">منتجات مختارة، أسعار مكتوبة، وشحن واضح من أول صفحة.</p>
-                <span className="rk-sealword" aria-hidden="true">
-                    YOKA STORE
-                </span>
+                <div className="rk-sealrow">
+                    <BrandSeal size={52} />
+                    <div className="rk-sealtxt">
+                        <p className="rk-sealline">منتجات مختارة، أسعار مكتوبة، وشحن واضح من أول صفحة.</p>
+                        <span className="rk-sealword" aria-hidden="true">
+                            YOKA STORE
+                        </span>
+                    </div>
+                </div>
             </section>
 
             <ul className="rk-trust">
@@ -276,78 +365,104 @@ export function Home() {
 
 export function ProductPage({ id }: { id: string }) {
     const cart = useCart();
-    const p = PRODUCTS.find((x) => x.id === id) || PRODUCTS[0];
-    const variants = p.variants && p.variants.length ? p.variants : [p.size];
-    const [variant, setVariant] = useState(variants[0]);
+    const { products, categories } = useCatalogue();
+    const { product, loading } = useProduct(id);
+    const p = useMemo(() => (product ? toView(product, categories) : null), [product, categories]);
+    const variants = p && p.variants.length ? p.variants : p ? [p.size] : [''];
+    const [variant, setVariant] = useState('');
     const [qty, setQty] = useState(1);
-    const similar = PRODUCTS.filter((x) => x.id !== p.id).slice(0, 4);
+    useEffect(() => {
+        if (variants[0]) setVariant(variants[0]);
+    }, [variants[0]]);
+    const similar = useMemo(
+        () => (p ? products.filter((x) => x.id !== p.id).slice(0, 4) : []),
+        [products, p],
+    );
+
+    if (!p) {
+        return (
+            <>
+                <div className="rk-note">نسخة تجريبية · المنتجات والأسعار والتفاصيل هنا مؤقتة</div>
+                <Head />
+                <p className="rk-pg-loading">{loading ? 'بنحمّل المنتج…' : 'المنتج مش موجود.'}</p>
+            </>
+        );
+    }
 
     return (
         <>
             <div className="rk-note">نسخة تجريبية · المنتجات والأسعار والتفاصيل هنا مؤقتة</div>
             <Head />
-            <nav className="rk-crumb" aria-label="المسار">
-                <Link to="/">الرئيسية</Link>
-                <span>/</span>
-                <Link to="/">{CAT_LABEL[p.cat]}</Link>
-                <span>/</span>
-                <b>{p.name}</b>
-            </nav>
-
             <section
                 className="rk-product"
                 style={
                     {
-                        '--field': (PAL[p.id] || PAL.cream).field,
-                        '--ink': (PAL[p.id] || PAL.cream).ink,
+                        '--field': p.colorway.field || FALLBACK_FIELD,
+                        '--ink': p.colorway.ink || FALLBACK_INK,
                     } as React.CSSProperties
                 }
             >
-                <div className="rk-phead">
-                    <h1 className="rk-pname">{p.name}</h1>
-                    <p className="rk-pspec">
-                        {CAT_LABEL[p.cat]} · {p.size}
-                        {p.was ? ' · خصم ' + Math.round((1 - p.price / p.was) * 100) + '%' : ''}
-                    </p>
-                </div>
-
                 <div className="rk-pstage">
                     <div className="rk-pdisc" aria-hidden="true" />
-                    <img src={p.render} alt={p.alt} fetchPriority="high" decoding="async" />
+                    <Tile src={p.render} alt={p.alt} />
                     <span className="rk-vig rk-vig-dark" aria-hidden="true" />
                 </div>
 
-                <div className="rk-pinfo">
-                    <div className="rk-pdots" role="group" aria-label={p.variantLabel || 'الحجم'}>
-                        {variants.map((v) => (
-                            <button key={v} type="button" aria-pressed={variant === v} onClick={() => setVariant(v)}>
-                                {v}
-                            </button>
-                        ))}
-                    </div>
+                <div className="rk-pg">
+                    <nav className="rk-pg-crumb" aria-label="المسار">
+                        <Link to="/">الرئيسية</Link>
+                        <span>/</span>
+                        <Link to="/shop">{p.catLabel}</Link>
+                    </nav>
 
-                    <div className="rk-pprice">
-                        <b>{money(p.price)}</b> <i>ج.م</i>
+                    <h1 className="rk-pg-name">{p.name}</h1>
+
+                    <div className="rk-pg-price">
+                        <b>{money(p.price)}</b>
+                        <i>ج.م</i>
                         {p.was && (
                             <s>
-                                {money(p.was)} <i>ج.م</i>
+                                <b>{money(p.was)}</b>
+                                <i>ج.م</i>
                             </s>
+                        )}
+                        {p.was && (
+                            <em className="rk-pg-off">خصم {Math.round((1 - p.price / p.was) * 100)}%</em>
                         )}
                     </div>
 
-                    <div className="rk-pqty">
-                        <button type="button" aria-label="قلل الكمية" onClick={() => setQty((n) => Math.max(1, n - 1))}>
-                            <Ico name="minus" />
-                        </button>
-                        <span>{qty}</span>
-                        <button type="button" aria-label="زيد الكمية" onClick={() => setQty((n) => n + 1)}>
-                            <Ico name="plus" />
-                        </button>
+                    <div className="rk-pg-row">
+                        <span className="rk-pg-lab">{p.variantLabel || 'الحجم'}</span>
+                        <div className="rk-pg-vars" role="group" aria-label={p.variantLabel || 'الحجم'}>
+                            {variants.map((v) => (
+                                <button
+                                    key={v}
+                                    type="button"
+                                    aria-pressed={variant === v}
+                                    onClick={() => setVariant(v)}
+                                >
+                                    {v}
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+
+                    <div className="rk-pg-row">
+                        <span className="rk-pg-lab">الكمية</span>
+                        <div className="rk-pg-qty">
+                            <button type="button" aria-label="قلل الكمية" onClick={() => setQty((n) => Math.max(1, n - 1))}>
+                                <Ico name="minus" />
+                            </button>
+                            <span>{qty}</span>
+                            <button type="button" aria-label="زيد الكمية" onClick={() => setQty((n) => n + 1)}>
+                                <Ico name="plus" />
+                            </button>
+                        </div>
                     </div>
 
                     <button
                         type="button"
-                        className="rk-bar"
+                        className="rk-pg-cta"
                         onClick={() => {
                             cart.add(p.id, variant, qty);
                             go('/cart');
@@ -357,36 +472,64 @@ export function ProductPage({ id }: { id: string }) {
                         <Ico name="bag" />
                     </button>
 
-                    <p className="rk-plede">{p.short}</p>
+                    <p className="rk-pg-short">{p.short}</p>
 
-                    <ul className="rk-facts">
-                        {p.facts.map((f) => (
-                            <li key={f.label}>
-                                <span>{f.label}</span>
-                                <b>{f.value}</b>
-                            </li>
-                        ))}
+                    <ul className="rk-pg-facts">
+                        {p.facts
+                            .filter((f) => f.label !== 'الحجم' && f.value !== p.size)
+                            .map((f) => (
+                                <li key={f.label}>
+                                    <span>{f.label}</span>
+                                    <b>{f.value}</b>
+                                </li>
+                            ))}
+                        <li>
+                            <span>الشحن</span>
+                            <b>{SHIPPING} ج.م · مجاني فوق {FREE_OVER} ج.م</b>
+                        </li>
+                        <li>
+                            <span>الدفع</span>
+                            <b>عند الاستلام أو بالكارت</b>
+                        </li>
                     </ul>
-                    <p className="rk-plong">{p.long}</p>
+
+                    <p className="rk-pg-long">{p.long}</p>
                 </div>
             </section>
 
             <section className="rk-cloud rk-cloud-tight">
-                <h2 className="rk-ghosttitle">زي كده</h2>
+                <div className="rk-cloudhead">
+                    <h2 className="rk-h3">زي كده</h2>
+                    <span className="rk-caps">4 منتجات</span>
+                </div>
                 <div className="rk-cloudgrid">
-                    {similar.map((x, i) => (
-                        <Link
-                            key={x.id}
-                            to={'/product/' + x.id}
-                            className="rk-thumb"
-                            style={{ '--d': i * 45 + 'ms' } as React.CSSProperties}
-                        >
-                            <img src={x.photo} alt={x.alt} loading="lazy" decoding="async" />
-                            <span className="rk-thumbcap">
-                                {money(x.price)} <i>ج.م</i>
-                            </span>
-                        </Link>
-                    ))}
+                    {similar.map((x, i) => {
+                        const pal = { field: x.colorway.field, ink: x.colorway.ink };
+                        return (
+                            <Link
+                                key={x.id}
+                                to={'/product/' + x.id}
+                                className="rk-gcard"
+                                style={
+                                    {
+                                        background: pal.field,
+                                        '--ink': pal.ink,
+                                        '--d': i * 45 + 'ms',
+                                    } as React.CSSProperties
+                                }
+                            >
+                                <span className="rk-gcard-img">
+                                    <Tile src={x.render || x.photo} alt={x.alt} />
+                                </span>
+                                <span className="rk-gcard-foot">
+                                    <span className="rk-gcard-name">{x.name}</span>
+                                    <span className="rk-gcard-price">
+                                        {money(x.price)} <i>ج.م</i>
+                                    </span>
+                                </span>
+                            </Link>
+                        );
+                    })}
                 </div>
             </section>
 
@@ -401,11 +544,12 @@ export function ProductPage({ id }: { id: string }) {
 
 export function CartPanel() {
     const cart = useCart();
+    const { byId } = useCatalogue();
     const [placed, setPlaced] = useState(false);
 
     const rows = cart.lines
         .map((line) => {
-            const product = PRODUCTS.find((p) => p.id === line.id);
+            const product = byId(line.id);
             return product ? { line, product } : null;
         })
         .filter((row): row is { line: { id: string; variant: string; qty: number }; product: Product } => row !== null);
@@ -445,7 +589,7 @@ export function CartPanel() {
                                 <li key={line.id + line.variant}>
                                     <img src={product.photo} alt={product.alt} loading="lazy" decoding="async" />
                                     <div className="rk-plinebody">
-                                        <span className="rk-caps">{CAT_LABEL[product.cat]}</span>
+                                        <span className="rk-caps">{product.catLabel}</span>
                                         <b>{product.name}</b>
                                         <i>{line.variant}</i>
                                         <span className="rk-plprice">{money(product.price * line.qty)} ج.م</span>
@@ -520,6 +664,7 @@ export function View() {
             <CartPanel />
         </>
     );
+    else if (path === '/shop') page = <Shop />;
     else {
         const m = /^\/product\/([^/?#]+)/.exec(path);
         if (m) page = <ProductPage id={m[1]} />;

@@ -838,3 +838,403 @@
 .rk-cartrow {
     border-radius: 14px;
 }
+
+/* ================= v8c: word gutters, one-column product, quiet seal ================= */
+
+/* the giant word: 16px gutter both sides, centred, never bleeding in RTL */
+.rk-h2-word {
+    left: 16px;
+    right: 16px;
+    text-align: center;
+    direction: rtl;
+    overflow: visible;
+}
+
+/* tiles: field first, render fades in on decode */
+.rk-gcard-img img,
+.rk-ess-img img {
+    opacity: 0;
+    transition: opacity 0.4s ease;
+}
+.rk-gcard-img img.is-on,
+.rk-ess-img img.is-on {
+    opacity: 1;
+}
+
+/* ---------- product page, one column ---------- */
+.rk-product {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 0 16px 36px;
+}
+.rk-pstage {
+    aspect-ratio: 1 / 1;
+    max-height: 62svh;
+    margin-bottom: 18px;
+}
+.rk-pstage img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+.rk-pg {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+}
+.rk-pg-crumb {
+    display: flex;
+    gap: 6px;
+    font-size: 12px;
+    opacity: 0.6;
+}
+.rk-pg-crumb a {
+    color: inherit;
+    text-decoration: none;
+}
+.rk-pg-name {
+    margin: 0;
+    font-family: 'Alexandria', 'Almarai', system-ui, sans-serif;
+    font-size: clamp(24px, 7vw, 34px);
+    font-weight: 800;
+    line-height: 1.24;
+    letter-spacing: 0;
+}
+.rk-pg-price {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px 10px;
+}
+.rk-pg-price b {
+    font-family: 'Almarai', system-ui, sans-serif;
+    font-size: 26px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+.rk-pg-price i {
+    font-style: normal;
+    font-size: 13px;
+    opacity: 0.75;
+    margin-inline-start: -4px;
+}
+.rk-pg-price s {
+    font-size: 14px;
+    opacity: 0.5;
+    text-decoration-thickness: 1px;
+}
+.rk-pg-off {
+    font-style: normal;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: rgb(140 42 74 / 0.1);
+    color: #8c2a4a;
+}
+.rk-pg-spec {
+    margin: -4px 0 2px;
+    font-size: 13px;
+    opacity: 0.6;
+}
+.rk-pg-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 10px;
+    border-top: 1px solid rgb(140 42 74 / 0.12);
+}
+.rk-pg-lab {
+    font-size: 13px;
+    font-weight: 700;
+    opacity: 0.7;
+}
+.rk-pg-vars {
+    display: flex;
+    gap: 8px;
+}
+.rk-pg-vars button {
+    min-width: 52px;
+    padding: 9px 12px;
+    border-radius: 999px;
+    border: 1px solid rgb(140 42 74 / 0.22);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+}
+.rk-pg-vars button[aria-pressed='true'] {
+    background: #8c2a4a;
+    border-color: #8c2a4a;
+    color: #fbf5f1;
+}
+.rk-pg-qty {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    border: 1px solid rgb(140 42 74 / 0.22);
+    border-radius: 999px;
+    padding: 4px;
+}
+.rk-pg-qty button {
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: inherit;
+}
+.rk-pg-qty span {
+    min-width: 26px;
+    text-align: center;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+.rk-pg-cta {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    margin-top: 6px;
+    padding: 16px 20px;
+    border: 0;
+    border-radius: 999px;
+    background: #8c2a4a;
+    color: #fbf5f1;
+    font-family: 'Almarai', system-ui, sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0;
+}
+.rk-pg-short {
+    margin: 6px 0 0;
+    font-size: 14px;
+    line-height: 1.65;
+    opacity: 0.75;
+}
+.rk-pg-facts {
+    list-style: none;
+    margin: 8px 0 0;
+    padding: 0;
+    display: grid;
+}
+.rk-pg-facts li {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 11px 0;
+    border-bottom: 1px solid rgb(140 42 74 / 0.1);
+    font-size: 13.5px;
+}
+.rk-pg-facts li span {
+    opacity: 0.62;
+}
+.rk-pg-facts li b {
+    font-weight: 700;
+}
+.rk-pg-long {
+    margin: 12px 0 0;
+    font-size: 13.5px;
+    line-height: 1.75;
+    opacity: 0.7;
+}
+
+/* ---------- seal band: part of the page, not a block on it ---------- */
+.rk-sealband {
+    background: transparent;
+    color: #8c2a4a;
+    padding: 40px 20px 44px;
+    border-top: 1px solid rgb(140 42 74 / 0.14);
+    justify-items: stretch;
+    text-align: start;
+}
+.rk-sealrow {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    max-width: 760px;
+    margin: 0 auto;
+}
+.rk-sealtxt {
+    display: grid;
+    gap: 6px;
+}
+.rk-sealline {
+    margin: 0;
+    max-width: 34ch;
+    font-size: 14px;
+    line-height: 1.6;
+    opacity: 0.9;
+    color: #8c2a4a;
+}
+.rk-sealword {
+    font-family: 'Almarai', system-ui, sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    opacity: 0.45;
+    line-height: 1;
+    color: #8c2a4a;
+}
+
+/* the product stage keeps its place at the top of the column */
+.rk-pstage {
+    grid-area: auto;
+    order: -1;
+    width: 100%;
+    margin: 0 0 18px;
+}
+/* price row: nothing crowded */
+.rk-pg-price {
+    gap: 6px 12px;
+}
+.rk-pg-price i {
+    margin-inline-start: 0;
+}
+.rk-pg-price s {
+    margin-inline-start: 4px;
+    padding-inline-end: 2px;
+}
+.rk-pg-off {
+    margin-inline-start: 2px;
+}
+/* a solid section heading, in the same voice as the rest */
+.rk-h3 {
+    margin: 0;
+    font-family: 'Alexandria', 'Almarai', system-ui, sans-serif;
+    font-size: clamp(20px, 5.6vw, 28px);
+    font-weight: 800;
+    letter-spacing: 0;
+    line-height: 1.2;
+    color: #8c2a4a;
+}
+
+/* the struck old price sits in the same rhythm as the current one */
+.rk-pg-price s {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 3px;
+    text-decoration: none;
+    opacity: 0.6;
+}
+.rk-pg-price s b {
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: line-through;
+    text-decoration-thickness: 1px;
+    font-variant-numeric: tabular-nums;
+}
+.rk-pg-price s i {
+    font-size: 11px;
+    text-decoration: line-through;
+    text-decoration-thickness: 1px;
+}
+/* the discount pill reads on a colour field too */
+.rk-pg-off {
+    background: rgb(251 245 241 / 0.18);
+    color: #fbf5f1;
+    font-size: 11.5px;
+    padding: 4px 9px;
+}
+
+/* one column at every width: kill the old two-column product layout */
+.yoka-page .rk-product {
+    display: flex;
+    flex-direction: column;
+    grid-template-columns: none;
+    grid-template-areas: none;
+    gap: 0;
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 0 16px 36px;
+}
+.yoka-page .rk-pstage {
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+    max-width: 520px;
+    margin: 0 auto 18px;
+    aspect-ratio: 1 / 1;
+    order: -1;
+}
+.yoka-page .rk-pstage img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    animation: none;
+}
+@media (min-width: 720px) {
+    .yoka-page .rk-product {
+        padding: 0 24px 48px;
+    }
+    .yoka-page .rk-pstage {
+        max-width: 560px;
+    }
+}
+
+/* ---------- the shop page ---------- */
+.rk-shop {
+    padding: 8px 16px 32px;
+    max-width: 1180px;
+    margin: 0 auto;
+}
+.rk-shop-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 0 10px;
+}
+.rk-shop-h {
+    margin: 0;
+    font-family: 'Alexandria', 'Almarai', system-ui, sans-serif;
+    font-size: clamp(26px, 8vw, 44px);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: 0;
+    color: #8c2a4a;
+}
+.rk-seeall {
+    color: #8c2a4a;
+    text-decoration: none;
+    border-bottom: 1px solid rgb(140 42 74 / 0.35);
+    padding-bottom: 2px;
+}
+.rk-cloudgrid-home .rk-gcard:nth-child(n + 5) {
+    display: none;
+}
+@media (min-width: 700px) {
+    .rk-cloudgrid-home .rk-gcard:nth-child(n + 5) {
+        display: block;
+    }
+}
+.rk-pg-loading {
+    padding: 80px 20px;
+    text-align: center;
+    opacity: 0.6;
+}
+
+/* the hero while the catalogue is still loading: same box, no flash */
+.rk-h2-skel {
+    min-height: min(84svh, 720px);
+    background: radial-gradient(130% 72% at 50% 16%, #b8436a 0%, #6e1636 100%);
+}
+
+/* the copy clears the transparent header at rest */
+.rk-h2-copy {
+    padding-top: 48px;
+}
+@media (min-width: 900px) {
+    .rk-h2-copy {
+        padding-top: 56px;
+    }
+}

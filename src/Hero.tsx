@@ -1,12 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from './kit';
 import { money } from './data';
-import renderCream from './photos/render-cream.webp';
-import renderSerum from './photos/render-serum.webp';
-import renderBlush from './photos/render-blush.webp';
-import renderLipstick from './photos/render-lipstick.webp';
-import renderPerfume from './photos/render-perfume.webp';
-
 
 export type HeroSlide = {
     id: string;
@@ -25,92 +19,8 @@ export type HeroSlide = {
     wv: number;
 };
 
-export const HERO_SLIDES: HeroSlide[] = [
-    {
-        id: 'cream',
-        word: 'ترطيب',
-        wv: 27.0,
-        kicker: 'سكين كير',
-        title: ['كريم ليلي', 'بيشتغل وانت نايم'],
-        sub: 'ترطيب بيفضل لحد الصبح.',
-        price: 275,
-        name: 'كريم مرطب ليلي',
-        render: renderCream,
-        alt: 'أنبوب كريم مرطب كريمي على ستاند',
-        field: '#B8436A',
-        fieldDeep: '#6E1636',
-        ink: '#DB8FA8',
-        glow: '#FF7FA6',
-    },
-    {
-        id: 'serum',
-        word: 'إشراق',
-        wv: 28.5,
-        kicker: 'سكين كير',
-        title: ['سيروم فيتامين سي', 'إشراق يبان'],
-        sub: 'قطرة الصبح بتفرق في لون البشرة.',
-        price: 320,
-        name: 'سيروم فيتامين سي',
-        render: renderSerum,
-        alt: 'زجاجة سيروم بغطاء نحاسي على ستاند',
-        field: '#B8791F',
-        fieldDeep: '#5E3A05',
-        ink: '#E0A961',
-        glow: '#FFC46B',
-    },
-    {
-        id: 'blush',
-        word: 'نضارة',
-        wv: 30.1,
-        kicker: 'مكياج',
-        title: ['بلاشر بودرة', 'لون طبيعي'],
-        sub: 'ناعم وثابت طول اليوم.',
-        price: 240,
-        name: 'بلاشر بودرة',
-        render: renderBlush,
-        alt: 'علبة بلاشر بودرة وردي على ستاند',
-        field: '#8B9A1E',
-        fieldDeep: '#3F4708',
-        ink: '#B6C657',
-        glow: '#DCEF6A',
-    },
-    {
-        id: 'lipstick',
-        word: 'توهّج',
-        wv: 33.0,
-        kicker: 'مكياج',
-        title: ['أحمر شفاه مطفي', 'من أول مرة'],
-        sub: 'لون غامق من غير ما ينشف.',
-        price: 190,
-        name: 'أحمر شفاه مطفي',
-        render: renderLipstick,
-        alt: 'أحمر شفاه ماروني على ستاند',
-        field: '#B03E1C',
-        fieldDeep: '#561505',
-        ink: '#D4805F',
-        glow: '#FF7B4E',
-    },
-    {
-        id: 'perfume',
-        word: 'انتعاش',
-        wv: 23.1,
-        kicker: 'عطور',
-        title: ['عطر ورد', 'خفيف للنهار'],
-        sub: 'ريحة تفضل معاك اليوم كله.',
-        price: 480,
-        name: 'عطر ورد',
-        render: renderPerfume,
-        alt: 'زجاجة عطر وردية على ستاند',
-        field: '#1E5CBE',
-        fieldDeep: '#08245C',
-        ink: '#6C9DE6',
-        glow: '#7FB0FF',
-    },
-];
-
-const N = HERO_SLIDES.length;
-
-export function Hero() {
+export function Hero({ slides }: { slides: HeroSlide[] }) {
+    const N = slides.length;
     const [index, setIndex] = useState(0);
     const [boot, setBoot] = useState(true);
 
@@ -150,13 +60,22 @@ export function Hero() {
         const fit = () => {
             const vw = root.current ? root.current.clientWidth : window.innerWidth;
             if (!vw) return;
-            HERO_SLIDES.forEach((sl, i) => {
+            /* 16px gutter on each side, never less than the slide can give */
+            const avail = Math.max(120, vw - 32);
+            slides.forEach((sl, i) => {
                 const el = words.current[i];
                 if (!el) return;
                 probe.textContent = sl.word;
                 const w100 = probe.getBoundingClientRect().width || 1;
-                const size = Math.min((vw * 0.93) / (w100 / 100), 300);
+                let size = Math.min((avail * 0.94) / (w100 / 100), 300);
                 el.style.fontSize = size.toFixed(2) + 'px';
+                /* verify on the real element and shrink until it truly fits */
+                for (let k = 0; k < 4; k++) {
+                    const w = el.scrollWidth;
+                    if (!w || w <= avail) break;
+                    size = size * (avail / w) * 0.985;
+                    el.style.fontSize = size.toFixed(2) + 'px';
+                }
             });
         };
         fit();
@@ -290,7 +209,8 @@ export function Hero() {
         };
     }, []);
 
-    const active = HERO_SLIDES[index];
+    const active = slides[Math.min(index, N - 1)] || slides[0];
+    if (!active) return null;
 
     return (
         <section
@@ -301,7 +221,7 @@ export function Hero() {
             aria-label="منتجات يوكا"
         >
             <div className="rk-h2-fields" aria-hidden="true">
-                {HERO_SLIDES.map((sl, i) => (
+                {slides.map((sl, i) => (
                     <div
                         key={sl.id}
                         ref={(node) => {
@@ -317,13 +237,13 @@ export function Hero() {
             </div>
 
             <div className="rk-h2-track" ref={track}>
-                {HERO_SLIDES.map((sl, i) => (
+                {slides.map((sl, i) => (
                     <div className="rk-h2-slide" key={sl.id} aria-hidden={i !== index}>
                         <div className="rk-h2-copy">
                             <span className="rk-h2-kicker">{sl.kicker}</span>
                             <h2 className="rk-h2-title">
                                 <span>{sl.title[0]}</span>
-                                <span>{sl.title[1]}</span>
+                                {sl.title[1] ? <span>{sl.title[1]}</span> : null}
                             </h2>
                             <p className="rk-h2-sub">{sl.sub}</p>
                             <div className="rk-h2-cta">
@@ -372,7 +292,7 @@ export function Hero() {
             </div>
 
             <div className="rk-h2-dots" role="group" aria-label="البانرات">
-                {HERO_SLIDES.map((sl, i) => (
+                {slides.map((sl, i) => (
                     <button
                         key={sl.id}
                         type="button"
