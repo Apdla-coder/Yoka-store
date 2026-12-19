@@ -1,6 +1,7 @@
 import React from 'react';
 import { FileCard } from './kit';
 import { CartProvider } from './cart';
+import { WishlistProvider } from './wishlist';
 import { CatalogueProvider } from './data/useCatalogue';
 import { View } from './Reel';
 
@@ -10,7 +11,9 @@ export function App() {
             <div className="yoka-page" id="yoka-top" dir="rtl" lang="ar">
                 <CatalogueProvider>
                     <CartProvider>
-                        <View />
+                        <WishlistProvider>
+                            <View />
+                        </WishlistProvider>
                     </CartProvider>
                 </CatalogueProvider>
             </div>

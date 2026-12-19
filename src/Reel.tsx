@@ -7,6 +7,8 @@ import { useCart } from './cart';
 import { CheckoutPage } from './checkout';
 import { StorePage, DOCS } from './pages';
 import { Footer } from './footer';
+import { useWishlist, HeartIcon } from './wishlist';
+import { useMeta } from './meta';
 import { FREE_OVER, SHIPPING, money, toView } from './data';
 import { useCatalogue, useProduct } from './data/useCatalogue';
 
@@ -454,6 +456,69 @@ export function Home() {
 }
 
 
+
+/* ---------- wishlist ---------- */
+
+function WishlistPage() {
+    const { products, loading } = useCatalogue();
+    const wish = useWishlist();
+    const saved = products.filter((p) => wish.ids.includes(p.id));
+
+    return (
+        <>
+            <div className="rk-note">نسخة تجريبية · المنتجات والأسعار والتفاصيل هنا مؤقتة</div>
+            <Head />
+            <section className="rk-wish" dir="rtl">
+                <div className="rk-wish-head">
+                    <h1>المفضلة</h1>
+                    <span>{saved.length ? `${saved.length} منتج` : ''}</span>
+                </div>
+
+                {saved.length === 0 ? (
+                    <div className="rk-wish-empty">
+                        <p>مفيش حاجة محفوظة لسه.</p>
+                        <span>دوس على القلب في أي منتج وهتلاقيه هنا.</span>
+                        <Link to="/shop" className="rk-wish-btn">
+                            اتفرج على المنتجات
+                        </Link>
+                    </div>
+                ) : (
+                    <div className="rk-cloudgrid rk-wishgrid">
+                        {saved.map((p) => (
+                            <div
+                                key={p.id}
+                                className="rk-gcard rk-wishcard"
+                                style={{ background: p.colorway.field, '--ink': p.colorway.ink } as React.CSSProperties}
+                            >
+                                <button
+                                    type="button"
+                                    className="rk-wish-x"
+                                    aria-label={`شيل ${p.name} من المفضلة`}
+                                    onClick={() => wish.remove(p.id)}
+                                >
+                                    <HeartIcon on />
+                                </button>
+                                <Link to={'/product/' + p.id} className="rk-wish-link">
+                                    <span className="rk-gcard-img">
+                                        <Tile src={p.render || p.photo} alt={p.alt} />
+                                    </span>
+                                    <span className="rk-gcard-foot">
+                                        <span className="rk-gcard-name">{p.name}</span>
+                                        <span className="rk-gcard-price">
+                                            {money(p.price)} <i>ج.م</i>
+                                        </span>
+                                    </span>
+                                </Link>
+                            </div>
+                        ))}
+                    </div>
+                )}
+                {loading && <p className="rk-pg-loading">بنحمّل المفضلة…</p>}
+            </section>
+        </>
+    );
+}
+
 /* ---------- unknown route ---------- */
 
 function NotFound() {
@@ -484,6 +549,7 @@ function NotFound() {
 
 export function ProductPage({ id }: { id: string }) {
     const cart = useCart();
+    const wish = useWishlist();
     const { products, categories } = useCatalogue();
     const { product, loading } = useProduct(id);
     const p = useMemo(() => (product ? toView(product, categories) : null), [product, categories]);
@@ -548,6 +614,15 @@ export function ProductPage({ id }: { id: string }) {
                         )}
                         {p.was && <em className="rk-pdp-off">خصم {Math.round((1 - p.price / p.was) * 100)}%</em>}
                     </div>
+                    <button
+                        type="button"
+                        className="rk-pdp-heart"
+                        aria-pressed={wish.has(p.id)}
+                        onClick={() => wish.toggle(p.id)}
+                    >
+                        <HeartIcon on={wish.has(p.id)} />
+                        <span>{wish.has(p.id) ? 'في المفضلة' : 'حفظ في المفضلة'}</span>
+                    </button>
                 </div>
 
                 {variants.length > 1 && (
@@ -802,8 +877,13 @@ export function View() {
         if (path !== '/cart') window.scrollTo(0, 0);
     }, [path]);
 
+    const productMatch = /^\/product\/([^/?#]+)/.exec(path);
+    const productName = productMatch ? allProducts.find((x) => x.id === productMatch[1])?.name : undefined;
+    useMeta(path, { productName });
+
     let page: React.ReactNode = <Home />;
     if (path === '/' || path === '') page = <Home />;
+    else if (path === '/wishlist') page = <WishlistPage />;
     else if (path === '/cart') page = (
         <>
             <Home />

@@ -36,6 +36,7 @@ export function Footer({ path }: { path: string }) {
             <div className="rk-footshop">
                 <Link to="/shop">كل المنتجات</Link>
                 <Link to="/cart">السلة</Link>
+                <Link to="/wishlist">المفضلة</Link>
             </div>
 
             <p className="rk-footdemo">واجهة تجريبية · مفيش دفع ولا أوردر حقيقي · الأسعار بالجنيه المصري</p>

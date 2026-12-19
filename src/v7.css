@@ -2194,3 +2194,102 @@
         padding: 18px;
     }
 }
+
+/* ---------- wishlist ---------- */
+.rk-pdp-heart {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin-top: 12px;
+    padding: 9px 15px;
+    border-radius: 999px;
+    border: 1px solid rgb(255 255 255 / 0.26);
+    background: transparent;
+    color: #fbf5f1;
+    font-family: inherit;
+    font-size: 12.5px;
+    cursor: pointer;
+}
+.rk-pdp-heart[aria-pressed='true'] {
+    background: #fbf5f1;
+    color: #6e2438;
+    border-color: #fbf5f1;
+    font-weight: 700;
+}
+.rk-wish {
+    padding: 18px 14px 8px;
+    min-height: 60vh;
+}
+.rk-wish-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 14px;
+}
+.rk-wish-head h1 {
+    margin: 0;
+    font-family: Alexandria, 'Noto Sans Arabic', system-ui, sans-serif;
+    font-size: 24px;
+    color: #2a1620;
+}
+.rk-wish-head span {
+    font-size: 12px;
+    color: #8b7580;
+}
+.rk-wishgrid {
+    padding: 0;
+}
+.rk-wishcard {
+    position: relative;
+}
+.rk-wish-link {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+}
+.rk-wish-x {
+    position: absolute;
+    top: 8px;
+    inset-inline-start: 8px;
+    z-index: 3;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 0;
+    background: #fbf5f1;
+    color: #8c2a4a;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgb(0 0 0 / 0.18);
+}
+.rk-wish-empty {
+    border: 1px dashed #6e243829;
+    border-radius: 18px;
+    padding: 26px 20px;
+    text-align: center;
+    background: #fff;
+}
+.rk-wish-empty p {
+    margin: 0;
+    font-family: Alexandria, system-ui, sans-serif;
+    font-size: 16px;
+    color: #2a1620;
+}
+.rk-wish-empty span {
+    display: block;
+    margin: 8px 0 16px;
+    font-size: 12.5px;
+    color: #6b5560;
+}
+.rk-wish-btn {
+    display: inline-block;
+    background: #6e2438;
+    color: #fbf5f1;
+    text-decoration: none;
+    border-radius: 999px;
+    padding: 12px 22px;
+    font-size: 13px;
+    font-weight: 700;
+    font-family: Alexandria, system-ui, sans-serif;
+}
