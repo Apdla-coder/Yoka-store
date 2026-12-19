@@ -8,14 +8,13 @@ for(let i=0;i<15;i++){
   await p.goto(B+'/consult/?cb='+Math.random(),{waitUntil:'networkidle0'});
   js=await p.evaluate(()=>[...performance.getEntriesByType('resource')].map(r=>r.name).filter(n=>/index-.*\.js/.test(n)).map(n=>n.split('/').pop()).join(','));
   await p.close();
-  if(js.includes('BkeHkl3M')) break;
+  if(js.includes('DaTJWHb8')) break;
   await new Promise(r=>setTimeout(r,5000));
 }
 console.log('LIVE JS:',js);
 const cases=[
-  ['عندي قشرة في شعري كثيرة وهرش','H1-hair'],
-  ['ركبي ناشفة','H2-body'],
-  ['مسام واسعه ورؤوس سودة','H3-note'],
+  ['عندي مسام واسعة ورؤوس سودة','H4-pores'],
+  ['عايزة مكياج سريع','H5-makeup'],
 ];
 for(const [ph,name] of cases){
   const p=await b.newPage(); await p.setCacheEnabled(false);
