@@ -1914,16 +1914,81 @@
 .rk-pdp-gal {
     padding: 0;
     overflow: hidden;
-    background: rgb(0 0 0 / 0.12);
+    /* the product sits on the site's own cream, no coloured field behind it */
+    background: #fcf6f1;
+    border-color: rgb(255 255 255 / 0.2);
 }
-.rk-pdp-img {
-    display: block;
-    width: 100%;
+.rk-gal {
+    position: relative;
 }
-.rk-pdp-img img {
+.rk-gal-frame {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    background: #fcf6f1;
+}
+.rk-gal-frame img {
+    position: absolute;
+    inset: 0;
     width: 100%;
-    height: auto;
-    display: block;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity 0.32s ease;
+    pointer-events: none;
+}
+.rk-gal-frame img.is-on {
+    opacity: 1;
+}
+.rk-gal-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 40px;
+    height: 40px;
+    padding: 0 0 4px;
+    border-radius: 999px;
+    border: 1px solid #e0c9cf;
+    background: rgb(255 255 255 / 0.9);
+    color: #6e2438;
+    font-size: 24px;
+    line-height: 1;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    z-index: 2;
+}
+.rk-gal-back {
+    right: 10px;
+}
+.rk-gal-fwd {
+    left: 10px;
+}
+.rk-gal-dots {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 12px;
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+    z-index: 2;
+}
+.rk-gal-dots button {
+    width: 7px;
+    height: 7px;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: #b98f9c;
+    opacity: 0.55;
+    cursor: pointer;
+    transition: width 0.2s ease, opacity 0.2s ease;
+}
+.rk-gal-dots button.is-on {
+    width: 20px;
+    opacity: 1;
+    background: #6e2438;
 }
 .rk-pdp-name {
     font-family: Alexandria, 'Noto Sans Arabic', system-ui, sans-serif;
@@ -2168,11 +2233,6 @@
     .rk-pdp-gal {
         padding: 14px;
     }
-    .rk-pdp-img img {
-        max-width: 360px;
-        margin: 0 auto;
-        border-radius: 14px;
-    }
     .rk-pdp-buy {
         position: static;
     }
@@ -2183,9 +2243,6 @@
     .rk-pdp {
         max-width: 860px;
         padding: 26px 28px 44px;
-    }
-    .rk-pdp-img img {
-        max-width: 440px;
     }
     .rk-pdp-name {
         font-size: 26px;
@@ -2217,10 +2274,6 @@
     .rk-pdp > .rk-pdp-buy,
     .rk-pdp > .rk-pdp-copy {
         grid-column: 2;
-    }
-    .rk-pdp-img img {
-        max-width: none;
-        border-radius: 14px;
     }
 }
 

@@ -10,6 +10,7 @@ import { Footer } from './footer';
 import { useWishlist, HeartIcon } from './wishlist';
 import { useMeta } from './meta';
 import { FREE_OVER, SHIPPING, money, toView } from './data';
+import { pdpRenders } from './data/products';
 import { useCatalogue, useProduct } from './data/useCatalogue';
 
 import mascot from './photos/mascot.jpg';
@@ -547,7 +548,72 @@ function NotFound() {
 
 /* ---------- product ---------- */
 
-export function ProductPage({ id }: { id: string }) {
+export /* ---------- product gallery ----------
+   One fixed frame, photos stacked inside it, so changing photo never moves the
+   page. RTL: the right arrow goes back, the left one goes forward. */
+function Gallery({ images, alt }: { images: { url: string; alt: string }[]; alt: string }) {
+    const [at, setAt] = useState(0);
+    const startX = useRef<number | null>(null);
+    const many = images.length > 1;
+    const step = (d: number) => setAt((v) => (v + d + images.length) % images.length);
+    return (
+        <div className="rk-gal">
+            <div
+                className="rk-gal-frame"
+                onTouchStart={(e) => {
+                    startX.current = e.touches[0]?.clientX ?? null;
+                }}
+                onTouchEnd={(e) => {
+                    const x0 = startX.current;
+                    startX.current = null;
+                    const x1 = e.changedTouches[0]?.clientX;
+                    if (x0 === null || x1 === undefined) return;
+                    const dx = x1 - x0;
+                    if (Math.abs(dx) < 40) return;
+                    step(dx > 0 ? -1 : 1);
+                }}
+            >
+                {images.map((im, k) => (
+                    <img
+                        key={im.url}
+                        src={im.url}
+                        alt={k === 0 ? alt : im.alt}
+                        className={k === at ? 'is-on' : ''}
+                        draggable={false}
+                        loading={k === 0 ? 'eager' : 'lazy'}
+                    />
+                ))}
+                {many && (
+                    <>
+                        <button type="button" className="rk-gal-arrow rk-gal-back" aria-label="الصورة السابقة" onClick={() => step(-1)}>
+                            ›
+                        </button>
+                        <button type="button" className="rk-gal-arrow rk-gal-fwd" aria-label="الصورة التالية" onClick={() => step(1)}>
+                            ‹
+                        </button>
+                    </>
+                )}
+            </div>
+            {many && (
+                <div className="rk-gal-dots" role="tablist" aria-label="صور المنتج">
+                    {images.map((im, k) => (
+                        <button
+                            key={im.url}
+                            type="button"
+                            role="tab"
+                            aria-selected={k === at}
+                            aria-label={`صورة ${k + 1}`}
+                            className={k === at ? 'is-on' : ''}
+                            onClick={() => setAt(k)}
+                        />
+                    ))}
+                </div>
+            )}
+        </div>
+    );
+}
+
+function ProductPage({ id }: { id: string }) {
     const cart = useCart();
     const wish = useWishlist();
     const { products, categories } = useCatalogue();
@@ -596,9 +662,13 @@ export function ProductPage({ id }: { id: string }) {
                 </div>
 
                 <div className="rk-pdp-card rk-pdp-gal">
-                    <div className="rk-pdp-img">
-                        <Tile src={p.render || p.photo} alt={p.alt} />
-                    </div>
+                    <Gallery
+                        alt={p.alt}
+                        images={[
+                            { url: pdpRenders[p.id] || p.render || p.photo, alt: p.alt },
+                            ...(p.photo && p.photo !== p.render ? [{ url: p.photo, alt: p.name }] : []),
+                        ]}
+                    />
                 </div>
 
                 <div className="rk-pdp-card">

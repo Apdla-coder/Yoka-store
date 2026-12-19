@@ -19,6 +19,26 @@ import perfumePhoto from '../photos/perfume.jpg';
 import balmPhoto from '../photos/balm.jpg';
 import brushPhoto from '../photos/brush.jpg';
 
+import pdpCream from '../photos/pdp-cream.png';
+import pdpSerum from '../photos/pdp-serum.png';
+import pdpBlush from '../photos/pdp-blush.png';
+import pdpLipstick from '../photos/pdp-lipstick.png';
+import pdpPerfume from '../photos/pdp-perfume.png';
+import pdpBalm from '../photos/pdp-balm.png';
+import pdpBrush from '../photos/pdp-brush.png';
+
+/* The product page shows the same product cut clean onto the site cream,
+   with a soft contact shadow. The cards and the hero keep the full renders. */
+export const pdpRenders: Record<string, string> = {
+    cream: pdpCream,
+    serum: pdpSerum,
+    blush: pdpBlush,
+    lipstick: pdpLipstick,
+    perfume: pdpPerfume,
+    balm: pdpBalm,
+    brush: pdpBrush,
+};
+
 export const categories = [
     { id: 'makeup', slug: 'makeup', label: 'مكياج', order: 1 },
     { id: 'skincare', slug: 'skincare', label: 'سكين كير', order: 2 },
