@@ -2834,3 +2834,80 @@ body {
         margin: -4vw auto 0;
     }
 }
+
+/* ================= v5: hero scale — type dominates the top, product fills the bottom ================= */
+
+.rk-hero {
+    position: relative;
+    display: block;
+    padding: 0;
+    overflow: hidden;
+    background: var(--field);
+    min-height: calc(100svh - 84px);
+}
+
+.rk-word {
+    position: relative;
+    z-index: 5;
+    margin: 0;
+    padding: 12px 16px 0;
+    font-size: clamp(80px, 28.5vw, 240px);
+    line-height: 0.8;
+    letter-spacing: -0.045em;
+    text-align: start;
+}
+.rk-word span {
+    display: block;
+    z-index: 0;
+}
+.rk-word em {
+    position: relative;
+    margin-top: 0;
+    z-index: 1;
+}
+
+.rk-stage {
+    position: absolute;
+    left: 50%;
+    bottom: -6%;
+    z-index: 1;
+    width: min(140vw, 940px);
+    max-width: none;
+    margin: 0;
+    transform: translateX(-50%);
+}
+.rk-stage::before {
+    inset: -4%;
+    filter: blur(14px);
+}
+.rk-stage img {
+    -webkit-mask-image: radial-gradient(closest-side, #000 70%, rgb(0 0 0 / 0.94) 86%, transparent 100%);
+    mask-image: radial-gradient(closest-side, #000 70%, rgb(0 0 0 / 0.94) 86%, transparent 100%);
+}
+
+.rk-herofoot {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 6;
+    padding: 40px 18px 20px;
+    background: linear-gradient(180deg, transparent 0%, rgb(24 12 19 / 0.72) 55%, rgb(24 12 19 / 0.92) 100%);
+}
+
+@media (min-width: 720px) {
+    .rk-hero {
+        min-height: calc(100svh - 96px);
+    }
+    .rk-word {
+        padding: 18px 56px 0;
+        font-size: clamp(120px, 13.2vw, 235px);
+    }
+    .rk-stage {
+        left: 36%;
+        width: min(64vw, 860px);
+        bottom: -16%;
+    }
+    .rk-herofoot {
+        padding: 60px 40px 32px;
+    }
+}
