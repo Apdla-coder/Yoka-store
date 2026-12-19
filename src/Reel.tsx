@@ -10,6 +10,9 @@ import flatlay from './photos/flatlay.jpg';
 import serumPhoto from './photos/serum.jpg';
 import blushPhoto from './photos/blush.jpg';
 import perfumePhoto from './photos/perfume.jpg';
+import heroRender from './photos/render-hero.webp';
+import renderSerum from './photos/render-serum.webp';
+import renderBlush from './photos/render-blush.webp';
 
 /* ---------- small drawn chrome ---------- */
 
@@ -37,9 +40,9 @@ function Ico({ name }: { name: 'bag' | 'close' | 'plus' | 'minus' }) {
 }
 
 const SLIDES = [
-    { art: mascot, alt: 'برطمان كريم يوكا بشخصية كرتونية', word: ['روتينك', 'اليومي'], from: 'من 180 ج.م' },
-    { art: serumPhoto, alt: 'سيروم فيتامين سي بغطاء نحاسي', word: ['سكين', 'كير'], from: 'من 260 ج.م' },
-    { art: blushPhoto, alt: 'بلاش وردي مفتوح', word: ['مكياج', 'وعطور'], from: 'من 220 ج.م' },
+    { art: heroRender, alt: 'برطمان كريم يوكا بشخصية كرتونية على ستاند مضيء', word: ['روتينك', 'اليومي'], from: 'من 180 ج.م' },
+    { art: renderSerum, alt: 'سيروم فيتامين سي على ستاند مضيء', word: ['سكين', 'كير'], from: 'من 260 ج.م' },
+    { art: renderBlush, alt: 'بلاش وردي على ستاند مضيء', word: ['مكياج', 'وعطور'], from: 'من 220 ج.م' },
 ];
 
 const CHROME = ['مكياج', 'سكين كير', 'عطور', 'العروض'];
@@ -138,7 +141,7 @@ export function Home() {
                     سكين كير
                 </span>
                 <div className="rk-pedestal" data-reveal="up">
-                    <img src={hero.photo} alt={hero.alt} loading="lazy" decoding="async" />
+                    <img src={hero.render} alt={hero.alt} loading="lazy" decoding="async" />
                 </div>
                 <div className="rk-bandfoot">
                     <div>
@@ -254,8 +257,8 @@ export function ProductPage({ id }: { id: string }) {
 
                 <div className="rk-pstage">
                     <div className="rk-pdisc" aria-hidden="true" />
-                    <img src={p.photo} alt={p.alt} fetchPriority="high" decoding="async" />
-                    <span className="rk-vig rk-vig-light" aria-hidden="true" />
+                    <img src={p.render} alt={p.alt} fetchPriority="high" decoding="async" />
+                    <span className="rk-vig rk-vig-dark" aria-hidden="true" />
                 </div>
 
                 <div className="rk-pinfo">

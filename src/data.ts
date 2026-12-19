@@ -5,6 +5,13 @@ import creamPhoto from './photos/cream.jpg';
 import balmPhoto from './photos/balm.jpg';
 import brushPhoto from './photos/brush.jpg';
 import perfumePhoto from './photos/perfume.jpg';
+import renderSerum from './photos/render-serum.webp';
+import renderBlush from './photos/render-blush.webp';
+import renderLipstick from './photos/render-lipstick.webp';
+import renderCream from './photos/render-cream.webp';
+import renderBalm from './photos/render-balm.webp';
+import renderBrush from './photos/render-brush.webp';
+import renderPerfume from './photos/render-perfume.webp';
 
 export type Cat = 'makeup' | 'skincare' | 'perfume';
 
@@ -14,6 +21,7 @@ export type Product = {
     cat: Cat;
     price: number;
     photo: string;
+    render: string;
     alt: string;
     size: string;
     badge?: string;
@@ -47,6 +55,7 @@ export const PRODUCTS: Product[] = [
         price: 320,
         was: 400,
         photo: serumPhoto,
+        render: renderSerum,
         alt: 'زجاجة سيروم زجاج مصنفر بغطاء نحاسي وردي',
         size: '30 مل',
         badge: 'الأكثر مبيعاً',
@@ -66,6 +75,7 @@ export const PRODUCTS: Product[] = [
         cat: 'makeup',
         price: 240,
         photo: blushPhoto,
+        render: renderBlush,
         alt: 'علبة بلاشر بودرة مفتوحة بلون وردي دافي',
         size: '8 جرام',
         best: true,
@@ -87,6 +97,7 @@ export const PRODUCTS: Product[] = [
         price: 190,
         was: 240,
         photo: lipstickPhoto,
+        render: renderLipstick,
         alt: 'أحمر شفاه بلون ماروني مطفي في علبة بنفسجية',
         size: '3.5 جرام',
         variantLabel: 'الدرجة',
@@ -106,6 +117,7 @@ export const PRODUCTS: Product[] = [
         cat: 'skincare',
         price: 275,
         photo: creamPhoto,
+        render: renderCream,
         alt: 'أنبوب كريم مرطب بلون كريمي على قماش كتان',
         size: '50 مل',
         best: true,
@@ -124,6 +136,7 @@ export const PRODUCTS: Product[] = [
         cat: 'skincare',
         price: 120,
         photo: balmPhoto,
+        render: renderBalm,
         alt: 'علبة صغيرة شفافة فيها بلسم شفايف بلون وردي',
         size: '15 جرام',
         badge: 'جديد',
@@ -142,6 +155,7 @@ export const PRODUCTS: Product[] = [
         price: 210,
         was: 260,
         photo: brushPhoto,
+        render: renderBrush,
         alt: 'فرشاة مكياج بشعيرات ناعمة ومقبض وردي',
         size: 'قطعة واحدة',
         short: 'شعيرات ناعمة بتوزع البودرة من غير خطوط.',
@@ -159,6 +173,7 @@ export const PRODUCTS: Product[] = [
         price: 480,
         was: 600,
         photo: perfumePhoto,
+        render: renderPerfume,
         alt: 'زجاجة عطر وردية شفافة بغطاء دائري',
         size: '50 مل',
         short: 'ورد خفيف مع لمسة خشبية، مناسب للنهار.',

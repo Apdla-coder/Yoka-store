@@ -1,0 +1,10 @@
+import puppeteer from 'puppeteer-core';
+const b=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox','--disable-dev-shm-usage'],headless:'new'});
+const p=await b.newPage();
+await p.setViewport({width:390,height:844,deviceScaleFactor:1,isMobile:true});
+await p.goto('http://localhost:8098/#/',{waitUntil:'networkidle0'});
+await p.evaluate(async()=>{for(let y=0;y<document.body.scrollHeight;y+=300){window.scrollTo(0,y);await new Promise(r=>setTimeout(r,80));}});
+await new Promise(r=>setTimeout(r,1500));
+const info=await p.evaluate(()=>[...document.querySelectorAll('.rk-thumb img')].map(i=>({src:i.currentSrc.split('/').pop(), nw:i.naturalWidth, w:i.clientWidth, h:i.clientHeight, op:getComputedStyle(i).opacity, mask:getComputedStyle(i).maskImage.slice(0,40), fit:getComputedStyle(i).objectFit})));
+console.log(JSON.stringify(info,null,1));
+await b.close();

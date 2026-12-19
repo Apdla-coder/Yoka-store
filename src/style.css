@@ -2602,3 +2602,234 @@ body {
         padding: 96px 40px 88px;
     }
 }
+
+/* ================= v4: studio renders, type in front of and behind the product ================= */
+
+:root {
+    --field: #180c13;
+}
+
+/* ---- home hero: one lit product, the type crossing it ---- */
+.rk-hero {
+    background: var(--field);
+    padding: 18px 16px 16px;
+    min-height: min(84svh, 720px);
+    gap: 0;
+}
+.rk-word {
+    position: relative;
+    z-index: auto;
+}
+.rk-word span {
+    position: relative;
+    z-index: 0;
+    color: rgb(251 245 241 / 0.9);
+}
+.rk-word em {
+    position: relative;
+    z-index: 3;
+    margin-top: 3vw;
+    -webkit-text-stroke: 1.6px rgb(251 245 241 / 0.75);
+}
+.rk-stage {
+    z-index: 1;
+    width: min(100%, 500px);
+    margin: -52vw auto 0;
+}
+.rk-stage::before {
+    inset: -6%;
+    background: radial-gradient(circle, rgb(179 63 99 / 0.85) 0%, rgb(140 42 74 / 0.45) 40%, transparent 72%);
+    filter: blur(10px);
+}
+.rk-stage::after {
+    display: none;
+}
+.rk-stage img {
+    -webkit-mask-image: radial-gradient(closest-side, #000 66%, rgb(0 0 0 / 0.92) 82%, transparent 100%);
+    mask-image: radial-gradient(closest-side, #000 66%, rgb(0 0 0 / 0.92) 82%, transparent 100%);
+}
+.rk-herofoot {
+    z-index: 4;
+}
+
+/* ---- the giant word band: product standing in front of the word ---- */
+.rk-band {
+    background: linear-gradient(180deg, var(--cream) 0%, var(--blush) 100%);
+}
+.rk-pedestal {
+    width: min(78vw, 400px);
+}
+.rk-pedestal img {
+    -webkit-mask-image: radial-gradient(closest-side, #000 52%, rgb(0 0 0 / 0.85) 70%, transparent 96%);
+    mask-image: radial-gradient(closest-side, #000 52%, rgb(0 0 0 / 0.85) 70%, transparent 96%);
+}
+.rk-pedestal::after {
+    background: radial-gradient(ellipse, rgb(140 42 74 / 0.3), transparent 70%);
+}
+
+/* ---- store grid: the renders as dark tiles ---- */
+.rk-thumb img {
+    border-radius: 16px;
+    box-shadow: 0 12px 28px rgb(140 42 74 / 0.16);
+}
+
+/* ---- product page: a dark stage, the name crossing the render ---- */
+.rk-product {
+    background: var(--field);
+    color: var(--cream);
+    margin-top: 0;
+    overflow: hidden;
+}
+.rk-phead {
+    position: relative;
+    z-index: 0;
+}
+.rk-pname {
+    color: var(--cream);
+}
+.rk-pspec {
+    color: rgb(251 245 241 / 0.9);
+    margin-top: 10px;
+    text-shadow: 0 1px 12px rgb(24 12 19 / 0.9);
+}
+.rk-pstage {
+    z-index: 1;
+    width: 100%;
+    max-width: 560px;
+    margin: -13vw auto 0;
+}
+.rk-pdisc {
+    display: none;
+}
+.rk-pstage img {
+    -webkit-mask-image: radial-gradient(closest-side, #000 66%, rgb(0 0 0 / 0.92) 82%, transparent 100%);
+    mask-image: radial-gradient(closest-side, #000 66%, rgb(0 0 0 / 0.92) 82%, transparent 100%);
+}
+.rk-pinfo {
+    position: relative;
+    z-index: 2;
+}
+.rk-pdots button {
+    border-color: rgb(251 245 241 / 0.24);
+    color: var(--cream);
+}
+.rk-pdots button[aria-pressed='true'] {
+    background: var(--cream);
+    color: var(--plum);
+    border-color: var(--cream);
+}
+.rk-pprice {
+    color: var(--cream);
+}
+.rk-pqty {
+    border-color: rgb(251 245 241 / 0.24);
+    color: var(--cream);
+}
+.rk-pqty button {
+    color: var(--cream);
+}
+.rk-bar {
+    background: var(--rose);
+}
+.rk-plede {
+    color: rgb(251 245 241 / 0.8);
+}
+.rk-facts {
+    border-top-color: rgb(251 245 241 / 0.16);
+}
+.rk-facts li {
+    border-bottom-color: rgb(251 245 241 / 0.16);
+}
+.rk-plong {
+    color: rgb(251 245 241 / 0.72);
+}
+.rk-crumb {
+    background: var(--field);
+    color: rgb(251 245 241 / 0.62);
+}
+.rk-crumb a,
+.rk-crumb span {
+    color: rgb(251 245 241 / 0.62);
+}
+.rk-crumb b {
+    color: var(--cream);
+}
+
+.rk-cloud, .rk-portraits {
+    background: var(--cream);
+}
+
+/* ---- scroll-driven motion: transform and opacity only ---- */
+@keyframes rk-drift {
+    from {
+        transform: translateY(26px) scale(1.06);
+        opacity: 0.7;
+    }
+    to {
+        transform: translateY(-34px) scale(1);
+        opacity: 1;
+    }
+}
+@keyframes rk-type-cross {
+    from {
+        transform: translateY(26px);
+        opacity: 0.55;
+    }
+    to {
+        transform: translateY(-18px);
+        opacity: 1;
+    }
+}
+@supports (animation-timeline: view()) {
+    .rk-stage img {
+        animation: rk-drift 1ms linear both;
+        animation-timeline: view();
+        animation-range: entry 0% exit 90%;
+    }
+    .rk-word em {
+        animation: rk-type-cross 1ms linear both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 80%;
+    }
+    .rk-pstage img {
+        animation: rk-drift 1ms linear both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 100%;
+    }
+    .rk-pname {
+        animation: rk-type-cross 1ms linear both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 70%;
+    }
+    .rk-pedestal img {
+        animation: rk-drift 1ms linear both;
+        animation-timeline: view();
+        animation-range: entry 0% exit 90%;
+    }
+    .rk-giantword {
+        animation: rk-type-cross 1ms linear both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 90%;
+    }
+}
+
+@media (min-width: 720px) {
+    .rk-hero {
+        min-height: min(88svh, 820px);
+        padding: 30px 40px 26px;
+    }
+    .rk-word {
+        font-size: clamp(96px, 12.4vw, 208px);
+    }
+    .rk-word em {
+        margin-top: 0;
+    }
+    .rk-stage {
+        width: min(58vw, 660px);
+        margin: -6vw auto 0;
+    }
+    .rk-pstage {
+        width: min(46vw, 600px);
+        margin: -4vw auto 0;
+    }
+}
