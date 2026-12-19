@@ -1,0 +1,34 @@
+import puppeteer from 'puppeteer-core';
+const SB='https://pzzurpnmcreiulrokqih.supabase.co', KEY='sb_publishable_MeGwp37lV-gqvDCgRbz8pA_99RYl2x0';
+const CONTENT=await (await fetch(`${SB}/rest/v1/site_content?select=key,value`,{headers:{apikey:KEY}})).json();
+const PRODS=await (await fetch(`${SB}/rest/v1/products?select=*&order=sort.asc`,{headers:{apikey:KEY}})).json();
+console.log('rows', CONTENT.map(r=>r.key).join(','), '| products', PRODS.length);
+const CORS={'access-control-allow-origin':'*'};
+const B = process.env.B || 'https://apdla-coder.github.io/Yoka-store';
+const b=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox','--disable-dev-shm-usage'],headless:'new'});
+const p=await b.newPage();
+const errs=[];
+p.on('console',m=>{ if(m.type()==='error') errs.push('CONSOLE '+m.text().slice(0,300)); });
+p.on('pageerror',e=>errs.push('PAGEERROR '+String(e.stack||e).slice(0,1200)));
+await p.setRequestInterception(true);
+p.on('request',r=>{const u=r.url();
+  if(r.method()==='OPTIONS')return r.respond({status:204,headers:{...CORS,'access-control-allow-methods':'GET,POST,PATCH,DELETE,OPTIONS','access-control-allow-headers':'authorization,apikey,content-type,prefer'},body:''});
+  if(u.includes('/rest/v1/orders'))return r.respond({status:200,contentType:'application/json',headers:CORS,body:'[]'});
+  if(u.includes('/rest/v1/order_items'))return r.respond({status:200,contentType:'application/json',headers:CORS,body:'[]'});
+  if(u.includes('/rest/v1/products'))return r.respond({status:200,contentType:'application/json',headers:CORS,body:JSON.stringify(PRODS)});
+  if(u.includes('/rest/v1/site_content'))return r.respond({status:200,contentType:'application/json',headers:CORS,body:JSON.stringify(CONTENT)});
+  return r.continue();});
+await p.evaluateOnNewDocument(()=>{sessionStorage.setItem('yoka:admin',JSON.stringify({token:'demo',refresh:'demo',email:'admin@yokastore.com',at:Date.now()}));});
+await p.setViewport({width:390,height:844,deviceScaleFactor:2});
+await p.goto(B+'/admin/?cb='+Math.random(),{waitUntil:'networkidle0'});
+await p.evaluate(()=>document.fonts.ready); await new Promise(r=>setTimeout(r,900));
+console.log('tabs at load', await p.evaluate(()=>document.querySelectorAll('.rk-adm-tabs button').length));
+for (const name of ['المنتجات','الأوردرات','المحتوى']) {
+  await p.evaluate((n)=>{const t=[...document.querySelectorAll('.rk-adm-tabs button')].find(b2=>b2.textContent.includes(n));t?.click();}, name);
+  await new Promise(r=>setTimeout(r,900));
+  const state=await p.evaluate(()=>({main:document.querySelector('.rk-adm')?.innerText?.slice(0,80)||null, cards:document.querySelectorAll('.rk-adm-card').length, bodyLen:document.body.innerText.length}));
+  console.log(name, JSON.stringify(state));
+  await p.screenshot({path:'/downloads/logo/R-'+name+'.png', fullPage:name==='المحتوى'});
+}
+console.log('ERRORS:', errs.length?errs.join('\n'):'none');
+await b.close();

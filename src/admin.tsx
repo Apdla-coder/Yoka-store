@@ -6,7 +6,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from './kit';
 import { money } from './data';
 import { categories, pdpRenders } from './data/products';
-import { clearContentCache } from './data/content';
+import { clearContentCache, mergeContent } from './data/content';
 import { DEFAULTS, SECTION_LABEL, type Content } from './data/content';
 
 const URL = 'https://pzzurpnmcreiulrokqih.supabase.co';
@@ -171,6 +171,24 @@ function useApi(session: Session | null, onExpire: () => void, onSession: (s: Se
     );
 }
 
+/* لو تاب وقع في الرسم، بنقول للمستخدم إن التاب ده فيه مشكلة بدل شاشة بيضا */
+class TabBoundary extends React.Component<{ children: React.ReactNode }, { err: string | null }> {
+    state: { err: string | null } = { err: null };
+    static getDerivedStateFromError(e: Error) {
+        return { err: e?.message || 'حصلت مشكلة' };
+    }
+    render() {
+        if (this.state.err) {
+            return (
+                <p className="rk-adm-err">
+                    التاب ده وقف: {this.state.err}. جرّب تحدّث الصفحة، ولو فضل كده ابعتلي الرسالة دي.
+                </p>
+            );
+        }
+        return this.props.children;
+    }
+}
+
 export function AdminPage() {
     const [session, setSession] = useState<Session | null>(() => readSession());
     const [tab, setTab] = useState<'products' | 'orders' | 'content'>('products');
@@ -301,6 +319,7 @@ export function AdminPage() {
                 </div>
             )}
 
+            <TabBoundary key={tab}>
             {tab === 'content' ? (
                 <ContentTab api={api} setNote={setNote} setErr={setErr} />
             ) : tab === 'products' ? (
@@ -317,6 +336,7 @@ export function AdminPage() {
                     setErr={setErr}
                 />
             )}
+            </TabBoundary>
         </main>
     );
 }
@@ -766,7 +786,9 @@ function ContentTab({
                 rows.forEach((r) => {
                     flat[r.key] = r.value;
                 });
-                setContent({ ...DEFAULTS, ...(flat as Partial<Content>) } as Content);
+                /* نفس الدمج اللي المتجر بيعمله: أي حقل جديد ناقص في الصف القديم
+                   بياخد قيمته الافتراضية، فالصفحة ما تقعش على صف مكتوب قبل كده */
+                setContent(mergeContent(flat));
                 const p = await api('/rest/v1/products?select=id,name&order=sort.asc');
                 setNames((await p.json()) as { id: string; name: string }[]);
             } catch (e) {
@@ -863,7 +885,7 @@ function ContentTab({
                 </div>
                 <h2 style={{ marginTop: 6 }}>منتجات الهيرو</h2>
                 <p>اللي تختاره يظهر في السلايدر بالترتيب ده. لو ما اخترتش حاجة، بيظهر المنتجات المميزة.</p>
-                <Picker ids={content.hero.ids} names={names} onChange={(ids) => setContent({ ...content, hero: { ...content.hero, ids } })} />
+                <Picker ids={content.hero.ids || []} names={names} onChange={(ids) => setContent({ ...content, hero: { ...content.hero, ids } })} />
                 <div className="rk-adm-actions">
                     <button type="button" className="rk-adm-primary" onClick={() => save('hero', content.hero)} disabled={busy}>
                         حفظ الهيرو
@@ -907,7 +929,7 @@ function ContentTab({
                     <span>العنوان</span>
                     <input value={content.bestsellers.title} onChange={(e) => setContent({ ...content, bestsellers: { ...content.bestsellers, title: e.target.value } })} />
                 </label>
-                <Picker ids={content.bestsellers.ids} names={names} onChange={(ids) => setContent({ ...content, bestsellers: { ...content.bestsellers, ids } })} />
+                <Picker ids={content.bestsellers.ids || []} names={names} onChange={(ids) => setContent({ ...content, bestsellers: { ...content.bestsellers, ids } })} />
                 <div className="rk-adm-actions">
                     <button type="button" className="rk-adm-primary" onClick={() => save('bestsellers', content.bestsellers)} disabled={busy}>
                         حفظ
@@ -976,7 +998,7 @@ function ContentTab({
                     <span>كلام القسم</span>
                     <textarea rows={2} value={content.seasonal.body} onChange={(e) => setContent({ ...content, seasonal: { ...content.seasonal, body: e.target.value } })} />
                 </label>
-                <Picker ids={content.seasonal.ids} names={names} onChange={(ids) => setContent({ ...content, seasonal: { ...content.seasonal, ids } })} />
+                <Picker ids={content.seasonal.ids || []} names={names} onChange={(ids) => setContent({ ...content, seasonal: { ...content.seasonal, ids } })} />
 
                 <h2 style={{ marginTop: 8 }}>ثيم الشتاء والكريسماس</h2>
                 <label className="rk-adm-check">
@@ -1011,7 +1033,7 @@ function ContentTab({
                     <span>فيونكة على العرض المميز</span>
                 </label>
                 <h2 style={{ marginTop: 8 }}>منتجات عليها تاج هدية</h2>
-                <Picker ids={content.seasonal.giftIds} names={names} onChange={(giftIds) => setContent({ ...content, seasonal: { ...content.seasonal, giftIds } })} />
+                <Picker ids={content.seasonal.giftIds || []} names={names} onChange={(giftIds) => setContent({ ...content, seasonal: { ...content.seasonal, giftIds } })} />
                 <div className="rk-adm-actions">
                     <button type="button" className="rk-adm-primary" onClick={() => save('seasonal', content.seasonal)} disabled={busy}>
                         حفظ القسم

@@ -54,7 +54,7 @@ export const DEFAULTS: Content = {
     seasonal: { on: false, title: '', body: '', ids: [], snow: false, heroLine: '', giftIds: [], ribbon: false, theme: false },
 };
 
-const merge = (row: Record<string, unknown>): Content => {
+export const mergeContent = (row: Record<string, unknown>): Content => {
     const next: Content = { ...DEFAULTS };
     if (row.hero && typeof row.hero === 'object') next.hero = { ...DEFAULTS.hero, ...(row.hero as HeroCopy) };
     if (Array.isArray(row.order)) next.order = (row.order as string[]).filter((k) => k in SECTION_LABEL);
@@ -87,7 +87,7 @@ export async function loadContent(): Promise<Content> {
         rows.forEach((r) => {
             flat[r.key] = r.value;
         });
-        const data = merge(flat);
+        const data = mergeContent(flat);
         cache = { at: Date.now(), data };
         return data;
     } catch {
