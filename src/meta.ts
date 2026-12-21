@@ -10,13 +10,13 @@ const BASE = 'https://apdla-coder.github.io/Yoka-store';
 type Extra = { productName?: string; doc?: Doc };
 
 const FIXED: Record<string, { t: string; d: string }> = {
-    '/': { t: 'YOKA STORE — مستحضرات تجميل مختارة', d: 'متجر يوكا ستور: سبع منتجات مختارة للبشرة والشعر، بأسعار مكتوبة وشحن لكل المحافظات. واجهة تجريبية.' },
+    '/': { t: 'YOKA STORE — مستحضرات تجميل مختارة', d: 'متجر يوكا ستور: سبع منتجات مختارة للبشرة والشعر، بأسعار مكتوبة وشحن لكل المحافظات.' },
     '/shop': { t: 'كل المنتجات — YOKA STORE', d: 'كل منتجات يوكا ستور في صفحة واحدة، مع بحث وترتيب بالسعر.' },
     '/cart': { t: 'السلة — YOKA STORE', d: 'اللي اخترته من يوكا ستور، والشحن والاستبدال قبل ما تكمل.' },
     '/checkout': { t: 'إتمام الطلب — YOKA STORE', d: 'أربع خطوات بسيطة: بياناتك، المراجعة، التأكيد. الدفع عند الاستلام.' },
     '/wishlist': { t: 'المفضلة — YOKA STORE', d: 'المنتجات اللي حفظتها في يوكا ستور، بترجع ليها في أي وقت.' },
     '/admin': { t: 'لوحة الإدارة — YOKA STORE', d: 'إدارة منتجات وأوردرات متجر يوكا ستور.' },
-    '/consult': { t: 'مستشار YOKA — إيه اللي يناسب بشرتك', d: 'اكتبي مشكلتك في البشرة والمستشار يرشحلك من منتجات يوكا ستور. نسخة تجريبية بدون تشخيص طبي.' },
+    '/consult': { t: 'مستشار YOKA — إيه اللي يناسب بشرتك', d: 'اكتبي مشكلتك في البشرة والمستشار يرشحلك من منتجات يوكا ستور. بدون تشخيص طبي.' },
 };
 
 function setMeta(attr: 'name' | 'property', key: string, content: string) {
@@ -34,7 +34,7 @@ export function useMeta(path: string, extra: Extra = {}) {
         const doc = extra.doc || DEFAULTS.docs[path];
         const fixed = FIXED[path];
         let title = SITE;
-        let desc = 'واجهة تجريبية لمتجر YOKA STORE.';
+        let desc = 'متجر YOKA STORE: مستحضرات تجميل مختارة بأسعار مكتوبة.';
         if (fixed) {
             title = fixed.t;
             desc = fixed.d;

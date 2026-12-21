@@ -320,7 +320,6 @@ export function Shop() {
 
     return (
         <>
-            <DemoNote />
             <Head />
 
             <section className="rk-shop">
@@ -573,7 +572,6 @@ export function Home() {
 
     return (
         <div className="rk-home">
-            <DemoNote />
             <Head />
             {visible.map((k) => (
                 <React.Fragment key={k}>{blocks[k] ?? null}</React.Fragment>
@@ -822,7 +820,6 @@ function WishlistPage() {
 
     return (
         <>
-            <DemoNote />
             <Head />
             <section className="rk-wish" dir="rtl">
                 <div className="rk-wish-head">
@@ -880,7 +877,6 @@ function WishlistPage() {
 function NotFound() {
     return (
         <>
-            <DemoNote />
             <Head />
             <section className="rk-nf" dir="rtl">
                 <p className="rk-nf-code">404</p>
@@ -988,7 +984,6 @@ function ProductPage({ id }: { id: string }) {
     if (!p) {
         return (
             <>
-                <DemoNote />
                 <Head />
                 <p className="rk-pg-loading">{loading ? 'بنحمّل المنتج…' : 'المنتج مش موجود.'}</p>
             </>
@@ -997,7 +992,6 @@ function ProductPage({ id }: { id: string }) {
 
     return (
         <>
-            <DemoNote />
             <Head />
             <section
                 className="rk-pdp"
@@ -1253,8 +1247,8 @@ export function CartPanel() {
 
                         {placed ? (
                             <div className="rk-pdone">
-                                <b>دي نسخة تجريبية</b>
-                                <p className="rk-plede">مفيش دفع حقيقي، والأوردر بيتسجل كتجربة بس.</p>
+                                <b>اتسجل الأوردر</b>
+                                <p className="rk-plede">هنكلمك قبل التسليم لتأكيد التوصيل.</p>
                                 <Link to="/" className="rk-pill rk-pill-dark">
                                     ارجع للمتجر
                                 </Link>
@@ -1416,7 +1410,7 @@ function ConsultPage() {
 
     return (
         <>
-            <div className="rk-note">نسخة تجريبية · المستشار مش تشخيص طبي</div>
+            <div className="rk-note">المستشار مش تشخيص طبي</div>
             <Head />
             <section className={"rk-cons" + (sheet ? " is-sheet" : "")}>
                 <div className="rk-cons-top">
@@ -1579,11 +1573,6 @@ function HCards() {
             ))}
         </section>
     );
-}
-
-function DemoNote({ text }: { text?: string }) {
-    const { texts } = useContent();
-    return <div className="rk-note">{text || texts.demo}</div>;
 }
 
 /* ---------- routing ---------- */

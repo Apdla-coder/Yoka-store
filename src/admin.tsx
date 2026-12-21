@@ -1499,7 +1499,7 @@ function ContentTab({
                         حفظ الدفع
                     </button>
                 </div>
-                <p className="rk-adm-note">لو فعّلت التحويل، عدّل سطر «الدفع عند الاستلام» في تاب «نصوص» عشان مايقولش إن مفيش دفع أونلاين.</p>
+                <p className="rk-adm-note">سطور «شريط الطمأنينة» اللي تحت المنتجات بتتعدّل من تاب «نصوص».</p>
             </div>
 
             <div className="rk-adm-card rk-adm-form" hidden={sub !== 'pages'}>
@@ -1564,7 +1564,7 @@ function ContentTab({
 
             <div className="rk-adm-card rk-adm-form" hidden={sub !== 'texts'}>
                 <h2>نصوص ثابتة</h2>
-                <p>سطور الشريط اللي تحت المنتجات، وكروت آخر الصفحة، وسطر الفوتر، وشريط النسخة التجريبية.</p>
+                <p>سطور الشريط اللي تحت المنتجات، وكروت آخر الصفحة، وسطر الفوتر.</p>
                 <h3>شريط الطمأنينة</h3>
                 {content.texts.trust.map(([t, n], i) => (
                     <div key={i} className="rk-adm-grid">
@@ -1642,10 +1642,6 @@ function ContentTab({
                 <label className="rk-adm-wide">
                     <span>سطر الفوتر</span>
                     <input value={content.texts.footline} onChange={(e) => setContent({ ...content, texts: { ...content.texts, footline: e.target.value } })} />
-                </label>
-                <label className="rk-adm-wide">
-                    <span>شريط النسخة التجريبية</span>
-                    <input value={content.texts.demo} onChange={(e) => setContent({ ...content, texts: { ...content.texts, demo: e.target.value } })} />
                 </label>
                 <div className="rk-adm-actions">
                     <button type="button" className="rk-adm-primary" onClick={() => save('texts', content.texts)} disabled={busy}>

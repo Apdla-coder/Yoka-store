@@ -52,7 +52,7 @@ export function Footer({ path }: { path: string }) {
                 </div>
             )}
 
-            <p className="rk-footdemo">واجهة تجريبية · مفيش دفع ولا أوردر حقيقي · الأسعار بالجنيه المصري</p>
+            <p className="rk-footdemo">الأسعار بالجنيه المصري · شحن لكل المحافظات</p>
         </footer>
     );
 }
