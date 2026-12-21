@@ -9,6 +9,7 @@ import { pdpRenders } from './data/products';
 import { clearContentCache, mergeContent } from './data/content';
 import { DEFAULTS, SECTION_LABEL, type Cat, type Content, type Doc } from './data/content';
 import { DOC_SLUGS } from './pages';
+import { getFeatured } from './data/index';
 
 const URL = 'https://pzzurpnmcreiulrokqih.supabase.co';
 const KEY = 'sb_publishable_MeGwp37lV-gqvDCgRbz8pA_99RYl2x0';
@@ -1059,6 +1060,8 @@ function ContentTab({
     const [content, setContent] = useState<Content>(DEFAULTS);
     const [sub, setSub] = useState<'hero' | 'layout' | 'home' | 'winter' | 'pages' | 'texts'>('hero');
     const [names, setNames] = useState<{ id: string; name: string }[]>([]);
+    /* النص اللي ظاهر فعلاً في الهيرو دلوقتي — بنعرضه في الحقول بدل ما تكون فاضية */
+    const [heroLive, setHeroLive] = useState({ kicker: '', title: '', sub: '', name: '' });
     const [busy, setBusy] = useState(false);
     const [loaded, setLoaded] = useState(false);
 
@@ -1076,6 +1079,13 @@ function ContentTab({
                 setContent(mergeContent(flat));
                 const p = await api('/rest/v1/products?select=id,name&order=sort.asc');
                 setNames((await p.json()) as { id: string; name: string }[]);
+                try {
+                    const feat = await getFeatured(1);
+                    const f = feat[0];
+                    if (f) setHeroLive({ kicker: f.catLabel, title: f.name, sub: f.short, name: f.name });
+                } catch {
+                    /* لو المنتجات ما رجعتش، الحقول تفضل زي ما هي */
+                }
             } catch (e) {
                 setErr((e as Error).message);
             } finally {
@@ -1161,23 +1171,27 @@ function ContentTab({
             </div>
             <div className="rk-adm-card rk-adm-form" hidden={sub !== 'hero'}>
                 <h2>الهيرو</h2>
-                <p>النص اللي فوق أول صورة. لو سيبته فاضي، بترجع نصوص المنتجات زي ما هي.</p>
+                <p>
+                    {heroLive.name
+                        ? `الحقول مليانة بالنص اللي ظاهر على المتجر دلوقتي من «${heroLive.name}». لو غيّرت حقل، النص اللي تكتبه هو اللي يظهر.`
+                        : 'النص اللي فوق أول صورة في الصفحة الرئيسية.'}
+                </p>
                 <div className="rk-adm-grid">
                     <label>
                         <span>السطر الصغير</span>
-                        <input value={content.hero.kicker} onChange={(e) => setContent({ ...content, hero: { ...content.hero, kicker: e.target.value } })} />
+                        <input value={content.hero.kicker || heroLive.kicker} onChange={(e) => setContent({ ...content, hero: { ...content.hero, kicker: e.target.value } })} />
                     </label>
                     <label>
                         <span>العنوان</span>
-                        <input value={content.hero.title} onChange={(e) => setContent({ ...content, hero: { ...content.hero, title: e.target.value } })} />
+                        <input value={content.hero.title || heroLive.title} onChange={(e) => setContent({ ...content, hero: { ...content.hero, title: e.target.value } })} />
                     </label>
                     <label className="rk-adm-wide">
                         <span>الوصف</span>
-                        <input value={content.hero.sub} onChange={(e) => setContent({ ...content, hero: { ...content.hero, sub: e.target.value } })} />
+                        <input value={content.hero.sub || heroLive.sub} onChange={(e) => setContent({ ...content, hero: { ...content.hero, sub: e.target.value } })} />
                     </label>
                     <label>
                         <span>نص الزرار</span>
-                        <input value={content.hero.cta} onChange={(e) => setContent({ ...content, hero: { ...content.hero, cta: e.target.value } })} />
+                        <input value={content.hero.cta} placeholder="اشتري" onChange={(e) => setContent({ ...content, hero: { ...content.hero, cta: e.target.value } })} />
                     </label>
                     <label>
                         <span>الزرار يفتح</span>
@@ -1291,13 +1305,14 @@ function ContentTab({
                     <input type="checkbox" checked={content.seasonal.on} onChange={(e) => setContent({ ...content, seasonal: { ...content.seasonal, on: e.target.checked } })} />
                     <span>القسم ظاهر في الصفحة</span>
                 </label>
+                {!content.seasonal.on && <p className="rk-adm-note">القسم مقفول دلوقتي، فمفيش نص منه ظاهر على المتجر. أول ما تشغّله، اللي تكتبه هنا هو اللي يظهر.</p>}
                 <label>
                     <span>العنوان</span>
-                    <input value={content.seasonal.title} onChange={(e) => setContent({ ...content, seasonal: { ...content.seasonal, title: e.target.value } })} />
+                    <input value={content.seasonal.title} placeholder="هدايا الشتاء" onChange={(e) => setContent({ ...content, seasonal: { ...content.seasonal, title: e.target.value } })} />
                 </label>
                 <label>
                     <span>كلام القسم</span>
-                    <textarea rows={2} value={content.seasonal.body} onChange={(e) => setContent({ ...content, seasonal: { ...content.seasonal, body: e.target.value } })} />
+                    <textarea rows={2} value={content.seasonal.body} placeholder="مختارات الشتاء، متغلفة وجاهزة تتحط تحت الشجرة" onChange={(e) => setContent({ ...content, seasonal: { ...content.seasonal, body: e.target.value } })} />
                 </label>
                 <Picker ids={content.seasonal.ids || []} names={names} onChange={(ids) => setContent({ ...content, seasonal: { ...content.seasonal, ids } })} />
 
