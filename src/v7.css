@@ -94,7 +94,6 @@
     letter-spacing: 0;
     white-space: nowrap;
     pointer-events: none;
-    will-change: transform;
     text-shadow: 0 1px 0 rgb(255 255 255 / 0.06);
 }
 
@@ -113,7 +112,6 @@
         color-mix(in srgb, var(--pool, #120107) 26%, transparent) 68%,
         transparent 88%
     );
-    will-change: transform, opacity;
 }
 .rk-h2-pool::after {
     content: '';
@@ -131,6 +129,10 @@
     z-index: 4;
     display: flex;
     justify-content: center;
+}
+/* طبقات GPU للسلايد الظاهر بس */
+.rk-h2-slide.is-live .rk-h2-word,
+.rk-h2-slide.is-live .rk-h2-prod {
     will-change: transform;
 }
 .rk-h2-prod img {
@@ -143,6 +145,10 @@
 }
 .rk-h2-float {
     width: 100%;
+    /* الطفو على السلايد الظاهر بس؛ الباقي واقف تمامًا */
+    animation: none;
+}
+.rk-h2-slide.is-live .rk-h2-float {
     animation: rk-float 6s ease-in-out infinite;
 }
 .rk-h2-tilt {
@@ -155,8 +161,7 @@
     width: 46%;
     height: 18px;
     margin-inline-start: -23%;
-    background: radial-gradient(50% 50% at 50% 50%, rgb(0 0 0 / 0.55), transparent 72%);
-    filter: blur(7px);
+    background: radial-gradient(50% 50% at 50% 50%, rgb(0 0 0 / 0.5), rgb(0 0 0 / 0.18) 46%, transparent 78%);
 }
 
 /* copy block */

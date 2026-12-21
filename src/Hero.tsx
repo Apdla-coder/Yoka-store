@@ -27,6 +27,9 @@ export function Hero({ slides, copy }: { slides: HeroSlide[]; copy?: Partial<Her
     const N = slides.length;
     const [index, setIndex] = useState(0);
     const [boot, setBoot] = useState(true);
+    /* صور السلايدات بتتحمّل واحدة واحدة: الظاهر واللي بعده بس، والباقي لما
+       نقرب منه. مش أربع صور مع أول فتح. */
+    const [ready, setReady] = useState<number[]>(N > 0 ? [0, 1] : []);
 
     const root = useRef<HTMLDivElement | null>(null);
     const track = useRef<HTMLDivElement | null>(null);
@@ -93,28 +96,35 @@ export function Hero({ slides, copy }: { slides: HeroSlide[]; copy?: Partial<Her
 
 
 
+    /* الرسم أثناء السحب: التراك بيتحرك، والخلفية بتتقاطع بين السلايد الحالي
+       واللي جنبه بس. السلايدات البعيدة مش بتتلمس أصلًا. */
+    const lastAnim = useRef<boolean | null>(null);
     const paint = (dx: number, anim: boolean) => {
         const st = s.current;
         const el = track.current;
         if (!el) return;
         const w = st.w || 1;
         const ease = 'transform 0.62s cubic-bezier(0.2, 0.86, 0.14, 1)';
-        el.style.transition = anim ? ease : 'none';
+        const changed = lastAnim.current !== anim;
+        if (changed) {
+            lastAnim.current = anim;
+            el.style.transition = anim ? ease : 'none';
+        }
         el.style.transform = `translate3d(${-st.index * w + dx}px, 0, 0)`;
         const progress = st.index - dx / w;
-        for (let i = 0; i < N; i++) {
+        for (let i = st.index - 1; i <= st.index + 1; i++) {
+            if (i < 0 || i >= N) continue;
             const f = fields.current[i];
             const p = prods.current[i];
             const wd = words.current[i];
             if (f) f.style.opacity = String(Math.max(0, 1 - Math.abs(progress - i)));
             if (p) {
-                p.style.transition = anim ? ease : 'none';
-                const rot = i === st.index ? 0 : (dx / w) * 9;
-                p.style.transform = `translate3d(${dx * 0.35}px, 0, 0) rotate(${rot.toFixed(2)}deg)`;
+                if (changed) p.style.transition = anim ? ease : 'none';
+                p.style.transform = anim && dx === 0 ? '' : `translate3d(${dx * 0.35}px, 0, 0)`;
             }
             if (wd) {
-                wd.style.transition = anim ? ease : 'none';
-                wd.style.transform = `translate3d(${dx * 0.15}px, 0, 0)`;
+                if (changed) wd.style.transition = anim ? ease : 'none';
+                wd.style.transform = anim && dx === 0 ? '' : `translate3d(${dx * 0.15}px, 0, 0)`;
             }
         }
     };
@@ -213,6 +223,14 @@ export function Hero({ slides, copy }: { slides: HeroSlide[]; copy?: Partial<Her
         };
     }, []);
 
+    useEffect(() => {
+        setReady((was) => {
+            const want = [index, index + 1].filter((i) => i >= 0 && i < N);
+            if (want.every((i) => was.includes(i))) return was;
+            return Array.from(new Set([...was, ...want])).sort((x, y) => x - y);
+        });
+    }, [index, N]);
+
     const active = slides[Math.min(index, N - 1)] || slides[0];
     if (!active) return null;
 
@@ -251,7 +269,7 @@ export function Hero({ slides, copy }: { slides: HeroSlide[]; copy?: Partial<Her
 
             <div className="rk-h2-track" ref={track}>
                 {slides.map((sl, i) => (
-                    <div className="rk-h2-slide" key={sl.id} aria-hidden={i !== index}>
+                    <div className={'rk-h2-slide' + (i === index ? ' is-live' : '')} key={sl.id} aria-hidden={i !== index}>
                         <div className="rk-h2-copy">
                             <span className="rk-h2-kicker">{copy?.kicker || sl.kicker}</span>
                             <h2 className="rk-h2-title">
@@ -298,7 +316,9 @@ export function Hero({ slides, copy }: { slides: HeroSlide[]; copy?: Partial<Her
                         >
                             <div className="rk-h2-float">
                                 <div className="rk-h2-tilt">
-                                    <img src={sl.render} alt={sl.alt} draggable={false} decoding="async" />
+                                    {ready.includes(i) ? (
+                                        <img src={sl.render} alt={sl.alt} draggable={false} decoding="async" loading={i === 0 ? 'eager' : 'lazy'} />
+                                    ) : null}
                                 </div>
                             </div>
                             <span className="rk-h2-shadow" aria-hidden="true" />
