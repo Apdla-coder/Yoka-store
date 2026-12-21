@@ -86,6 +86,9 @@ export function CheckoutPage() {
 
     const target = pay === 'instapay' ? content.pay.instapay.handle.trim() : pay === 'wallet' ? content.pay.wallet.number.trim() : '';
     const holder = pay === 'instapay' ? content.pay.instapay.holder.trim() : pay === 'wallet' ? content.pay.wallet.holder.trim() : '';
+    /* لينك إنستا باي: بيتفتح من الزرار بس، ومش بيتكتب للعميل في الصفحة */
+    const rawLink = pay === 'instapay' ? content.pay.instapay.link.trim() : '';
+    const payLink = /^https?:\/\//i.test(rawLink) ? rawLink : '';
 
     const rows = useMemo(
         () =>
@@ -308,6 +311,15 @@ export function CheckoutPage() {
                             <p className="rk-payhint">
                                 حوّل {money(total)} ج.م على {pay === 'instapay' ? 'العنوان' : 'الرقم'} ده، وبعدها اكتب رقم العملية تحت.
                             </p>
+                            {payLink && (
+                                <a className="rk-paygo" href={payLink} target="_blank" rel="noopener noreferrer">
+                                    افتح إنستا باي
+                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                        <path d="M7 17L17 7" />
+                                        <path d="M9 7h8v8" />
+                                    </svg>
+                                </a>
+                            )}
                             <label className={'rk-cofield' + (touched && errors.ref ? ' bad' : '')}>
                                 <span>رقم العملية</span>
                                 <input
