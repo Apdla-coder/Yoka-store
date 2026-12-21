@@ -4211,3 +4211,28 @@
 .rk-menu-links a:active {
     color: #8c2a4a;
 }
+
+/* كاركتر المستخدم في الهيرو (صورة جاهزة بخلفية شفافة) */
+.rk-h2-mascot {
+    position: absolute;
+    left: -14px;
+    bottom: -10px;
+    width: 34%;
+    max-width: 150px;
+    z-index: 2;
+    pointer-events: none;
+}
+.rk-h2-mascot img {
+    display: block;
+    width: 100%;
+    height: auto;
+    filter: drop-shadow(0 16px 22px rgb(10 2 6 / 0.45));
+}
+@media (max-width: 899px) {
+    .rk-h2-mascot {
+        width: 30%;
+        max-width: 132px;
+        left: -10px;
+        bottom: -6px;
+    }
+}
