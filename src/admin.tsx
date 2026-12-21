@@ -1439,6 +1439,30 @@ function ContentTab({
                     </div>
                 ))}
                 <label className="rk-adm-wide">
+                    <span>روابط السوشيال — سطر لكل واحد بالشكل: الاسم | الرابط</span>
+                    <textarea
+                        rows={3}
+                        dir="ltr"
+                        placeholder="Instagram | https://instagram.com/..."
+                        value={(content.texts.social || []).map((s) => `${s.t} | ${s.u}`).join('\n')}
+                        onChange={(e) =>
+                            setContent({
+                                ...content,
+                                texts: {
+                                    ...content.texts,
+                                    social: e.target.value
+                                        .split('\n')
+                                        .map((line) => {
+                                            const [t, u] = line.split('|');
+                                            return { t: (t || '').trim(), u: (u || '').trim() };
+                                        })
+                                        .filter((x) => x.t && x.u),
+                                },
+                            })
+                        }
+                    />
+                </label>
+                <label className="rk-adm-wide">
                     <span>سطر الفوتر</span>
                     <input value={content.texts.footline} onChange={(e) => setContent({ ...content, texts: { ...content.texts, footline: e.target.value } })} />
                 </label>

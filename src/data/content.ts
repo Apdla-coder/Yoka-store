@@ -12,6 +12,7 @@ export type Cat = { id: string; label: string };
 export type DocSection = { h?: string; p?: string[]; list?: string[] };
 export type Doc = { slug: string; title: string; lede: string; sections: DocSection[] };
 export type Texts = {
+    social: { t: string; u: string }[];
     trust: [string, string][];
     cards: { t: string; s: string }[];
     footline: string;
@@ -67,6 +68,7 @@ export const DEFAULTS: Content = {
     ],
     docs: DOC_DEFAULTS,
     texts: {
+        social: [],
         trust: [
             ['شحن لكل المحافظات', 'للعنوان اللي تكتبه'],
             ['الدفع عند الاستلام', 'مفيش دفع أونلاين'],
@@ -119,6 +121,9 @@ export const mergeContent = (row: Record<string, unknown>): Content => {
     if (row.texts && typeof row.texts === 'object') {
         const t = row.texts as Partial<Texts>;
         next.texts = {
+            social: Array.isArray(t.social)
+                ? (t.social as { t: string; u: string }[]).filter((x) => x && typeof x.t === 'string' && typeof x.u === 'string' && x.u.trim())
+                : DEFAULTS.texts.social,
             trust: Array.isArray(t.trust) && t.trust.length > 0 ? (t.trust as [string, string][]) : DEFAULTS.texts.trust,
             cards: Array.isArray(t.cards) && t.cards.length > 0 ? (t.cards as { t: string; s: string }[]) : DEFAULTS.texts.cards,
             footline: typeof t.footline === 'string' ? t.footline : DEFAULTS.texts.footline,

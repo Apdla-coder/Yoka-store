@@ -4039,3 +4039,17 @@
     display: grid;
     gap: 6px;
 }
+
+.rk-footsocial {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    padding: 4px 0 2px;
+}
+.rk-footsocial a {
+    font-size: 12.5px;
+    color: #f0cf87;
+    text-decoration: none;
+    border-bottom: 1px solid rgb(240 207 135 / 0.35);
+    padding-bottom: 1px;
+}
