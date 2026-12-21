@@ -1402,7 +1402,7 @@ function ProductPage({ id }: { id: string }) {
 
                 <div className="rk-pdp-copy">
                     <p className="rk-pdp-short">{p.short}</p>
-                    <p className="rk-pdp-long">{p.long}</p>
+                    {p.long && p.long !== p.short ? <p className="rk-pdp-long">{p.long}</p> : null}
                 </div>
 
                 {score ? (
