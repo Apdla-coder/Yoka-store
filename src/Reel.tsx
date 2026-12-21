@@ -595,7 +595,9 @@ export function Shop() {
                                         <Stars value={scoreMap.get(p.id)!.avg} size={11} />
                                         <i>{scoreMap.get(p.id)!.count}</i>
                                     </span>
-                                ) : null}
+                                ) : (
+                                    <span className="rk-gcard-rate is-blank" aria-hidden="true" />
+                                )}
                                 <span className="rk-gcard-price">
                                     {priceFrom(p) !== null ? 'من ' : ''}
                                     {money(priceFrom(p) ?? p.price)} <i>ج.م</i>
@@ -683,7 +685,9 @@ export function Home() {
                         <Stars value={scoreMap.get(p.id)!.avg} size={11} />
                         <i>{scoreMap.get(p.id)!.count}</i>
                     </span>
-                ) : null}
+                ) : (
+                    <span className="rk-gcard-rate is-blank" aria-hidden="true" />
+                )}
                 <span className="rk-gcard-price">
                     {priceFrom(p) !== null ? 'من ' : ''}
                     {money(priceFrom(p) ?? p.price)} <i>ج.م</i>
@@ -1279,7 +1283,9 @@ function Related({ p }: { p: ProductView }) {
                                           <Stars value={scoreMap.get(x.id)!.avg} size={11} />
                                           <i>{scoreMap.get(x.id)!.count}</i>
                                       </span>
-                                  ) : null}
+                                  ) : (
+                                      <span className="rk-gcard-rate is-blank" aria-hidden="true" />
+                                  )}
                                   <span className="rk-gcard-price">
                                       {money(x.price)} <i>ج.م</i>
                                   </span>

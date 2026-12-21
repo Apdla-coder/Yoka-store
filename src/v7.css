@@ -4866,3 +4866,10 @@
 .rk-gcard-buy:hover {
     background: #3a1b2a;
 }
+/* سطر التقييم محجوز في كل كارت عشان كل الكروت تطلع بنفس الطول */
+.rk-gcard-rate {
+    min-height: 15px;
+}
+.rk-gcard-rate.is-blank {
+    display: block;
+}
