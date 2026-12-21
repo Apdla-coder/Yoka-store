@@ -17,7 +17,7 @@ const html = readFileSync(join(DOCS, 'index.html'), 'utf8');
 const productsSrc = readFileSync('src/data/products.ts', 'utf8');
 const products = [...productsSrc.matchAll(/slug: '([a-z0-9-]+)',\s*\n\s*name: '([^']*)'/g)].map((m) => ({ slug: m[1], name: m[2] }));
 
-const pagesSrc = readFileSync('src/pages.tsx', 'utf8');
+const pagesSrc = readFileSync('src/data/docs.ts', 'utf8');
 const docs = [...pagesSrc.matchAll(/slug: '\/([a-z0-9-]+)',\s*\n\s*title: '([^']*)',\s*\n\s*lede: '([^']*)'/g)].map((m) => ({ slug: m[1], title: m[2], lede: m[3] }));
 
 const FIXED = {

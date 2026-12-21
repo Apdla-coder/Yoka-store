@@ -7,7 +7,8 @@ import { Link } from './kit';
 import { money } from './data';
 import { pdpRenders } from './data/products';
 import { clearContentCache, mergeContent } from './data/content';
-import { DEFAULTS, SECTION_LABEL, type Cat, type Content } from './data/content';
+import { DEFAULTS, SECTION_LABEL, type Cat, type Content, type Doc } from './data/content';
+import { DOC_SLUGS } from './pages';
 
 const URL = 'https://pzzurpnmcreiulrokqih.supabase.co';
 const KEY = 'sb_publishable_MeGwp37lV-gqvDCgRbz8pA_99RYl2x0';
@@ -1320,6 +1321,134 @@ function ContentTab({
                 <div className="rk-adm-actions">
                     <button type="button" className="rk-adm-primary" onClick={() => save('seasonal', content.seasonal)} disabled={busy}>
                         حفظ القسم
+                    </button>
+                </div>
+            </div>
+
+            <div className="rk-adm-card rk-adm-form">
+                <h2>صفحات المتجر</h2>
+                <p>عنوان كل صفحة ونصها. كل سطر في الفقرة بيطلع فقرة لوحده، وأي سطر يبدأ بـ «- » بيطلع نقطة في قايمة.</p>
+                {DOC_SLUGS.map((slug) => {
+                    const doc: Doc = content.docs[slug] || DEFAULTS.docs[slug];
+                    const setDoc = (next: Doc) => setContent({ ...content, docs: { ...content.docs, [slug]: next } });
+                    return (
+                        <div key={slug} className="rk-adm-doc">
+                            <h3 dir="ltr">{slug}</h3>
+                            <div className="rk-adm-grid">
+                                <label>
+                                    <span>العنوان</span>
+                                    <input value={doc.title} onChange={(e) => setDoc({ ...doc, title: e.target.value })} />
+                                </label>
+                                <label className="rk-adm-wide">
+                                    <span>السطر التحتاني</span>
+                                    <input value={doc.lede} onChange={(e) => setDoc({ ...doc, lede: e.target.value })} />
+                                </label>
+                            </div>
+                            {doc.sections.map((s, i) => {
+                                const body = [...(s.p || []), ...(s.list || []).map((x) => '- ' + x)].join('\n');
+                                return (
+                                    <div key={i} className="rk-adm-sec">
+                                        <label>
+                                            <span>عنوان فرعي {i + 1}</span>
+                                            <input
+                                                value={s.h || ''}
+                                                onChange={(e) => {
+                                                    const sections = doc.sections.map((x, j) => (j === i ? { ...x, h: e.target.value } : x));
+                                                    setDoc({ ...doc, sections });
+                                                }}
+                                            />
+                                        </label>
+                                        <label className="rk-adm-wide">
+                                            <span>النص</span>
+                                            <textarea
+                                                rows={4}
+                                                value={body}
+                                                onChange={(e) => {
+                                                    const lines = e.target.value.split('\n');
+                                                    const p = lines.filter((l) => l.trim() !== '' && !l.startsWith('- '));
+                                                    const list = lines.filter((l) => l.startsWith('- ')).map((l) => l.slice(2));
+                                                    const sections = doc.sections.map((x, j) => (j === i ? { ...x, p, list: list.length ? list : undefined } : x));
+                                                    setDoc({ ...doc, sections });
+                                                }}
+                                            />
+                                        </label>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    );
+                })}
+                <div className="rk-adm-actions">
+                    <button type="button" className="rk-adm-primary" onClick={() => save('docs', content.docs)} disabled={busy}>
+                        حفظ الصفحات
+                    </button>
+                </div>
+            </div>
+
+            <div className="rk-adm-card rk-adm-form">
+                <h2>نصوص ثابتة</h2>
+                <p>سطور الشريط اللي تحت المنتجات، وكروت آخر الصفحة، وسطر الفوتر، وشريط النسخة التجريبية.</p>
+                <h3>شريط الطمأنينة</h3>
+                {content.texts.trust.map(([t, n], i) => (
+                    <div key={i} className="rk-adm-grid">
+                        <label>
+                            <span>السطر {i + 1}</span>
+                            <input
+                                value={t}
+                                onChange={(e) => {
+                                    const trust = content.texts.trust.map((x, j) => (j === i ? ([e.target.value, x[1]] as [string, string]) : x));
+                                    setContent({ ...content, texts: { ...content.texts, trust } });
+                                }}
+                            />
+                        </label>
+                        <label>
+                            <span>الوصف</span>
+                            <input
+                                value={n}
+                                onChange={(e) => {
+                                    const trust = content.texts.trust.map((x, j) => (j === i ? ([x[0], e.target.value] as [string, string]) : x));
+                                    setContent({ ...content, texts: { ...content.texts, trust } });
+                                }}
+                            />
+                        </label>
+                    </div>
+                ))}
+                <h3>كروت قبل الشراء</h3>
+                {content.texts.cards.map((c, i) => (
+                    <div key={i} className="rk-adm-grid">
+                        <label>
+                            <span>العنوان</span>
+                            <input
+                                value={c.t}
+                                onChange={(e) => {
+                                    const cards = content.texts.cards.map((x, j) => (j === i ? { ...x, t: e.target.value } : x));
+                                    setContent({ ...content, texts: { ...content.texts, cards } });
+                                }}
+                            />
+                        </label>
+                        <label>
+                            <span>السطر</span>
+                            <input
+                                value={c.s}
+                                onChange={(e) => {
+                                    const cards = content.texts.cards.map((x, j) => (j === i ? { ...x, s: e.target.value } : x));
+                                    setContent({ ...content, texts: { ...content.texts, cards } });
+                                }}
+                            />
+                        </label>
+                    </div>
+                ))}
+                <label className="rk-adm-wide">
+                    <span>سطر الفوتر</span>
+                    <input value={content.texts.footline} onChange={(e) => setContent({ ...content, texts: { ...content.texts, footline: e.target.value } })} />
+                </label>
+                <label className="rk-adm-wide">
+                    <span>شريط النسخة التجريبية</span>
+                    <input value={content.texts.demo} onChange={(e) => setContent({ ...content, texts: { ...content.texts, demo: e.target.value } })} />
+                </label>
+                <div className="rk-adm-actions">
+                    <button type="button" className="rk-adm-primary" onClick={() => save('texts', content.texts)} disabled={busy}>
+                        حفظ النصوص
                     </button>
                 </div>
             </div>

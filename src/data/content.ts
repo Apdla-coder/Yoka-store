@@ -1,3 +1,4 @@
+import { DOC_DEFAULTS } from './docs';
 /* محتوى الصفحات: صف واحد لكل قسم في جدول site_content، والمتجر بيقراه وقت
    التحميل. كل قسم ليه افتراضي هنا، فلو الصف مش موجود أو القراءة فشلت المتجر
    بيرجع للشكل اللي هو عليه دلوقتي. */
@@ -8,6 +9,14 @@ const URL = 'https://pzzurpnmcreiulrokqih.supabase.co';
 const KEY = 'sb_publishable_MeGwp37lV-gqvDCgRbz8pA_99RYl2x0';
 
 export type Cat = { id: string; label: string };
+export type DocSection = { h?: string; p?: string[]; list?: string[] };
+export type Doc = { slug: string; title: string; lede: string; sections: DocSection[] };
+export type Texts = {
+    trust: [string, string][];
+    cards: { t: string; s: string }[];
+    footline: string;
+    demo: string;
+};
 export type HeroCopy = { kicker: string; title: string; sub: string; cta: string; href: string; ids: string[] };
 export type OfferItem = { id: string; note: string };
 export type Seasonal = {
@@ -26,6 +35,8 @@ export type Seasonal = {
 
 export type Content = {
     cats: Cat[];
+    docs: Record<string, Doc>;
+    texts: Texts;
     hero: HeroCopy;
     order: string[];
     hidden: string[];
@@ -54,6 +65,22 @@ export const DEFAULTS: Content = {
         { id: 'skincare', label: 'سكين كير' },
         { id: 'perfume', label: 'عطور' },
     ],
+    docs: DOC_DEFAULTS,
+    texts: {
+        trust: [
+            ['شحن لكل المحافظات', 'للعنوان اللي تكتبه'],
+            ['الدفع عند الاستلام', 'مفيش دفع أونلاين'],
+            ['منتجات مختارة', 'بأسعار مكتوبة'],
+            ['استبدال لو فيه مشكلة', 'كلّمنا عليه'],
+        ],
+        cards: [
+            { t: 'من نحن؟', s: 'مستحضرات تجميل مختارة بعناية.' },
+            { t: 'الشحن والتوصيل', s: 'بنشحن لكل المحافظات، والدفع عند الاستلام.' },
+            { t: 'الأسئلة الشائعة', s: 'الدفع، الاستبدال، وكل حاجة بتتسأل قبل الشراء.' },
+        ],
+        footline: 'مستحضرات تجميل مختارة، بأسعار مكتوبة وشحن واضح.',
+        demo: 'نسخة تجريبية · المنتجات والأسعار والتفاصيل هنا مؤقتة',
+    },
     hero: { kicker: '', title: '', sub: '', cta: '', href: '', ids: [] },
     order: ['hero', 'cats', 'consult', 'offers', 'essentials', 'editorial', 'bestsellers', 'seasonal', 'sealband', 'trust', 'cards'],
     hidden: [],
@@ -64,6 +91,40 @@ export const DEFAULTS: Content = {
 
 export const mergeContent = (row: Record<string, unknown>): Content => {
     const next: Content = { ...DEFAULTS };
+    if (row.docs && typeof row.docs === 'object') {
+        const incoming = row.docs as Record<string, unknown>;
+        const nextDocs: Record<string, Doc> = { ...DEFAULTS.docs };
+        Object.keys(DEFAULTS.docs).forEach((slug) => {
+            const d = incoming[slug];
+            if (!d || typeof d !== 'object') return;
+            const doc = d as Partial<Doc>;
+            nextDocs[slug] = {
+                slug,
+                title: typeof doc.title === 'string' && doc.title.trim() ? doc.title : DEFAULTS.docs[slug].title,
+                lede: typeof doc.lede === 'string' ? doc.lede : DEFAULTS.docs[slug].lede,
+                sections: Array.isArray(doc.sections)
+                    ? doc.sections
+                          .map((s) => (s && typeof s === 'object' ? (s as DocSection) : null))
+                          .filter((s): s is DocSection => Boolean(s))
+                          .map((s) => ({
+                              h: typeof s.h === 'string' ? s.h : undefined,
+                              p: Array.isArray(s.p) ? s.p.filter((x) => typeof x === 'string') : undefined,
+                              list: Array.isArray(s.list) ? s.list.filter((x) => typeof x === 'string') : undefined,
+                          }))
+                    : DEFAULTS.docs[slug].sections,
+            };
+        });
+        next.docs = nextDocs;
+    }
+    if (row.texts && typeof row.texts === 'object') {
+        const t = row.texts as Partial<Texts>;
+        next.texts = {
+            trust: Array.isArray(t.trust) && t.trust.length > 0 ? (t.trust as [string, string][]) : DEFAULTS.texts.trust,
+            cards: Array.isArray(t.cards) && t.cards.length > 0 ? (t.cards as { t: string; s: string }[]) : DEFAULTS.texts.cards,
+            footline: typeof t.footline === 'string' ? t.footline : DEFAULTS.texts.footline,
+            demo: typeof t.demo === 'string' ? t.demo : DEFAULTS.texts.demo,
+        };
+    }
     if (Array.isArray(row.cats)) {
         const list = (row.cats as unknown[])
             .map((c) => (c && typeof c === 'object' ? (c as Cat) : null))

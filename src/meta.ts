@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { DOCS } from './pages';
+import { DEFAULTS, type Doc } from './data/content';
 
 /* One place that keeps the browser tab, the search snippet and the share card
    in step with the route. Arabic everywhere, the demo nature stated once. */
@@ -7,7 +7,7 @@ import { DOCS } from './pages';
 const SITE = 'YOKA STORE';
 const BASE = 'https://apdla-coder.github.io/Yoka-store';
 
-type Extra = { productName?: string };
+type Extra = { productName?: string; doc?: Doc };
 
 const FIXED: Record<string, { t: string; d: string }> = {
     '/': { t: 'YOKA STORE — مستحضرات تجميل مختارة', d: 'متجر يوكا ستور: سبع منتجات مختارة للبشرة والشعر، بأسعار مكتوبة وشحن لكل المحافظات. واجهة تجريبية.' },
@@ -31,7 +31,7 @@ function setMeta(attr: 'name' | 'property', key: string, content: string) {
 
 export function useMeta(path: string, extra: Extra = {}) {
     useEffect(() => {
-        const doc = DOCS.find((d) => d.slug === path);
+        const doc = extra.doc || DEFAULTS.docs[path];
         const fixed = FIXED[path];
         let title = SITE;
         let desc = 'واجهة تجريبية لمتجر YOKA STORE.';
@@ -65,5 +65,5 @@ export function useMeta(path: string, extra: Extra = {}) {
         setMeta('name', 'twitter:title', title);
         setMeta('name', 'twitter:description', desc);
         setMeta('name', 'twitter:image', BASE + '/og.png');
-    }, [path, extra.productName]);
+    }, [path, extra.productName, extra.doc]);
 }

@@ -5,7 +5,7 @@ import { Hero, type HeroSlide } from './Hero';
 import { useReveal } from './useReveal';
 import { useCart } from './cart';
 import { CheckoutPage } from './checkout';
-import { StorePage, DOCS } from './pages';
+import { StorePage, DOC_SLUGS } from './pages';
 import { Footer } from './footer';
 import { useWishlist, HeartIcon } from './wishlist';
 import { useMeta } from './meta';
@@ -135,12 +135,7 @@ function slidesFrom(featured: ReturnType<typeof useCatalogue>['featured']): Hero
     }));
 }
 
-const TRUST = [
-    ['شحن لكل المحافظات', 'للعنوان اللي تكتبه'],
-    ['الدفع عند الاستلام', 'مفيش دفع أونلاين'],
-    ['منتجات مختارة', 'بأسعار مكتوبة'],
-    ['استبدال لو فيه مشكلة', 'كلّمنا عليه'],
-];
+
 
 function Essentials({ slides }: { slides: HeroSlide[] }) {
     return (
@@ -222,7 +217,7 @@ export function Shop() {
 
     return (
         <>
-            <div className="rk-note">نسخة تجريبية · المنتجات والأسعار والتفاصيل هنا مؤقتة</div>
+            <DemoNote />
             <Head />
 
             <section className="rk-shop">
@@ -328,20 +323,7 @@ export function Shop() {
                 </div>
             </section>
 
-            <section className="rk-hcards" aria-label="قبل ما تشتري">
-                <Link to="/about" className="rk-hcard">
-                    <b>من نحن؟</b>
-                    <span>مستحضرات تجميل مختارة بعناية.</span>
-                </Link>
-                <Link to="/shipping" className="rk-hcard">
-                    <b>الشحن والتوصيل</b>
-                    <span>بنشحن لكل المحافظات، والدفع عند الاستلام.</span>
-                </Link>
-                <Link to="/faq" className="rk-hcard">
-                    <b>الأسئلة الشائعة</b>
-                    <span>الدفع، الاستبدال، وكل حاجة بتتسأل قبل الشراء.</span>
-                </Link>
-            </section>
+            <HCards />
 
         </>
     );
@@ -496,38 +478,20 @@ export function Home() {
             </section>
         ),
         trust: (
-            <ul className="rk-trust">
-                {TRUST.map(([t, n]) => (
-                    <li key={t}>
-                        <b>{t}</b>
-                        <i>{n}</i>
-                    </li>
-                ))}
-            </ul>
+            <TrustRow />
         ),
         cards: (
-            <section className="rk-hcards" aria-label="قبل ما تشتري">
-                <Link to="/about" className="rk-hcard">
-                    <b>من نحن؟</b>
-                    <span>مستحضرات تجميل مختارة بعناية.</span>
-                </Link>
-                <Link to="/shipping" className="rk-hcard">
-                    <b>الشحن والتوصيل</b>
-                    <span>بنشحن لكل المحافظات، والدفع عند الاستلام.</span>
-                </Link>
-                <Link to="/faq" className="rk-hcard">
-                    <b>الأسئلة الشائعة</b>
-                    <span>الدفع، الاستبدال، وكل حاجة بتتسأل قبل الشراء.</span>
-                </Link>
-            </section>
+            <HCards />
         ),
     };
 
+    const trust = content.texts.trust;
+    const cards = content.texts.cards;
     const visible = content.order.filter((k) => !content.hidden.includes(k));
 
     return (
         <div className="rk-home">
-            <div className="rk-note">نسخة تجريبية · المنتجات والأسعار والتفاصيل هنا مؤقتة</div>
+            <DemoNote />
             <Head />
             {visible.map((k) => (
                 <React.Fragment key={k}>{blocks[k] ?? null}</React.Fragment>
@@ -776,7 +740,7 @@ function WishlistPage() {
 
     return (
         <>
-            <div className="rk-note">نسخة تجريبية · المنتجات والأسعار والتفاصيل هنا مؤقتة</div>
+            <DemoNote />
             <Head />
             <section className="rk-wish" dir="rtl">
                 <div className="rk-wish-head">
@@ -834,7 +798,7 @@ function WishlistPage() {
 function NotFound() {
     return (
         <>
-            <div className="rk-note">نسخة تجريبية · المنتجات والأسعار والتفاصيل هنا مؤقتة</div>
+            <DemoNote />
             <Head />
             <section className="rk-nf" dir="rtl">
                 <p className="rk-nf-code">404</p>
@@ -942,7 +906,7 @@ function ProductPage({ id }: { id: string }) {
     if (!p) {
         return (
             <>
-                <div className="rk-note">نسخة تجريبية · المنتجات والأسعار والتفاصيل هنا مؤقتة</div>
+                <DemoNote />
                 <Head />
                 <p className="rk-pg-loading">{loading ? 'بنحمّل المنتج…' : 'المنتج مش موجود.'}</p>
             </>
@@ -951,7 +915,7 @@ function ProductPage({ id }: { id: string }) {
 
     return (
         <>
-            <div className="rk-note">نسخة تجريبية · المنتجات والأسعار والتفاصيل هنا مؤقتة</div>
+            <DemoNote />
             <Head />
             <section
                 className="rk-pdp"
@@ -1116,20 +1080,7 @@ function ProductPage({ id }: { id: string }) {
                 </div>
             </section>
 
-            <section className="rk-hcards" aria-label="قبل ما تشتري">
-                <Link to="/about" className="rk-hcard">
-                    <b>من نحن؟</b>
-                    <span>مستحضرات تجميل مختارة بعناية.</span>
-                </Link>
-                <Link to="/shipping" className="rk-hcard">
-                    <b>الشحن والتوصيل</b>
-                    <span>بنشحن لكل المحافظات، والدفع عند الاستلام.</span>
-                </Link>
-                <Link to="/faq" className="rk-hcard">
-                    <b>الأسئلة الشائعة</b>
-                    <span>الدفع، الاستبدال، وكل حاجة بتتسأل قبل الشراء.</span>
-                </Link>
-            </section>
+            <HCards />
 
         </>
     );
@@ -1517,6 +1468,42 @@ function ConsultPage() {
     );
 }
 
+/* نصوص المتجر الثابتة بتيجي من المحتوى، عشان تتعدل من اللوحة مش من الكود */
+function TrustRow() {
+    const { texts } = useContent();
+    return (
+        <ul className="rk-trust">
+            {texts.trust.map(([t, n], i) => (
+                <li key={i}>
+                    <b>{t}</b>
+                    <i>{n}</i>
+                </li>
+            ))}
+        </ul>
+    );
+}
+
+const CARD_LINKS = ['/about', '/shipping', '/faq'];
+
+function HCards() {
+    const { texts } = useContent();
+    return (
+        <section className="rk-hcards" aria-label="قبل ما تشتري">
+            {texts.cards.slice(0, 3).map((c, i) => (
+                <Link key={i} to={CARD_LINKS[i] || '/about'} className="rk-hcard">
+                    <b>{c.t}</b>
+                    <span>{c.s}</span>
+                </Link>
+            ))}
+        </section>
+    );
+}
+
+function DemoNote({ text }: { text?: string }) {
+    const { texts } = useContent();
+    return <div className="rk-note">{text || texts.demo}</div>;
+}
+
 /* ---------- routing ---------- */
 
 export function View() {
@@ -1535,7 +1522,8 @@ export function View() {
 
     const productMatch = /^\/product\/([^/?#]+)/.exec(path);
     const productName = productMatch ? allProducts.find((x) => x.id === productMatch[1])?.name : undefined;
-    useMeta(path, { productName });
+    const content = useContent();
+    useMeta(path, { productName, doc: content.docs[path] });
 
     let page: React.ReactNode = <Home />;
     if (path === '/' || path === '') page = <Home />;
@@ -1550,7 +1538,7 @@ export function View() {
     );
     else if (path === '/shop') page = <Shop />;
     else if (path === '/checkout') page = <CheckoutPage />;
-    else if (DOCS.some((d) => d.slug === path)) page = <StorePage slug={path} />;
+    else if (DOC_SLUGS.includes(path)) page = <StorePage slug={path} />;
     else {
         const m = /^\/product\/([^/?#]+)/.exec(path);
         if (m) page = <ProductPage id={m[1]} />;
