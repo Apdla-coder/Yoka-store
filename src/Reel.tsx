@@ -85,6 +85,101 @@ function Tile({ src, alt, className }: { src: string; alt: string; className?: s
     );
 }
 
+/* كارت المنتج: لو المنتج ليه فيديو، بيتشغّل مكتوم ولف لما الكارت يبان في
+   الشاشة (موبايل) أو يتعمله هوفر (ديسكتوب). مش بيتحمّل قبل كده خالص،
+   وأقصى فيديوهين شغالين في نفس الوقت. لو الفيديو ما اشتغلش، الصورة هي اللي
+   ظاهرة زي العادي. */
+const MAX_CARD_VIDEOS = 2;
+const liveVideos = new Set<HTMLVideoElement>();
+
+function CardMedia({ p }: { p: ProductView }) {
+    const clip = (p.media || []).find((m) => m.t === 'video');
+    const host = useRef<HTMLSpanElement | null>(null);
+    const vid = useRef<HTMLVideoElement | null>(null);
+    const hover = useRef(false);
+    const sync = useRef<() => void>(() => {});
+    const [on, setOn] = useState(false);
+
+    useEffect(() => {
+        const el = vid.current;
+        if (!clip || !el || !host.current) return;
+        const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+        let visible = false;
+
+        const stop = () => {
+            el.pause();
+            liveVideos.delete(el);
+            setOn(false);
+        };
+        const start = () => {
+            if (!el.getAttribute('src')) el.setAttribute('src', clip.url);
+            if (!liveVideos.has(el) && liveVideos.size >= MAX_CARD_VIDEOS) {
+                const first = liveVideos.values().next().value as HTMLVideoElement | undefined;
+                if (first) {
+                    first.pause();
+                    liveVideos.delete(first);
+                }
+            }
+            liveVideos.add(el);
+            const run = el.play();
+            if (run && run.catch) run.catch(() => setOn(false));
+            setOn(true);
+        };
+        const tick = () => {
+            const want = visible && (canHover ? hover.current : true);
+            if (want) start();
+            else stop();
+        };
+        sync.current = tick;
+
+        const io = new IntersectionObserver(
+            (entries) => {
+                entries.forEach((e) => {
+                    visible = e.isIntersecting && e.intersectionRatio >= 0.55;
+                });
+                tick();
+            },
+            { threshold: [0, 0.55, 1] },
+        );
+        io.observe(host.current);
+        return () => {
+            io.disconnect();
+            stop();
+        };
+    }, [clip]);
+
+    return (
+        <span
+            className="rk-gcard-img"
+            ref={host}
+            onMouseEnter={() => {
+                hover.current = true;
+                sync.current();
+            }}
+            onMouseLeave={() => {
+                hover.current = false;
+                sync.current();
+            }}
+        >
+            <Tile src={p.render || p.photo} alt={p.alt} />
+            {clip ? (
+                <video
+                    ref={vid}
+                    className={'rk-gcard-vid' + (on ? ' is-on' : '')}
+                    poster={clip.poster}
+                    muted
+                    loop
+                    playsInline
+                    preload="none"
+                    disablePictureInPicture
+                    aria-hidden="true"
+                    tabIndex={-1}
+                />
+            ) : null}
+        </span>
+    );
+}
+
 /* منيو التوجل: بيتفتح من الشمال، فيه المتجر والفئات والصفحات */
 function Head() {
     const { count } = useCart();
@@ -399,9 +494,7 @@ export function Shop() {
                                 } as React.CSSProperties
                             }
                         >
-                            <span className="rk-gcard-img">
-                                <Tile src={p.render || p.photo} alt={p.alt} />
-                            </span>
+                            <CardMedia p={p} />
                             <span className="rk-gcard-foot">
                                 <span className="rk-gcard-name">{p.name}</span>
                                 <span className="rk-gcard-price">
@@ -466,9 +559,7 @@ export function Home() {
                 } as React.CSSProperties
             }
         >
-            <span className="rk-gcard-img">
-                <Tile src={p.render || p.photo} alt={p.alt} />
-            </span>
+            <CardMedia p={p} />
             <span className="rk-gcard-foot">
                 <span className="rk-gcard-name">{p.name}</span>
                 <span className="rk-gcard-price">
