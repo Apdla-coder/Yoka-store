@@ -5,9 +5,9 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from './kit';
 import { money } from './data';
-import { categories, pdpRenders } from './data/products';
+import { pdpRenders } from './data/products';
 import { clearContentCache, mergeContent } from './data/content';
-import { DEFAULTS, SECTION_LABEL, type Content } from './data/content';
+import { DEFAULTS, SECTION_LABEL, type Cat, type Content } from './data/content';
 
 const URL = 'https://pzzurpnmcreiulrokqih.supabase.co';
 const KEY = 'sb_publishable_MeGwp37lV-gqvDCgRbz8pA_99RYl2x0';
@@ -191,7 +191,8 @@ class TabBoundary extends React.Component<{ children: React.ReactNode }, { err: 
 
 export function AdminPage() {
     const [session, setSession] = useState<Session | null>(() => readSession());
-    const [tab, setTab] = useState<'products' | 'orders' | 'content'>('products');
+    const [tab, setTab] = useState<'products' | 'orders' | 'content' | 'cats'>('products');
+    const [cats, setCats] = useState<Cat[]>(DEFAULTS.cats);
     const [rows, setRows] = useState<Row[]>([]);
     const [orders, setOrders] = useState<OrderRow[]>([]);
     const [items, setItems] = useState<ItemRow[]>([]);
@@ -230,11 +231,26 @@ export function AdminPage() {
         }
     }, [api, session]);
 
+    const loadCats = useCallback(async () => {
+        if (!session) return;
+        const res = await api('/rest/v1/site_content?select=key,value&key=eq.cats');
+        const rows2 = (await res.json()) as { key: string; value: unknown }[];
+        const v = rows2[0]?.value;
+        if (Array.isArray(v)) {
+            const list = (v as unknown[])
+                .map((c) => (c && typeof c === 'object' ? (c as Cat) : null))
+                .filter((c): c is Cat => Boolean(c && typeof c.id === 'string' && typeof c.label === 'string'));
+            if (list.length > 0) setCats(list);
+        }
+    }, [api, session]);
+
     useEffect(() => {
         if (!session) return;
         setErr(null);
-        (tab === 'products' ? loadProducts() : loadOrders()).catch((e: Error) => setErr(e.message));
-    }, [session, tab, loadProducts, loadOrders]);
+        /* الفئات محتاجة المنتجات عشان تعرف كل فئة فيها كام منتج */
+        (tab === 'orders' ? loadOrders() : loadProducts()).catch((e: Error) => setErr(e.message));
+        if (tab === 'cats') loadCats().catch((e: Error) => setErr(e.message));
+    }, [session, tab, loadProducts, loadOrders, loadCats]);
 
     const login = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -300,6 +316,9 @@ export function AdminPage() {
                 <button type="button" data-on={tab === 'products' ? '1' : '0'} onClick={() => setTab('products')}>
                     المنتجات
                 </button>
+                <button type="button" data-on={tab === 'cats' ? '1' : '0'} onClick={() => setTab('cats')}>
+                    الفئات
+                </button>
                 <button type="button" data-on={tab === 'orders' ? '1' : '0'} onClick={() => setTab('orders')}>
                     الأوردرات
                 </button>
@@ -322,8 +341,10 @@ export function AdminPage() {
             <TabBoundary key={tab}>
             {tab === 'content' ? (
                 <ContentTab api={api} setNote={setNote} setErr={setErr} />
+            ) : tab === 'cats' ? (
+                <CategoriesTab cats={cats} rows={rows} api={api} onSaved={setCats} setNote={setNote} setErr={setErr} />
             ) : tab === 'products' ? (
-                <ProductsTab rows={rows} api={api} reload={loadProducts} setNote={setNote} setErr={setErr} />
+                <ProductsTab rows={rows} cats={cats} api={api} reload={loadProducts} setNote={setNote} setErr={setErr} />
             ) : (
                 <OrdersTab
                     orders={orders}
@@ -347,12 +368,14 @@ type Editor = Partial<Row> & { id: string };
 
 function ProductsTab({
     rows,
+    cats,
     api,
     reload,
     setNote,
     setErr,
 }: {
     rows: Row[];
+    cats: Cat[];
     api: (path: string, init?: RequestInit) => Promise<Response>;
     reload: () => Promise<void>;
     setNote: (s: string | null) => void;
@@ -360,9 +383,16 @@ function ProductsTab({
 }) {
     const [edit, setEdit] = useState<Editor | null>(null);
     const [busy, setBusy] = useState(false);
+    const [q, setQ] = useState('');
     const file = useRef<HTMLInputElement | null>(null);
 
-    const blank = (): Editor => ({ id: '', name: '', category: 'skincare', price: 0, description: '', image: '', stock: 0, sort: rows.length + 1, active: true });
+    const blank = (): Editor => ({ id: '', name: '', category: cats[0]?.id || 'skincare', price: 0, description: '', image: '', stock: 0, sort: rows.length + 1, active: true });
+
+    const shown = useMemo(() => {
+        const needle = q.trim().toLowerCase();
+        if (!needle) return rows;
+        return rows.filter((r) => (r.name + ' ' + r.id + ' ' + (cats.find((c) => c.id === r.category)?.label || '')).toLowerCase().includes(needle));
+    }, [rows, q, cats]);
 
     const save = async () => {
         if (!edit) return;
@@ -425,6 +455,26 @@ function ProductsTab({
         }
     };
 
+    const toggleActive = async (r: Row) => {
+        setErr(null);
+        setBusy(true);
+        try {
+            const res = await api(`/rest/v1/products?id=eq.${encodeURIComponent(r.id)}&select=id,active`, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json', Prefer: 'return=representation' },
+                body: JSON.stringify({ active: !r.active }),
+            });
+            const wrote = (await res.json()) as { id: string; active: boolean }[];
+            if (!Array.isArray(wrote) || wrote.length === 0) throw new Error('ماوصلش للسيرفر. جرّب تاني.');
+            await reload();
+            setNote(r.active ? 'المنتج اتخبى من المتجر' : 'المنتج رجع ظاهر');
+        } catch (e) {
+            setErr((e as Error).message);
+        } finally {
+            setBusy(false);
+        }
+    };
+
     const remove = async (id: string) => {
         setErr(null);
         setBusy(true);
@@ -442,7 +492,15 @@ function ProductsTab({
     return (
         <section className="rk-adm-pane">
             <div className="rk-adm-bar">
-                <span>{rows.length} منتج</span>
+                <span>{shown.length} من {rows.length} منتجات</span>
+                <input
+                    className="rk-adm-search"
+                    type="search"
+                    value={q}
+                    onChange={(e) => setQ(e.target.value)}
+                    placeholder="دوّر بالاسم أو الـID…"
+                    aria-label="ابحث في المنتجات"
+                />
                 <button type="button" className="rk-adm-primary" onClick={() => setEdit(blank())}>
                     + منتج جديد
                 </button>
@@ -471,7 +529,7 @@ function ProductsTab({
                         <label>
                             <span>الصنف</span>
                             <select value={edit.category || 'skincare'} onChange={(e) => setEdit({ ...edit, category: e.target.value })}>
-                                {categories.map((c) => (
+                                {cats.map((c) => (
                                     <option key={c.id} value={c.id}>
                                         {c.label}
                                     </option>
@@ -550,13 +608,13 @@ function ProductsTab({
             )}
 
             <div className="rk-adm-list">
-                {rows.map((r) => (
+                {shown.map((r) => (
                     <article className="rk-adm-row" key={r.id} data-hidden={r.active ? '0' : '1'}>
                         <div className="rk-adm-thumb">{r.image || pdpRenders[r.id] ? <img src={r.image || pdpRenders[r.id]} alt={r.name} loading="lazy" /> : <span>—</span>}</div>
                         <div className="rk-adm-rowmain">
                             <b>{r.name}</b>
                             <span>
-                                {money(r.price)} ج.م · مخزون {r.stock} · {categories.find((c) => c.id === r.category)?.label || r.category}
+                                {money(r.price)} ج.م · مخزون {r.stock} · {cats.find((c) => c.id === r.category)?.label || r.category}
                                 {r.active ? '' : ' · مخفي'}
                             </span>
                         </div>
@@ -564,7 +622,219 @@ function ProductsTab({
                             <button type="button" onClick={() => setEdit(r)}>
                                 تعديل
                             </button>
+                            <button type="button" onClick={() => toggleActive(r)} disabled={busy}>
+                                {r.active ? 'إخفاء' : 'إظهار'}
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() =>
+                                    setEdit({
+                                        ...r,
+                                        id: r.id + '-2',
+                                        name: r.name + ' — نسخة',
+                                        sort: rows.length + 1,
+                                        image: r.image || '',
+                                    })
+                                }
+                            >
+                                نسخة
+                            </button>
                             <button type="button" className="rk-adm-danger" onClick={() => remove(r.id)} disabled={busy}>
+                                حذف
+                            </button>
+                        </div>
+                    </article>
+                ))}
+            </div>
+        </section>
+    );
+}
+
+/* ---------- الفئات ---------- */
+
+function CategoriesTab({
+    cats,
+    rows,
+    api,
+    onSaved,
+    setNote,
+    setErr,
+}: {
+    cats: Cat[];
+    rows: Row[];
+    api: (path: string, init?: RequestInit) => Promise<Response>;
+    onSaved: (next: Cat[]) => void;
+    setNote: (s: string | null) => void;
+    setErr: (s: string | null) => void;
+}) {
+    const [list, setList] = useState<Cat[]>(cats);
+    const [busy, setBusy] = useState(false);
+    const [newId, setNewId] = useState('');
+    const [newLabel, setNewLabel] = useState('');
+    const [renaming, setRenaming] = useState<{ id: string; label: string } | null>(null);
+
+    useEffect(() => setList(cats), [cats]);
+
+    const used = (id: string) => rows.filter((r) => r.category === id).length;
+
+    const save = async (next: Cat[], msg: string) => {
+        setBusy(true);
+        setErr(null);
+        const stamp = new Date().toISOString();
+        try {
+            /* نفس نمط المحتوى: تحديث، ولو الصف مش موجود إضافة، وبعدها قراءة
+               للتأكد إن اللي اتكتب على السيرفر هو اللي إحنا شايفينه */
+            const patch = await api('/rest/v1/site_content?key=eq.cats&select=key,value', {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json', Prefer: 'return=representation' },
+                body: JSON.stringify({ value: next, updated_at: stamp }),
+            });
+            const patched = (await patch.json()) as { key: string; value: unknown }[];
+            if (patched.length === 0) {
+                await api('/rest/v1/site_content', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+                    body: JSON.stringify({ key: 'cats', value: next, updated_at: stamp }),
+                });
+            }
+            const back = await api('/rest/v1/site_content?select=key,value&key=eq.cats');
+            const got = (await back.json()) as { key: string; value: unknown }[];
+            if (!got.length || JSON.stringify(norm(got[0].value)) !== JSON.stringify(norm(next))) {
+                throw new Error('الطلب عدّى بس الفئات ما اتغيرتش على السيرفر. حدّث الصفحة وجرّب تاني.');
+            }
+            clearContentCache();
+            onSaved(next);
+            setList(next);
+            setNote(msg);
+        } catch (e) {
+            setErr((e as Error).message);
+        } finally {
+            setBusy(false);
+        }
+    };
+
+    const move = (i: number, dir: -1 | 1) => {
+        const j = i + dir;
+        if (j < 0 || j >= list.length) return;
+        const next = [...list];
+        [next[i], next[j]] = [next[j], next[i]];
+        void save(next, 'اتغيّر ترتيب الفئات');
+    };
+
+    const add = () => {
+        const id = newId.trim().toLowerCase().replace(/[^a-z0-9-]/g, '');
+        const label = newLabel.trim();
+        if (!id || !label) {
+            setErr('لازم ID بالإنجليزي واسم بالعربي');
+            return;
+        }
+        if (list.some((c) => c.id === id)) {
+            setErr('الـID ده موجود بالفعل');
+            return;
+        }
+        void save([...list, { id, label }], 'اتضافت الفئة').then(() => {
+            setNewId('');
+            setNewLabel('');
+        });
+    };
+
+    const remove = (id: string) => {
+        if (used(id) > 0) {
+            setErr(`الفئة دي فيها ${used(id)} منتج. انقلهم لفئة تانية الأول.`);
+            return;
+        }
+        void save(
+            list.filter((c) => c.id !== id),
+            'اتمسحت الفئة',
+        );
+    };
+
+    return (
+        <section className="rk-adm-pane">
+            <div className="rk-adm-bar">
+                <span>{list.length} فئة · أول ٥ هما الأساسية اللي بتظهر فوق تحت الهيرو</span>
+            </div>
+
+            <div className="rk-adm-card rk-adm-form">
+                <h2>فئة جديدة</h2>
+                <div className="rk-adm-grid">
+                    <label>
+                        <span>ID (حروف إنجليزي)</span>
+                        <input value={newId} onChange={(e) => setNewId(e.target.value)} placeholder="hair" />
+                    </label>
+                    <label>
+                        <span>الاسم اللي يظهر للعميل</span>
+                        <input value={newLabel} onChange={(e) => setNewLabel(e.target.value)} placeholder="الشعر" />
+                    </label>
+                </div>
+                <div className="rk-adm-actions">
+                    <button type="button" className="rk-adm-primary" onClick={add} disabled={busy}>
+                        إضافة
+                    </button>
+                </div>
+            </div>
+
+            <div className="rk-adm-list">
+                {list.map((c, i) => (
+                    <article className="rk-adm-row" key={c.id}>
+                        <div className="rk-adm-rowmain">
+                            <b>
+                                {i < 5 ? <span className="rk-adm-flag">أساسية</span> : null}
+                                {renaming?.id === c.id ? (
+                                    <input
+                                        className="rk-adm-search"
+                                        value={renaming.label}
+                                        autoFocus
+                                        onChange={(e) => setRenaming({ id: c.id, label: e.target.value })}
+                                        onKeyDown={(e) => {
+                                            if (e.key === 'Enter' && renaming.label.trim()) {
+                                                void save(
+                                                    list.map((x) => (x.id === c.id ? { ...x, label: renaming.label.trim() } : x)),
+                                                    'اتغيّر اسم الفئة',
+                                                ).then(() => setRenaming(null));
+                                            }
+                                        }}
+                                    />
+                                ) : (
+                                    c.label
+                                )}
+                            </b>
+                            <span>
+                                {c.id} · {used(c.id)} منتج
+                            </span>
+                        </div>
+                        <div className="rk-adm-rowacts">
+                            <button type="button" onClick={() => move(i, -1)} disabled={busy || i === 0} aria-label="فوق">
+                                ↑
+                            </button>
+                            <button type="button" onClick={() => move(i, 1)} disabled={busy || i === list.length - 1} aria-label="تحت">
+                                ↓
+                            </button>
+                            {renaming?.id === c.id ? (
+                                <>
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            if (!renaming.label.trim()) return;
+                                            void save(
+                                                list.map((x) => (x.id === c.id ? { ...x, label: renaming.label.trim() } : x)),
+                                                'اتغيّر اسم الفئة',
+                                            ).then(() => setRenaming(null));
+                                        }}
+                                        disabled={busy}
+                                    >
+                                        حفظ
+                                    </button>
+                                    <button type="button" onClick={() => setRenaming(null)}>
+                                        إلغاء
+                                    </button>
+                                </>
+                            ) : (
+                                <button type="button" onClick={() => setRenaming({ id: c.id, label: c.label })}>
+                                    تعديل الاسم
+                                </button>
+                            )}
+                            <button type="button" className="rk-adm-danger" onClick={() => remove(c.id)} disabled={busy}>
                                 حذف
                             </button>
                         </div>
@@ -597,6 +867,8 @@ function OrdersTab({
     setErr: (s: string | null) => void;
 }) {
     const [busy, setBusy] = useState(false);
+    const [filter, setFilter] = useState<string>('all');
+    const shown = useMemo(() => (filter === 'all' ? orders : orders.filter((o) => o.status === filter)), [orders, filter]);
     const byOrder = useMemo(() => {
         const m = new Map<string, ItemRow[]>();
         items.forEach((i) => m.set(i.order_id, [...(m.get(i.order_id) || []), i]));
@@ -641,13 +913,24 @@ function OrdersTab({
     return (
         <section className="rk-adm-pane">
             <div className="rk-adm-bar">
-                <span>{orders.length} أوردر</span>
+                <span>{shown.length} من {orders.length} أوردر</span>
+            </div>
+
+            <div className="rk-adm-filters">
+                <button type="button" data-on={filter === 'all' ? '1' : '0'} onClick={() => setFilter('all')}>
+                    الكل
+                </button>
+                {STATUS.map((st) => (
+                    <button key={st.id} type="button" data-on={filter === st.id ? '1' : '0'} onClick={() => setFilter(st.id)}>
+                        {st.label}
+                    </button>
+                ))}
             </div>
 
             {orders.length === 0 && <p className="rk-adm-empty">مفيش أوردرات لسه.</p>}
 
             <div className="rk-adm-list">
-                {orders.map((o) => (
+                {shown.map((o) => (
                     <article className="rk-adm-row rk-adm-order" key={o.id}>
                         <div className="rk-adm-rowmain">
                             <b>{o.customer_name}</b>

@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
-import { getCategories, getProduct, getProducts } from './index';
+import { getProduct, getProducts } from './index';
+import { DEFAULTS, useContent } from './content';
 import { type Category, type Product } from './schema';
 import { toView, type ProductView } from './view';
 
@@ -18,17 +19,18 @@ const CatalogueCtx = createContext<Ctx | null>(null);
 
 export function CatalogueProvider({ children }: { children: React.ReactNode }) {
     const [products, setProducts] = useState<Product[]>([]);
-    const [categories, setCategories] = useState<Category[]>([]);
     const [loading, setLoading] = useState(true);
+    /* الفئات بتيجي من المحتوى اللي بيتحرر من اللوحة، مش من ملف ثابت */
+    const content = useContent();
+    const categories = useMemo<Category[]>(() => {
+        const list = content.cats && content.cats.length > 0 ? content.cats : DEFAULTS.cats;
+        return list.map((c, i) => ({ id: c.id, slug: c.id, label: c.label, order: i }));
+    }, [content.cats]);
 
     useEffect(() => {
         let alive = true;
-        Promise.all([getProducts(), getCategories()])
-            .then(([p, c]) => {
-                if (!alive) return;
-                setProducts(p);
-                setCategories(c);
-            })
+        getProducts()
+            .then((p) => alive && setProducts(p))
             .finally(() => alive && setLoading(false));
         return () => {
             alive = false;

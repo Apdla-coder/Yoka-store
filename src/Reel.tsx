@@ -202,7 +202,10 @@ function Editorial() {
 export function Shop() {
     const { products, cats } = useCatalogue();
     const xmas = useXmas();
-    const [cat, setCat] = useState<string>('all');
+    const [cat, setCat] = useState<string>(() => {
+        const m = /[?&]cat=([^&]+)/.exec(typeof window === 'undefined' ? '' : window.location.search);
+        return m ? decodeURIComponent(m[1]) : 'all';
+    });
     const [q, setQ] = useState('');
     const [sort, setSort] = useState<'featured' | 'asc' | 'desc'>('featured');
     const rows = useMemo(() => {
@@ -419,6 +422,7 @@ export function Home() {
     );
 
     const blocks: Record<string, React.ReactNode> = {
+        cats: <CatStrip />,
         hero: slides.length ? (
             <Hero
                 slides={slides}
@@ -533,6 +537,47 @@ export function Home() {
 }
 
 
+
+/* ---------- الفئات: أول خمسة ثابتين فوق، والباقي بعدهم ---------- */
+const ESSENTIAL_CATS = 5;
+
+function CatStrip() {
+    const { products, cats } = useCatalogue();
+    if (cats.length === 0) return null;
+    const top = cats.slice(0, ESSENTIAL_CATS);
+    const rest = cats.slice(ESSENTIAL_CATS);
+    const count = (id: string) => products.filter((p) => p.cat === id).length;
+    const card = (c: { id: string; label: string }) => {
+        const cover = products.find((p) => p.cat === c.id);
+        const n = count(c.id);
+        return (
+            <Link key={c.id} to={'/shop?cat=' + c.id} className="rk-catcard">
+                <span className="rk-catpic">
+                    {cover ? <Tile src={cover.render || cover.photo} alt="" /> : <span className="rk-catdot" aria-hidden="true" />}
+                </span>
+                <span className="rk-catname">{c.label}</span>
+                <span className="rk-catcount">{n === 1 ? 'منتج واحد' : n + ' منتجات'}</span>
+            </Link>
+        );
+    };
+    return (
+        <section className="rk-cats" aria-label="فئات المتجر">
+            <div className="rk-cats-head">
+                <span className="rk-cats-kick">اتفرجي على</span>
+                <Link to="/shop" className="rk-cats-all">
+                    كل المنتجات
+                </Link>
+            </div>
+            <div className="rk-cats-top">{top.map(card)}</div>
+            {rest.length > 0 ? (
+                <>
+                    <span className="rk-cats-more">وكمان</span>
+                    <div className="rk-cats-row">{rest.map(card)}</div>
+                </>
+            ) : null}
+        </section>
+    );
+}
 
 /* ---------- أجواء الشتاء: قسم دافي بلونه الخاص ---------- */
 function Winter({
