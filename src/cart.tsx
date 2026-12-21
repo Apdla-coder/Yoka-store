@@ -1,11 +1,11 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 
-export type Line = { id: string; variant: string; qty: number };
+export type Line = { id: string; variant: string; qty: number; price?: number | null };
 
 export type Cart = {
     lines: Line[];
     count: number;
-    add: (id: string, variant: string, qty?: number) => void;
+    add: (id: string, variant: string, qty?: number, price?: number | null) => void;
     setQty: (id: string, variant: string, qty: number) => void;
     remove: (id: string, variant: string) => void;
     clear: () => void;
@@ -28,7 +28,12 @@ function read(): Line[] {
         if (!Array.isArray(parsed)) return [];
         return parsed
             .filter((l) => l && typeof l.id === 'string' && typeof l.variant === 'string' && Number(l.qty) > 0)
-            .map((l) => ({ id: l.id, variant: l.variant, qty: Math.min(99, Math.round(Number(l.qty))) }));
+            .map((l) => ({
+                id: l.id,
+                variant: l.variant,
+                qty: Math.min(99, Math.round(Number(l.qty))),
+                price: typeof l.price === 'number' && l.price > 0 ? l.price : null,
+            }));
     } catch {
         return [];
     }
@@ -43,11 +48,11 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     }, [lines]);
 
     const cart = useMemo<Cart>(() => {
-        const add = (id: string, variant: string, qty = 1) =>
+        const add = (id: string, variant: string, qty = 1, price: number | null = null) =>
             setLines((prev) => {
                 const found = prev.find((l) => l.id === id && l.variant === variant);
-                if (found) return prev.map((l) => (l === found ? { ...l, qty: l.qty + qty } : l));
-                return [...prev, { id, variant, qty }];
+                if (found) return prev.map((l) => (l === found ? { ...l, qty: l.qty + qty, price: price ?? l.price ?? null } : l));
+                return [...prev, { id, variant, qty, price: price ?? null }];
             });
         const setQty = (id: string, variant: string, qty: number) =>
             setLines((prev) =>

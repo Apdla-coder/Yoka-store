@@ -97,11 +97,12 @@ export function CheckoutPage() {
                     const product = byId(line.id);
                     return product ? { line, product } : null;
                 })
-                .filter((r): r is { line: { id: string; variant: string; qty: number }; product: NonNullable<ReturnType<typeof byId>> } => r !== null),
+                .filter((r): r is { line: { id: string; variant: string; qty: number; price?: number | null }; product: NonNullable<ReturnType<typeof byId>> } => r !== null),
         [cart.lines, byId],
     );
 
-    const subtotal = rows.reduce((s, r) => s + r.product.price * r.line.qty, 0);
+    const unit = (line: { price?: number | null }, price: number) => (typeof line.price === 'number' && line.price > 0 ? line.price : price);
+    const subtotal = rows.reduce((s, r) => s + unit(r.line, r.product.price) * r.line.qty, 0);
     const shipping = rows.length === 0 ? 0 : SHIPPING;
     const total = subtotal + shipping;
     const errors = validate(form, pay, ref);
@@ -115,7 +116,7 @@ export function CheckoutPage() {
             customer: form,
             payment_method: pay,
             payment_ref: pay === 'cod' ? '' : cleanRef(ref),
-            items: rows.map((r) => ({ product_id: r.line.id, variant: r.line.variant, qty: r.line.qty, unit_price: r.product.price })),
+            items: rows.map((r) => ({ product_id: r.line.id, variant: r.line.variant, qty: r.line.qty, unit_price: unit(r.line, r.product.price) })),
             subtotal,
             shipping,
             total,
@@ -190,7 +191,7 @@ export function CheckoutPage() {
                                         <b>{product.name}</b>
                                         <i>{line.variant} · {line.qty} قطعة</i>
                                     </div>
-                                    <span>{money(product.price * line.qty)} ج.م</span>
+                                    <span>{money(unit(line, product.price) * line.qty)} ج.م</span>
                                 </li>
                             ))}
                         </ul>

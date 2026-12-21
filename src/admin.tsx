@@ -34,6 +34,7 @@ type Row = {
     badge?: string | null;
     features?: { label: string; value: string }[] | null;
     media?: MediaRow[] | null;
+    variants?: { label: string; price?: number | null; stock?: number | null }[] | null;
 };
 
 type MediaRow = { t: 'image' | 'video'; url: string; poster?: string };
@@ -411,7 +412,24 @@ function ProductsTab({
     const imgPick = useRef<HTMLInputElement | null>(null);
     const vidPick = useRef<HTMLInputElement | null>(null);
 
-    const blank = (): Editor => ({ id: '', name: '', category: cats[0]?.id || 'skincare', price: 0, description: '', image: '', stock: 0, sort: rows.length + 1, active: true });
+    const blank = (): Editor => ({ id: '', name: '', category: cats[0]?.id || 'skincare', price: 0, description: '', image: '', stock: 0, sort: rows.length + 1, active: true, variants: [] });
+
+    /* عمود variants بيتضاف بأمر SQL مرة واحدة. لو مش موجود في الجدول، الطلب
+       بيرجع خطأ، فبنخفي محرر المقاسات بدل ما الحفظ يفشل. */
+    const [hasVariants, setHasVariants] = useState<boolean | null>(null);
+    useEffect(() => {
+        let alive = true;
+        api('/rest/v1/products?select=id,variants&limit=1')
+            .then((r) => {
+                if (alive) setHasVariants(r.ok);
+            })
+            .catch(() => {
+                if (alive) setHasVariants(false);
+            });
+        return () => {
+            alive = false;
+        };
+    }, []);
 
     const shown = useMemo(() => {
         const needle = q.trim().toLowerCase();
@@ -441,6 +459,15 @@ function ProductsTab({
             };
             const cover = (edit.media || []).find((m) => m.t === 'image');
             if (cover) body.image = cover.url;
+            if (hasVariants) {
+                (body as Record<string, unknown>).variants = (edit.variants || [])
+                    .filter((v) => (v.label || '').trim())
+                    .map((v) => ({
+                        label: v.label.trim(),
+                        price: typeof v.price === 'number' && v.price > 0 ? v.price : null,
+                        stock: typeof v.stock === 'number' ? v.stock : null,
+                    }));
+            }
             if (!body.id || !body.name || body.price <= 0) throw new Error('لازم ID واسم وسعر أكبر من صفر');
             const exists = rows.some((r) => r.id === body.id);
             /* return=representation عشان نعرف إن الصف اتكتب فعلاً، مش بس إن الطلب عدّى */
@@ -681,6 +708,33 @@ function ProductsTab({
                             <input value={edit.badge || ''} onChange={(e) => setEdit({ ...edit, badge: e.target.value })} />
                         </label>
                     </div>
+                    {hasVariants ? (
+                        <label className="rk-adm-wide">
+                            <span>المقاسات — سطر لكل مقاس بالشكل: الاسم | السعر (سيبه فاضي = سعر المنتج) | المخزون</span>
+                            <textarea
+                                rows={3}
+                                value={(edit.variants || [])
+                                    .map((v) => `${v.label} | ${v.price ?? ''} | ${v.stock ?? ''}`)
+                                    .join('\n')}
+                                onChange={(e) =>
+                                    setEdit({
+                                        ...edit,
+                                        variants: e.target.value
+                                            .split('\n')
+                                            .map((line) => {
+                                                const [l, pr, st] = line.split('|');
+                                                return {
+                                                    label: (l || '').trim(),
+                                                    price: (pr || '').trim() === '' ? null : Number((pr || '').trim()) || null,
+                                                    stock: (st || '').trim() === '' ? null : Number((st || '').trim()) || 0,
+                                                };
+                                            })
+                                            .filter((v) => v.label),
+                                    })
+                                }
+                            />
+                        </label>
+                    ) : null}
                     <label className="rk-adm-wide">
                         <span>المواصفات — سطر لكل واحدة، بالشكل: الاسم | القيمة</span>
                         <textarea

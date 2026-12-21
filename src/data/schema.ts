@@ -22,6 +22,7 @@ export type Variant = {
     id: string; // '50-ml'
     label: string; // '50 مل'
     stock?: number | null;
+    price?: number | null; // سعر المقاس لو مختلف عن سعر المنتج
 };
 
 export type ImageAsset = {

@@ -9,7 +9,7 @@ import { StorePage, DOC_SLUGS } from './pages';
 import { Footer } from './footer';
 import { useWishlist, HeartIcon } from './wishlist';
 import { useMeta } from './meta';
-import { SHIPPING, money, toView } from './data';
+import { SHIPPING, money, toView, type ProductView } from './data';
 import { pdpRenders } from './data/products';
 import { loadReviews, scores, forProduct, type Review, type Score } from './data/reviews';
 import { useCatalogue, useProduct } from './data/useCatalogue';
@@ -129,6 +129,46 @@ function stockOf(stock: number | null | undefined) {
    ظاهرة زي العادي. */
 const MAX_CARD_VIDEOS = 2;
 const liveVideos = new Set<HTMLVideoElement>();
+
+/* سعر السطر: سعر المقاس لو اتحفظ مع السطر، وإلا سعر المنتج */
+function lineUnit(line: { price?: number | null }, price: number) {
+    return typeof line.price === 'number' && line.price > 0 ? line.price : price;
+}
+
+/* أقل سعر في المنتج لو المقاسات بسعر مختلف، عشان الكارت ما يكتبش سعر مش موجود */
+function priceFrom(p: ProductView) {
+    const prices = p.variantRows.map((v) => v.price).filter((n): n is number => typeof n === 'number' && n > 0);
+    if (prices.length === 0) return null;
+    const min = Math.min(...prices);
+    return min < p.price ? min : null;
+}
+
+/* زرار الشراء المباشر على كارت المنتج */
+function BuyNow({ p }: { p: ProductView }) {
+    const cart = useCart();
+    const v = p.variantRows[0];
+    const out = stockOf(v && typeof v.stock === 'number' ? v.stock : p.stock).out;
+    if (out) return null;
+    const buy = (e: React.MouseEvent | React.KeyboardEvent) => {
+        e.preventDefault();
+        e.stopPropagation();
+        cart.add(p.id, (v && v.label) || p.size || 'قطعة واحدة', 1, v && v.price ? v.price : null);
+        go('/checkout');
+    };
+    return (
+        <span
+            className="rk-gcard-buy"
+            role="button"
+            tabIndex={0}
+            onClick={buy}
+            onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') buy(e);
+            }}
+        >
+            اشتري الآن
+        </span>
+    );
+}
 
 function CardMedia({ p }: { p: ProductView }) {
     const clip = (p.media || []).find((m) => m.t === 'video');
@@ -535,6 +575,11 @@ export function Shop() {
                             }
                         >
                             <CardMedia p={p} />
+                            {p.badge ? (
+                                <span className="rk-gcard-badge" data-hot={/الأكثر|best/i.test(p.badge) ? '1' : undefined}>
+                                    {p.badge}
+                                </span>
+                            ) : null}
                             {stockOf(p.stock).label && stockOf(p.stock).tone !== 'in' ? (
                                 <span className="rk-gcard-stock" data-t={stockOf(p.stock).tone}>
                                     {stockOf(p.stock).label}
@@ -549,8 +594,10 @@ export function Shop() {
                                     </span>
                                 ) : null}
                                 <span className="rk-gcard-price">
-                                    {money(p.price)} <i>ج.م</i>
+                                    {priceFrom(p) !== null ? 'من ' : ''}
+                                    {money(priceFrom(p) ?? p.price)} <i>ج.م</i>
                                 </span>
+                                <BuyNow p={p} />
                             </span>
                         </Link>
                     ))}
@@ -613,6 +660,11 @@ export function Home() {
             }
         >
             <CardMedia p={p} />
+            {p.badge ? (
+                <span className="rk-gcard-badge" data-hot={/الأكثر|best/i.test(p.badge) ? '1' : undefined}>
+                    {p.badge}
+                </span>
+            ) : null}
             {stockOf(p.stock).label && stockOf(p.stock).tone !== 'in' ? (
                 <span className="rk-gcard-stock" data-t={stockOf(p.stock).tone}>
                     {stockOf(p.stock).label}
@@ -627,8 +679,10 @@ export function Home() {
                     </span>
                 ) : null}
                 <span className="rk-gcard-price">
-                    {money(p.price)} <i>ج.م</i>
+                    {priceFrom(p) !== null ? 'من ' : ''}
+                    {money(priceFrom(p) ?? p.price)} <i>ج.م</i>
                 </span>
+                <BuyNow p={p} />
             </span>
             {gifts.has(p.id) ? (
                 <span className="rk-gift-tag">
@@ -1233,12 +1287,12 @@ function ProductPage({ id }: { id: string }) {
     const { products, categories } = useCatalogue();
     const { product, loading } = useProduct(id);
     const p = useMemo(() => (product ? toView(product, categories) : null), [product, categories]);
-    const variants = p && p.variants.length ? p.variants : p ? [p.size] : [''];
+    const variantRows = p && p.variantRows.length ? p.variantRows : [{ id: 'one', label: p ? p.size : '', price: null, stock: null }];
     const [variant, setVariant] = useState('');
     const [qty, setQty] = useState(1);
     useEffect(() => {
-        if (variants[0]) setVariant(variants[0]);
-    }, [variants[0]]);
+        if (variantRows[0] && variantRows[0].label) setVariant(variantRows[0].label);
+    }, [variantRows[0] && variantRows[0].label]);
     const reviewRows = useReviews();
     const mine = useMemo(() => (p ? forProduct(reviewRows, p.id) : []), [reviewRows, p]);
     const score: Score | null = mine.length
@@ -1253,6 +1307,11 @@ function ProductPage({ id }: { id: string }) {
             </>
         );
     }
+
+    /* المقاس المختار هو اللي بيحدد السعر والمخزون */
+    const picked = variantRows.find((v) => v.label === variant) ?? variantRows[0];
+    const unit = picked && picked.price ? picked.price : p.price;
+    const pstock = picked && typeof picked.stock === 'number' ? picked.stock : p.stock;
 
     /* الجاليري: صورة المنتج الأساسية الأول، وبعدها اللي مرفوع من اللوحة بالترتيب،
        والفيديو في مكانه. أي لينك مكرر بيتشال. */
@@ -1295,14 +1354,14 @@ function ProductPage({ id }: { id: string }) {
                     <h1 className="rk-pdp-name">{p.name}</h1>
                     <div className="rk-pdp-pricerow">
                         <span className="rk-pdp-price">
-                            {money(p.price)} <i>ج.م</i>
+                            {money(unit)} <i>ج.م</i>
                         </span>
-                        {p.was && (
+                        {p.was && unit === p.price && (
                             <s className="rk-pdp-was">
                                 {money(p.was)} ج.م
                             </s>
                         )}
-                        {p.was && <em className="rk-pdp-off">خصم {Math.round((1 - p.price / p.was) * 100)}%</em>}
+                        {p.was && unit === p.price && <em className="rk-pdp-off">خصم {Math.round((1 - p.price / p.was) * 100)}%</em>}
                     </div>
                     <div className="rk-pdp-meta">
                         {score ? (
@@ -1312,9 +1371,9 @@ function ProductPage({ id }: { id: string }) {
                                 <span>{score.count} مراجعة</span>
                             </a>
                         ) : null}
-                        {stockOf(p.stock).label ? (
-                            <span className="rk-pdp-stock" data-t={stockOf(p.stock).tone}>
-                                {stockOf(p.stock).label}
+                        {stockOf(pstock).label ? (
+                            <span className="rk-pdp-stock" data-t={stockOf(pstock).tone}>
+                                {stockOf(pstock).label}
                             </span>
                         ) : null}
                     </div>
@@ -1329,18 +1388,20 @@ function ProductPage({ id }: { id: string }) {
                     </button>
                 </div>
 
-                {variants.length > 1 && (
+                {variantRows.length > 1 && (
                     <div className="rk-pdp-card">
                         <p className="rk-pdp-lab">{p.variantLabel || 'الحجم'}</p>
                         <div className="rk-pdp-vars" role="group" aria-label={p.variantLabel || 'الحجم'}>
-                            {variants.map((v) => (
+                            {variantRows.map((v) => (
                                 <button
-                                    key={v}
+                                    key={v.id}
                                     type="button"
-                                    aria-pressed={variant === v}
-                                    onClick={() => setVariant(v)}
+                                    aria-pressed={variant === v.label}
+                                    data-out={typeof v.stock === 'number' && v.stock <= 0 ? '1' : undefined}
+                                    onClick={() => setVariant(v.label)}
                                 >
-                                    {v}
+                                    <span>{v.label}</span>
+                                    {v.price && v.price !== p.price ? <i>{money(v.price)} ج.م</i> : null}
                                 </button>
                             ))}
                         </div>
@@ -1384,19 +1445,30 @@ function ProductPage({ id }: { id: string }) {
 
                 <div className="rk-pdp-buy">
                     <span className="rk-pdp-buyprice">
-                        {money(p.price * qty)} <i>ج.م</i>
+                        {money(unit * qty)} <i>ج.م</i>
                     </span>
                     <button
                         type="button"
                         className="rk-pdp-cta"
-                        disabled={stockOf(p.stock).out}
+                        disabled={stockOf(pstock).out}
                         onClick={() => {
-                            cart.add(p.id, variant, qty);
+                            cart.add(p.id, variant, qty, picked && picked.price ? picked.price : null);
                             go('/cart');
                         }}
                     >
-                        <span>{stockOf(p.stock).out ? 'خلص' : 'ضيف للسلة'}</span>
+                        <span>{stockOf(pstock).out ? 'خلص' : 'ضيف للسلة'}</span>
                         <Ico name="bag" />
+                    </button>
+                    <button
+                        type="button"
+                        className="rk-pdp-cta2"
+                        disabled={stockOf(pstock).out}
+                        onClick={() => {
+                            cart.add(p.id, variant, qty, picked && picked.price ? picked.price : null);
+                            go('/checkout');
+                        }}
+                    >
+                        اشتري الآن
                     </button>
                 </div>
 
@@ -1454,9 +1526,9 @@ export function CartPanel() {
             const product = byId(line.id);
             return product ? { line, product } : null;
         })
-        .filter((row): row is { line: { id: string; variant: string; qty: number }; product: Product } => row !== null);
+        .filter((row): row is { line: { id: string; variant: string; qty: number; price?: number | null }; product: Product } => row !== null);
 
-    const subtotal = rows.reduce((sum, r) => sum + r.product.price * r.line.qty, 0);
+    const subtotal = rows.reduce((sum, r) => sum + lineUnit(r.line, r.product.price) * r.line.qty, 0);
     const shipping = rows.length === 0 ? 0 : SHIPPING;
     const total = subtotal + shipping;
     const pieces = rows.reduce((n, r) => n + r.line.qty, 0);
@@ -1493,7 +1565,7 @@ export function CartPanel() {
                                         <span className="rk-caps">{product.catLabel}</span>
                                         <b>{product.name}</b>
                                         <i>{line.variant}</i>
-                                        <span className="rk-plprice">{money(product.price * line.qty)} ج.م</span>
+                                        <span className="rk-plprice">{money(lineUnit(line, product.price) * line.qty)} ج.م</span>
                                     </div>
                                     <div className="rk-pqty rk-pqty-sm">
                                         <button type="button" aria-label="قلل" onClick={() => cart.setQty(line.id, line.variant, line.qty - 1)}>

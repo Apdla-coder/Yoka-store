@@ -21,6 +21,7 @@ export type ProductView = {
     stock: number | null;
     variantLabel: string;
     variants: string[];
+    variantRows: { id: string; label: string; price: number | null; stock: number | null }[];
     tagline: string;
     short: string;
     long: string;
@@ -50,6 +51,12 @@ export function toView(p: Product, categories: Category[]): ProductView {
         stock: p.stock,
         variantLabel: p.variantLabel,
         variants: p.variants.map((v) => v.label),
+        variantRows: p.variants.map((v) => ({
+            id: v.id,
+            label: v.label,
+            price: typeof v.price === 'number' && v.price > 0 ? v.price : null,
+            stock: typeof v.stock === 'number' ? v.stock : null,
+        })),
         tagline: p.tagline,
         short: p.short,
         long: p.description,
