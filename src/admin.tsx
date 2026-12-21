@@ -1057,6 +1057,7 @@ function ContentTab({
     setErr: (s: string | null) => void;
 }) {
     const [content, setContent] = useState<Content>(DEFAULTS);
+    const [sub, setSub] = useState<'hero' | 'layout' | 'home' | 'winter' | 'pages' | 'texts'>('hero');
     const [names, setNames] = useState<{ id: string; name: string }[]>([]);
     const [busy, setBusy] = useState(false);
     const [loaded, setLoaded] = useState(false);
@@ -1140,9 +1141,25 @@ function ContentTab({
 
     if (!loaded) return <p className="rk-adm-empty">بتحمّل…</p>;
 
+    const SUBS: { id: typeof sub; label: string }[] = [
+        { id: 'hero', label: 'الهيرو' },
+        { id: 'layout', label: 'الترتيب' },
+        { id: 'home', label: 'الأقسام' },
+        { id: 'winter', label: 'الشتاء' },
+        { id: 'pages', label: 'الصفحات' },
+        { id: 'texts', label: 'نصوص' },
+    ];
+
     return (
         <section className="rk-adm-pane">
-            <div className="rk-adm-card rk-adm-form">
+            <div className="rk-adm-subtabs" role="tablist" aria-label="أقسام المحتوى">
+                {SUBS.map((s) => (
+                    <button key={s.id} type="button" role="tab" aria-selected={sub === s.id} data-on={sub === s.id ? '1' : '0'} onClick={() => setSub(s.id)}>
+                        {s.label}
+                    </button>
+                ))}
+            </div>
+            <div className="rk-adm-card rk-adm-form" hidden={sub !== 'hero'}>
                 <h2>الهيرو</h2>
                 <p>النص اللي فوق أول صورة. لو سيبته فاضي، بترجع نصوص المنتجات زي ما هي.</p>
                 <div className="rk-adm-grid">
@@ -1177,7 +1194,7 @@ function ContentTab({
                 </div>
             </div>
 
-            <div className="rk-adm-card rk-adm-form">
+            <div className="rk-adm-card rk-adm-form" hidden={sub !== 'layout'}>
                 <h2>ترتيب أقسام الصفحة الرئيسية</h2>
                 <p>اللي تشيله بيختفي من الصفحة، والترتيب من فوق لتحت.</p>
                 <div className="rk-adm-list">
@@ -1206,7 +1223,7 @@ function ContentTab({
                 </div>
             </div>
 
-            <div className="rk-adm-card rk-adm-form">
+            <div className="rk-adm-card rk-adm-form" hidden={sub !== 'home'}>
                 <h2>من المتجر</h2>
                 <p>اختار المنتجات اللي تظهر في الشبكة دي وبترتيب اختيارك.</p>
                 <label>
@@ -1221,7 +1238,7 @@ function ContentTab({
                 </div>
             </div>
 
-            <div className="rk-adm-card rk-adm-form">
+            <div className="rk-adm-card rk-adm-form" hidden={sub !== 'home'}>
                 <h2>العروض</h2>
                 <label className="rk-adm-check">
                     <input type="checkbox" checked={content.offers.on} onChange={(e) => setContent({ ...content, offers: { ...content.offers, on: e.target.checked } })} />
@@ -1268,7 +1285,7 @@ function ContentTab({
                 </div>
             </div>
 
-            <div className="rk-adm-card rk-adm-form">
+            <div className="rk-adm-card rk-adm-form" hidden={sub !== 'winter'}>
                 <h2>قسم موسمي</h2>
                 <label className="rk-adm-check">
                     <input type="checkbox" checked={content.seasonal.on} onChange={(e) => setContent({ ...content, seasonal: { ...content.seasonal, on: e.target.checked } })} />
@@ -1325,7 +1342,7 @@ function ContentTab({
                 </div>
             </div>
 
-            <div className="rk-adm-card rk-adm-form">
+            <div className="rk-adm-card rk-adm-form" hidden={sub !== 'pages'}>
                 <h2>صفحات المتجر</h2>
                 <p>عنوان كل صفحة ونصها. كل سطر في الفقرة بيطلع فقرة لوحده، وأي سطر يبدأ بـ «- » بيطلع نقطة في قايمة.</p>
                 {DOC_SLUGS.map((slug) => {
@@ -1385,7 +1402,7 @@ function ContentTab({
                 </div>
             </div>
 
-            <div className="rk-adm-card rk-adm-form">
+            <div className="rk-adm-card rk-adm-form" hidden={sub !== 'texts'}>
                 <h2>نصوص ثابتة</h2>
                 <p>سطور الشريط اللي تحت المنتجات، وكروت آخر الصفحة، وسطر الفوتر، وشريط النسخة التجريبية.</p>
                 <h3>شريط الطمأنينة</h3>

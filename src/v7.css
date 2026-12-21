@@ -4053,3 +4053,55 @@
     border-bottom: 1px solid rgb(240 207 135 / 0.35);
     padding-bottom: 1px;
 }
+
+/* اللوحة: تابات واضحة، بلوكات مرتبة، وزرار الحفظ في مكان ثابت */
+[hidden] {
+    display: none !important;
+}
+.rk-adm-tabs {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: rgb(251 245 241 / 0.96);
+    backdrop-filter: blur(6px);
+    border-bottom: 1px solid rgb(140 42 74 / 0.12);
+    padding: 8px 0;
+    margin-bottom: 12px;
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+.rk-adm-tabs::-webkit-scrollbar {
+    display: none;
+}
+.rk-adm-subtabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 12px;
+}
+.rk-adm-subtabs button {
+    padding: 7px 13px;
+    border-radius: 999px;
+    border: 1px solid rgb(140 42 74 / 0.2);
+    background: #fff;
+    font: inherit;
+    font-size: 12.5px;
+    color: #6e2438;
+    cursor: pointer;
+}
+.rk-adm-subtabs button[data-on='1'] {
+    background: #6e2438;
+    border-color: #6e2438;
+    color: #fbf5f1;
+}
+.rk-adm-actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 4;
+    background: linear-gradient(rgb(255 255 255 / 0), #fff 30%);
+    padding: 10px 0 4px;
+    display: flex;
+    gap: 8px;
+}
