@@ -1180,7 +1180,7 @@ function Related({ p }: { p: ProductView }) {
         );
         io.observe(el);
         return () => io.disconnect();
-    }, [show]);
+    }, [show, items.length]);
     const items = useMemo(() => products.filter((x) => x.id !== p.id && x.cat === p.cat).slice(0, 4), [products, p]);
     if (items.length === 0) return null;
     return (
