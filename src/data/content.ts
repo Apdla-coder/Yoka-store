@@ -37,7 +37,7 @@ export type Seasonal = {
 /* طرق الدفع: الدفع عند الاستلام مالوش رقم، والتحويل محتاج رقم مظبوط عشان يظهر */
 export type Pay = {
     cod: boolean;
-    instapay: { on: boolean; handle: string; holder: string };
+    instapay: { on: boolean; handle: string; holder: string; link: string };
     wallet: { on: boolean; number: string; holder: string };
 };
 
@@ -75,7 +75,7 @@ export const DEFAULTS: Content = {
         { id: 'perfume', label: 'عطور' },
     ],
     docs: DOC_DEFAULTS,
-    pay: { cod: true, instapay: { on: false, handle: '', holder: '' }, wallet: { on: false, number: '', holder: '' } },
+    pay: { cod: true, instapay: { on: false, handle: '', holder: '', link: '' }, wallet: { on: false, number: '', holder: '' } },
     texts: {
         social: [],
         trust: [
@@ -165,6 +165,7 @@ export const mergeContent = (row: Record<string, unknown>): Content => {
                 on: on(p.instapay?.on, false),
                 handle: str(p.instapay?.handle),
                 holder: str(p.instapay?.holder),
+                link: str(p.instapay?.link),
             },
             wallet: {
                 on: on(p.wallet?.on, false),

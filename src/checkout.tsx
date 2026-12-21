@@ -58,6 +58,9 @@ export function CheckoutPage() {
 
     const target = pay === 'instapay' ? content.pay.instapay.handle.trim() : pay === 'wallet' ? content.pay.wallet.number.trim() : '';
     const holder = pay === 'instapay' ? content.pay.instapay.holder.trim() : pay === 'wallet' ? content.pay.wallet.holder.trim() : '';
+    /* لينك الدفع: بنفتحه بس لو http/https، أي حاجة تانية بتتجاهل */
+    const rawLink = pay === 'instapay' ? content.pay.instapay.link.trim() : '';
+    const payLink = /^https?:\/\//i.test(rawLink) ? rawLink : '';
 
     const rows = useMemo(
         () =>
@@ -262,6 +265,11 @@ export function CheckoutPage() {
                                 <button type="button" className="rk-copybtn" onClick={copy}>
                                     {copied ? 'اتنسخ' : 'انسخ الرقم'}
                                 </button>
+                                {payLink && (
+                                    <a className="rk-copybtn rk-copygo" href={payLink} target="_blank" rel="noopener noreferrer">
+                                        افتح إنستا باي
+                                    </a>
+                                )}
                             </div>
                             <ol className="rk-copysteps">
                                 <li>حوّل {money(total)} ج.م على {pay === 'instapay' ? 'العنوان' : 'الرقم'} اللي فوق.</li>

@@ -1445,11 +1445,20 @@ function ContentTab({
                         />
                     </label>
                     <label>
-                        <span>اسم صاحب الحساب</span>
+                        <span>اسم صاحب الحساب (اختياري)</span>
                         <input
                             value={content.pay.instapay.holder}
-                            placeholder="الاسم زي ما هو على الحساب"
+                            placeholder="لو فاضي، السطر مش بيظهر للعميل"
                             onChange={(e) => setContent({ ...content, pay: { ...content.pay, instapay: { ...content.pay.instapay, holder: e.target.value } } })}
+                        />
+                    </label>
+                    <label className="rk-adm-wide">
+                        <span>لينك الدفع (اختياري)</span>
+                        <input
+                            dir="ltr"
+                            value={content.pay.instapay.link}
+                            placeholder="https://ipn.eg/..."
+                            onChange={(e) => setContent({ ...content, pay: { ...content.pay, instapay: { ...content.pay.instapay, link: e.target.value } } })}
                         />
                     </label>
                 </div>

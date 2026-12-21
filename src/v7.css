@@ -1555,6 +1555,12 @@
     font-size: 12px;
     cursor: pointer;
 }
+.rk-copygo {
+    display: inline-block;
+    margin-top: 6px;
+    margin-inline-start: 8px;
+    text-decoration: none;
+}
 .rk-copysteps {
     margin: 0;
     padding-inline-start: 18px;
