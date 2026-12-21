@@ -9,7 +9,7 @@ import { pdpRenders } from './data/products';
 import { clearContentCache, mergeContent } from './data/content';
 import { DEFAULTS, SECTION_LABEL, type Cat, type Content, type Doc } from './data/content';
 import { DOC_SLUGS } from './pages';
-import { getFeatured } from './data/index';
+import { getCategories, getFeatured } from './data/index';
 
 const URL = 'https://pzzurpnmcreiulrokqih.supabase.co';
 const KEY = 'sb_publishable_MeGwp37lV-gqvDCgRbz8pA_99RYl2x0';
@@ -1082,7 +1082,11 @@ function ContentTab({
                 try {
                     const feat = await getFeatured(1);
                     const f = feat[0];
-                    if (f) setHeroLive({ kicker: f.catLabel, title: f.name, sub: f.short, name: f.name });
+                    if (f) {
+                        const cats = await getCategories();
+                        const label = cats.find((c) => c.id === f.category)?.label || '';
+                        setHeroLive({ kicker: label, title: f.name, sub: f.short, name: f.name });
+                    }
                 } catch {
                     /* لو المنتجات ما رجعتش، الحقول تفضل زي ما هي */
                 }
