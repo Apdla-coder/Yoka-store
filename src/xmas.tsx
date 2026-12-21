@@ -56,10 +56,12 @@ const seed = (n: number, salt: number) => {
 /* ثلاث طبقات: بعيد بطيء صغير، وسط، وقريب أسرع وأكبر — نفس التكلفة، إحساس أعمق */
 const FLAKES = (() => {
     const out: { l: number; d: number; t: number; s: number; k: number; o: number }[] = [];
+    /* ١٨ حبيبة بس: ٨ بعيد + ٦ وسط + ٤ قريب. التلج في الهيرو بس،
+       فمفيش طبقة شغالة على الصفحة كلها، والمجموع مش بيكسر تليفون ضعيف. */
     const layers = [
-        { n: 15, k: 1, sMin: 2, sMax: 3.2, tMin: 20, tMax: 28, o: 0.5 },
-        { n: 11, k: 2, sMin: 3.2, sMax: 5, tMin: 13, tMax: 18, o: 0.8 },
-        { n: 7, k: 3, sMin: 6, sMax: 8, tMin: 9, tMax: 12, o: 0.95 },
+        { n: 8, k: 1, sMin: 2, sMax: 3.2, tMin: 22, tMax: 30, o: 0.45 },
+        { n: 6, k: 2, sMin: 3.2, sMax: 5, tMin: 15, tMax: 20, o: 0.7 },
+        { n: 4, k: 3, sMin: 6, sMax: 8, tMin: 11, tMax: 14, o: 0.85 },
     ];
     layers.forEach((L, li) => {
         const a = seed(L.n * 3, 101 + li * 37);
@@ -78,8 +80,29 @@ const FLAKES = (() => {
 })();
 
 export function Snow({ fixed = false }: { fixed?: boolean } = {}) {
+    /* التلج بيقف لوحده لما يخرج من الشاشة أو لما التاب يتخفي،
+       فمفيش أنيميشن شغال على الفاضي. مفيش canvas ولا rAF: CSS transform بس. */
+    const ref = React.useRef<HTMLDivElement | null>(null);
+    const [paused, setPaused] = React.useState(false);
+    React.useEffect(() => {
+        const el = ref.current;
+        if (!el) return;
+        let visible = true;
+        const sync = () => setPaused(!visible || document.hidden);
+        const io = typeof IntersectionObserver === 'undefined' ? null : new IntersectionObserver(([e]) => {
+            visible = e.isIntersecting;
+            sync();
+        });
+        io?.observe(el);
+        document.addEventListener('visibilitychange', sync);
+        sync();
+        return () => {
+            io?.disconnect();
+            document.removeEventListener('visibilitychange', sync);
+        };
+    }, []);
     return (
-        <div className={'rk-snow' + (fixed ? ' rk-snow-fixed' : '')} aria-hidden="true">
+        <div ref={ref} data-paused={paused ? '1' : '0'} className={'rk-snow' + (fixed ? ' rk-snow-fixed' : '')} aria-hidden="true">
             {FLAKES.map((f, i) => (
                 <i
                     key={i}

@@ -1547,7 +1547,6 @@ export function View() {
 
     return (
         <div className={'rk-route' + (winter ? ' is-xmas' : '')} key={path}>
-            {winter ? <Snow fixed /> : null}
             {page}
             {path === '/checkout' || path === '/consult' || path === '/admin' ? null : <Footer path={path} />}
         </div>

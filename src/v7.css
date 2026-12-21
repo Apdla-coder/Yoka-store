@@ -1355,8 +1355,24 @@
         font-size: 12.5px;
         line-height: 1.5;
     }
+    .rk-h2-kicker {
+        margin-bottom: 2px;
+    }
+    .rk-h2-title {
+        margin-top: 8px;
+    }
+    .rk-h2-sub {
+        margin-top: 10px;
+    }
     .rk-h2-cta {
-        margin-top: 12px;
+        margin-top: 16px;
+        gap: 16px;
+    }
+    .rk-h2-pill {
+        padding: 12px 26px;
+    }
+    .rk-h2-price {
+        font-size: 15px;
     }
     .rk-h2-word {
         top: 15.5%;
@@ -3290,7 +3306,11 @@
     inset: 0;
     overflow: hidden;
     pointer-events: none;
-    z-index: 6;
+    /* تحت الكلام: الكلمة ٣، المنتج ٤، النص ٥ — التلج ٢ فمش بيعدّي على أي حرف */
+    z-index: 2;
+}
+.rk-snow[data-paused='1'] i {
+    animation-play-state: paused;
 }
 .rk-snow i {
     position: absolute;
@@ -3758,21 +3778,6 @@
 }
 
 /* كاركترز المستخدم: صور جاهزة بخلفية شفافة */
-.rk-h2-mascot {
-    position: absolute;
-    left: -14px;
-    bottom: -10px;
-    width: 36%;
-    max-width: 158px;
-    z-index: 2;
-    pointer-events: none;
-}
-.rk-h2-mascot img {
-    display: block;
-    width: 100%;
-    height: auto;
-    filter: drop-shadow(0 18px 26px rgb(10 2 6 / 0.5));
-}
 .rk-win-art-photo {
     align-self: end;
     width: 44vw;
