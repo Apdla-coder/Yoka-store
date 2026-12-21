@@ -157,6 +157,8 @@ function merge(rows: Row[]): Product[] {
             badge: r.badge?.trim() || p.badge,
             facts: Array.isArray(r.features) && r.features.length > 0 ? r.features : p.facts,
             media: readMedia(r.media),
+            /* المقاسات اللي بتتكتب من اللوحة بتحل محل مقاسات التصميم */
+            variants: readVariants(r.variants).length > 0 ? readVariants(r.variants) : p.variants,
         });
     }
     // products that exist only in the database (added from the admin page)
