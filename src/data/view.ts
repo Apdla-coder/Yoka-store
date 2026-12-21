@@ -18,6 +18,7 @@ export type ProductView = {
     badge: string | null;
     featured: boolean;
     available: boolean;
+    stock: number | null;
     variantLabel: string;
     variants: string[];
     tagline: string;
@@ -46,6 +47,7 @@ export function toView(p: Product, categories: Category[]): ProductView {
         badge: p.badge,
         featured: p.featured,
         available: p.available,
+        stock: p.stock,
         variantLabel: p.variantLabel,
         variants: p.variants.map((v) => v.label),
         tagline: p.tagline,

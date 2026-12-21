@@ -11,6 +11,7 @@ import { useWishlist, HeartIcon } from './wishlist';
 import { useMeta } from './meta';
 import { SHIPPING, money, toView } from './data';
 import { pdpRenders } from './data/products';
+import { loadReviews, scores, forProduct, type Review, type Score } from './data/reviews';
 import { useCatalogue, useProduct } from './data/useCatalogue';
 import { BUDGETS, GOALS, SKINS, consult, detect, replyTo, type Budget, type Concern, type Goal, type Skin } from './consult';
 import { askModel, compose, modelReady, read, type Turn } from './advisor';
@@ -83,6 +84,43 @@ function Tile({ src, alt, className }: { src: string; alt: string; className?: s
             onError={() => setOn(true)}
         />
     );
+}
+
+/* ---------- التقييمات وحالة المخزون ---------- */
+
+function useReviews(): Review[] {
+    const [rows, setRows] = useState<Review[]>([]);
+    useEffect(() => {
+        let live = true;
+        loadReviews().then((r) => {
+            if (live) setRows(r);
+        });
+        return () => {
+            live = false;
+        };
+    }, []);
+    return rows;
+}
+
+function Stars({ value, size = 13 }: { value: number; size?: number }) {
+    const pct = Math.max(0, Math.min(100, (value / 5) * 100));
+    return (
+        <span className="rk-stars" style={{ ['--s' as string]: size + 'px' }} aria-hidden="true">
+            <span className="rk-stars-bg">★★★★★</span>
+            <span className="rk-stars-on" style={{ width: pct.toFixed(1) + '%' }}>
+                ★★★★★
+            </span>
+        </span>
+    );
+}
+
+/* حالة المخزون من الرقم نفسه: صفر = خلص، واحد لثلاثة = آخر قطعة */
+function stockOf(stock: number | null | undefined) {
+    const n = typeof stock === 'number' ? stock : null;
+    if (n === null) return { label: '', tone: 'none' as const, out: false };
+    if (n <= 0) return { label: 'خلص', tone: 'out' as const, out: true };
+    if (n <= 3) return { label: 'آخر قطعة', tone: 'low' as const, out: false };
+    return { label: 'متوفر', tone: 'in' as const, out: false };
 }
 
 /* كارت المنتج: لو المنتج ليه فيديو، بيتشغّل مكتوم ولف لما الكارت يبان في
@@ -495,8 +533,19 @@ export function Shop() {
                             }
                         >
                             <CardMedia p={p} />
+                            {stockOf(p.stock).label && stockOf(p.stock).tone !== 'in' ? (
+                                <span className="rk-gcard-stock" data-t={stockOf(p.stock).tone}>
+                                    {stockOf(p.stock).label}
+                                </span>
+                            ) : null}
                             <span className="rk-gcard-foot">
                                 <span className="rk-gcard-name">{p.name}</span>
+                                {scoreMap.get(p.id) ? (
+                                    <span className="rk-gcard-rate">
+                                        <Stars value={scoreMap.get(p.id)!.avg} size={11} />
+                                        <i>{scoreMap.get(p.id)!.count}</i>
+                                    </span>
+                                ) : null}
                                 <span className="rk-gcard-price">
                                     {money(p.price)} <i>ج.م</i>
                                 </span>
@@ -526,6 +575,8 @@ export function Shop() {
 
 export function Home() {
     const { products, featured } = useCatalogue();
+    const reviewRows = useReviews();
+    const scoreMap = useMemo(() => scores(reviewRows), [reviewRows]);
     const content = useContent();
     const slides = useMemo(() => {
         const all = slidesFrom(featured);
@@ -560,8 +611,19 @@ export function Home() {
             }
         >
             <CardMedia p={p} />
+            {stockOf(p.stock).label && stockOf(p.stock).tone !== 'in' ? (
+                <span className="rk-gcard-stock" data-t={stockOf(p.stock).tone}>
+                    {stockOf(p.stock).label}
+                </span>
+            ) : null}
             <span className="rk-gcard-foot">
                 <span className="rk-gcard-name">{p.name}</span>
+                {scoreMap.get(p.id) ? (
+                    <span className="rk-gcard-rate">
+                        <Stars value={scoreMap.get(p.id)!.avg} size={11} />
+                        <i>{scoreMap.get(p.id)!.count}</i>
+                    </span>
+                ) : null}
                 <span className="rk-gcard-price">
                     {money(p.price)} <i>ج.م</i>
                 </span>
@@ -1097,6 +1159,72 @@ function Gallery({ items, alt }: { items: GalItem[]; alt: string }) {
     );
 }
 
+/* «عميل شاف ده كمان شاف»: نفس الفئة، من نفس قايمة المنتجات المحمّلة (استعلام
+   واحد)، والشبكة نفسها ما بتترسمش غير لما تقرب من الشاشة. */
+function Related({ p }: { p: ProductView }) {
+    const { products } = useCatalogue();
+    const reviewRows = useReviews();
+    const scoreMap = useMemo(() => scores(reviewRows), [reviewRows]);
+    const [show, setShow] = useState(false);
+    const host = useRef<HTMLElement | null>(null);
+    useEffect(() => {
+        const el = host.current;
+        if (!el || show) return;
+        const io = new IntersectionObserver(
+            (entries) => {
+                entries.forEach((e) => {
+                    if (e.isIntersecting) setShow(true);
+                });
+            },
+            { rootMargin: '320px 0px' },
+        );
+        io.observe(el);
+        return () => io.disconnect();
+    }, [show]);
+    const items = useMemo(() => products.filter((x) => x.id !== p.id && x.cat === p.cat).slice(0, 4), [products, p]);
+    if (items.length === 0) return null;
+    return (
+        <section className="rk-cloud rk-cloud-tight" ref={host}>
+            <div className="rk-cloudhead">
+                <h2 className="rk-h3">عميل شاف ده كمان شاف</h2>
+                <span className="rk-caps">{items.length} منتجات</span>
+            </div>
+            <div className={show ? 'rk-cloudgrid' : 'rk-cloudgrid rk-cloud-wait'}>
+                {show
+                    ? items.map((x, i) => (
+                          <Link
+                              key={x.id}
+                              to={'/product/' + x.id}
+                              className="rk-gcard"
+                              style={
+                                  {
+                                      background: x.colorway.field,
+                                      '--ink': x.colorway.ink,
+                                      '--d': i * 45 + 'ms',
+                                  } as React.CSSProperties
+                              }
+                          >
+                              <CardMedia p={x} />
+                              {scoreMap.get(x.id) ? (
+                                  <span className="rk-gcard-rate">
+                                      <Stars value={scoreMap.get(x.id)!.avg} size={11} />
+                                      <i>{scoreMap.get(x.id)!.count}</i>
+                                  </span>
+                              ) : null}
+                              <span className="rk-gcard-foot">
+                                  <span className="rk-gcard-name">{x.name}</span>
+                                  <span className="rk-gcard-price">
+                                      {money(x.price)} <i>ج.م</i>
+                                  </span>
+                              </span>
+                          </Link>
+                      ))
+                    : null}
+            </div>
+        </section>
+    );
+}
+
 function ProductPage({ id }: { id: string }) {
     const cart = useCart();
     const wish = useWishlist();
@@ -1109,10 +1237,11 @@ function ProductPage({ id }: { id: string }) {
     useEffect(() => {
         if (variants[0]) setVariant(variants[0]);
     }, [variants[0]]);
-    const similar = useMemo(
-        () => (p ? products.filter((x) => x.id !== p.id).slice(0, 4) : []),
-        [products, p],
-    );
+    const reviewRows = useReviews();
+    const mine = useMemo(() => (p ? forProduct(reviewRows, p.id) : []), [reviewRows, p]);
+    const score: Score | null = mine.length
+        ? { avg: mine.reduce((sum, r) => sum + r.stars, 0) / mine.length, count: mine.length }
+        : null;
 
     if (!p) {
         return (
@@ -1172,6 +1301,20 @@ function ProductPage({ id }: { id: string }) {
                             </s>
                         )}
                         {p.was && <em className="rk-pdp-off">خصم {Math.round((1 - p.price / p.was) * 100)}%</em>}
+                    </div>
+                    <div className="rk-pdp-meta">
+                        {score ? (
+                            <a className="rk-pdp-rate" href="#reviews">
+                                <Stars value={score.avg} size={14} />
+                                <b>{score.avg.toFixed(1)}</b>
+                                <span>{score.count} مراجعة</span>
+                            </a>
+                        ) : null}
+                        {stockOf(p.stock).label ? (
+                            <span className="rk-pdp-stock" data-t={stockOf(p.stock).tone}>
+                                {stockOf(p.stock).label}
+                            </span>
+                        ) : null}
                     </div>
                     <button
                         type="button"
@@ -1244,12 +1387,13 @@ function ProductPage({ id }: { id: string }) {
                     <button
                         type="button"
                         className="rk-pdp-cta"
+                        disabled={stockOf(p.stock).out}
                         onClick={() => {
                             cart.add(p.id, variant, qty);
                             go('/cart');
                         }}
                     >
-                        <span>ضيف للسلة</span>
+                        <span>{stockOf(p.stock).out ? 'خلص' : 'ضيف للسلة'}</span>
                         <Ico name="bag" />
                     </button>
                 </div>
@@ -1258,43 +1402,36 @@ function ProductPage({ id }: { id: string }) {
                     <p className="rk-pdp-short">{p.short}</p>
                     <p className="rk-pdp-long">{p.long}</p>
                 </div>
+
+                {score ? (
+                    <div className="rk-pdp-card rk-rev" id="reviews">
+                        <div className="rk-rev-head">
+                            <h2>المراجعات</h2>
+                            <div className="rk-rev-sum">
+                                <b>{score.avg.toFixed(1)}</b>
+                                <Stars value={score.avg} size={15} />
+                                <span>{score.count} مراجعة</span>
+                            </div>
+                        </div>
+                        <ul className="rk-rev-list">
+                            {mine.slice(0, 8).map((r) => (
+                                <li key={r.id}>
+                                    <div className="rk-rev-top">
+                                        <b>{r.name || 'عميل'}</b>
+                                        <Stars value={r.stars} size={12} />
+                                        <time dateTime={r.created_at}>
+                                            {new Date(r.created_at).toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' })}
+                                        </time>
+                                    </div>
+                                    {r.body ? <p>{r.body}</p> : null}
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+                ) : null}
             </section>
 
-            <section className="rk-cloud rk-cloud-tight">
-                <div className="rk-cloudhead">
-                    <h2 className="rk-h3">زي كده</h2>
-                    <span className="rk-caps">4 منتجات</span>
-                </div>
-                <div className="rk-cloudgrid">
-                    {similar.map((x, i) => {
-                        const pal = { field: x.colorway.field, ink: x.colorway.ink };
-                        return (
-                            <Link
-                                key={x.id}
-                                to={'/product/' + x.id}
-                                className="rk-gcard"
-                                style={
-                                    {
-                                        background: pal.field,
-                                        '--ink': pal.ink,
-                                        '--d': i * 45 + 'ms',
-                                    } as React.CSSProperties
-                                }
-                            >
-                                <span className="rk-gcard-img">
-                                    <Tile src={x.render || x.photo} alt={x.alt} />
-                                </span>
-                                <span className="rk-gcard-foot">
-                                    <span className="rk-gcard-name">{x.name}</span>
-                                    <span className="rk-gcard-price">
-                                        {money(x.price)} <i>ج.م</i>
-                                    </span>
-                                </span>
-                            </Link>
-                        );
-                    })}
-                </div>
-            </section>
+            <Related p={p} />
 
             <HCards />
 

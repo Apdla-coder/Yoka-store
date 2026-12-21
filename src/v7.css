@@ -4587,3 +4587,149 @@
         bottom: -6px;
     }
 }
+
+/* ---------- نجوم التقييم وحالة المخزون ---------- */
+.rk-stars {
+    position: relative;
+    display: inline-block;
+    font-size: var(--s, 13px);
+    line-height: 1;
+    letter-spacing: 1px;
+    white-space: nowrap;
+    vertical-align: -1px;
+}
+.rk-stars-bg {
+    color: rgb(140 42 74 / 0.22);
+}
+.rk-stars-on {
+    position: absolute;
+    inset-inline-start: 0;
+    top: 0;
+    overflow: hidden;
+    color: #b33f63;
+}
+.rk-gcard-rate {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    color: #f6dfe6;
+    opacity: 0.9;
+}
+.rk-gcard-rate i {
+    font-style: normal;
+}
+.rk-gcard-stock {
+    position: absolute;
+    top: 8px;
+    inset-inline-start: 8px;
+    z-index: 2;
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    background: rgb(251 245 241 / 0.92);
+    color: #6e2438;
+}
+.rk-gcard-stock[data-t='low'] {
+    background: #f6d9a8;
+    color: #6b3d05;
+}
+.rk-gcard-stock[data-t='out'] {
+    background: rgb(31 15 24 / 0.78);
+    color: #f6dfe6;
+}
+.rk-pdp-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin: 2px 0 4px;
+}
+.rk-pdp-rate {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    color: #6e2438;
+    text-decoration: none;
+}
+.rk-pdp-rate b {
+    font-size: 13px;
+}
+.rk-pdp-rate span {
+    opacity: 0.7;
+}
+.rk-pdp-stock {
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    background: #e8f2ec;
+    color: #2f6b45;
+}
+.rk-pdp-stock[data-t='low'] {
+    background: #fbeccf;
+    color: #7a4a08;
+}
+.rk-pdp-stock[data-t='out'] {
+    background: #f7e8e9;
+    color: #a4262c;
+}
+.rk-rev-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+}
+.rk-rev-head h2 {
+    margin: 0;
+}
+.rk-rev-sum {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12.5px;
+}
+.rk-rev-sum b {
+    font-size: 20px;
+    line-height: 1;
+}
+.rk-rev-sum span {
+    opacity: 0.7;
+}
+.rk-rev-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 10px;
+}
+.rk-rev-list li {
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: rgb(0 0 0 / 0.05);
+}
+.rk-rev-top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 12px;
+}
+.rk-rev-top b {
+    font-size: 12.5px;
+}
+.rk-rev-top time {
+    margin-inline-start: auto;
+    opacity: 0.6;
+    font-size: 11px;
+}
+.rk-rev-list p {
+    margin: 6px 0 0;
+    font-size: 12.5px;
+    line-height: 1.75;
+}
+.rk-cloud-wait {
+    min-height: 220px;
+}
