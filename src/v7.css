@@ -3292,13 +3292,17 @@
     background: linear-gradient(160deg, #8c2a4a, #1f0f18);
 }
 .rk-adm-macts {
-    display: flex;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
     gap: 4px;
 }
 .rk-adm-macts button {
-    flex: 1;
-    padding: 4px 0;
-    font-size: 11px;
+    padding: 5px 0;
+    font-size: 12px;
+    line-height: 1;
+}
+.rk-adm-macts .rk-adm-danger {
+    grid-column: 1 / -1;
 }
 .rk-adm-madd {
     display: flex;
