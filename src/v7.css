@@ -671,8 +671,7 @@
     color: var(--plum, #8c2a4a);
 }
 .rk-head:not(.is-over) {
-    background: rgb(251 245 241 / 0.94);
-    backdrop-filter: blur(12px) saturate(120%);
+    background: rgb(251 245 241 / 0.97);
     border-bottom-color: rgb(140 42 74 / 0.14);
 }
 /* the colour field runs behind the header instead of stopping under it */

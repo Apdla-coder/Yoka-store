@@ -92,6 +92,7 @@ function Head() {
     const path = usePath();
     const [open, setOpen] = useState(false);
     const [hide, setHide] = useState(false);
+    const [over, setOver] = useState(true);
 
     /* الشريط بينزل مع السكرول لتحت ويرجع لما تطلع لفوق */
     useEffect(() => {
@@ -101,6 +102,9 @@ function Head() {
             raf = 0;
             const y = window.scrollY;
             const d = y - last;
+            /* شفاف وهو فوق الهيرو، وبقى أبيض بعد ما تعدّيه */
+            const hero = document.querySelector('.rk-h2');
+            setOver(hero ? y < hero.getBoundingClientRect().height * 0.55 : false);
             if (Math.abs(d) > 6) {
                 setHide(y > 140 && d > 0);
                 last = y;
@@ -109,6 +113,7 @@ function Head() {
         const onScroll = () => {
             if (!raf) raf = requestAnimationFrame(upd);
         };
+        upd();
         window.addEventListener('scroll', onScroll, { passive: true });
         return () => {
             window.removeEventListener('scroll', onScroll);
@@ -135,7 +140,7 @@ function Head() {
     }, [open]);
 
     return (
-        <header className={'rk-head' + (hide && !open ? ' is-hide' : '')}>
+        <header className={'rk-head' + (over ? ' is-over' : '') + (hide && !open ? ' is-hide' : '')}>
             <Link to="/" className="rk-mark">
                 <BrandSeal size={22} />
                 <span>
@@ -441,27 +446,6 @@ export function Home() {
             .filter((p): p is (typeof products)[number] => Boolean(p));
         return (chosen.length > 0 ? chosen : products.slice(0, 4)).slice(0, 8);
     }, [content.bestsellers.ids, products]);
-
-    useEffect(() => {
-        const head = document.querySelector('.rk-head');
-        const hero = document.querySelector('.rk-h2');
-        if (!head || !hero) return;
-        let raf = 0;
-        const upd = () => {
-            raf = 0;
-            const over = window.scrollY < hero.getBoundingClientRect().height * 0.55;
-            head.classList.toggle('is-over', over);
-        };
-        const onScroll = () => {
-            if (!raf) raf = requestAnimationFrame(upd);
-        };
-        upd();
-        window.addEventListener('scroll', onScroll, { passive: true });
-        return () => {
-            window.removeEventListener('scroll', onScroll);
-            if (raf) cancelAnimationFrame(raf);
-        };
-    }, []);
 
     const goAll = () => {
         const el = document.getElementById('rk-all');
