@@ -4,14 +4,16 @@ import { useCart } from './cart';
 import { SHIPPING, money } from './data';
 import { useCatalogue } from './data/useCatalogue';
 import { placeOrder } from './data/orders';
+import { useContent, payReady } from './data/content';
+import { PAY_LABEL, cleanRef, type PayMethod } from './data/pay';
 
-/* Checkout is a demo: no payment, no order leaves the browser. The shape below
-   is the one an order will be posted to Supabase with later, so nothing has to
-   be re-modelled when the backend arrives. */
+/* الطلب بيتسجل في Supabase: الأوردر وبنوده، وطريقة الدفع وحالتها في أول سطر
+   من الملاحظات. مفيش بوابة دفع: التحويل يدوي، والمتجر بيأكده من اللوحة. */
 
 export type OrderDraft = {
     customer: { name: string; phone: string; governorate: string; address: string; notes: string };
-    payment_method: 'cod' | 'card_on_delivery';
+    payment_method: PayMethod;
+    payment_ref: string;
     items: { product_id: string; variant: string; qty: number; unit_price: number }[];
     subtotal: number;
     shipping: number;
@@ -23,25 +25,39 @@ const GOVS = ['القاهرة','الجيزة','الإسكندرية','القلي
 
 const orderNo = () => 'YK-' + String(Math.floor(100000 + Math.random() * 899999));
 
-type Errors = Partial<Record<'name' | 'phone' | 'governorate' | 'address', string>>;
+type Errors = Partial<Record<'name' | 'phone' | 'governorate' | 'address' | 'ref', string>>;
 
-function validate(f: OrderDraft['customer']): Errors {
+function validate(f: OrderDraft['customer'], method: PayMethod, ref: string): Errors {
     const e: Errors = {};
     if (f.name.trim().length < 3) e.name = 'اكتب اسمك الكامل';
     if (!/^01[0-9]{9}$/.test(f.phone.replace(/\s|-/g, ''))) e.phone = 'رقم موبايل مصري، ١١ رقم ويبدأ بـ 01';
     if (!f.governorate) e.governorate = 'اختار المحافظة';
     if (f.address.trim().length < 10) e.address = 'اكتب العنوان بالتفصيل: الشارع، رقم العمارة، الدور';
+    if (method !== 'cod' && cleanRef(ref).length < 4) e.ref = 'اكتب رقم العملية اللي ظهر لك بعد التحويل';
     return e;
 }
 
 export function CheckoutPage() {
     const cart = useCart();
     const { byId } = useCatalogue();
+    const content = useContent();
+    const ready = payReady(content.pay);
     const [step, setStep] = useState<1 | 2 | 3>(1);
     const [touched, setTouched] = useState(false);
     const [form, setForm] = useState<OrderDraft['customer']>({ name: '', phone: '', governorate: '', address: '', notes: '' });
-    const [pay, setPay] = useState<OrderDraft['payment_method']>('cod');
+    const [pay, setPay] = useState<PayMethod>(ready.cod ? 'cod' : ready.instapay ? 'instapay' : ready.wallet ? 'wallet' : 'cod');
+    const [ref, setRef] = useState('');
+    const [copied, setCopied] = useState(false);
     const [order, setOrder] = useState<{ no: string; draft: OrderDraft } | null>(null);
+
+    const methods = (['cod', 'instapay', 'wallet'] as PayMethod[]).filter((m) => ready[m]);
+    /* لو الطريقة المختارة اتقفلت من اللوحة وهي الصفحة مفتوحة */
+    useEffect(() => {
+        if (methods.length && !methods.includes(pay)) setPay(methods[0]);
+    }, [methods, pay]);
+
+    const target = pay === 'instapay' ? content.pay.instapay.handle.trim() : pay === 'wallet' ? content.pay.wallet.number.trim() : '';
+    const holder = pay === 'instapay' ? content.pay.instapay.holder.trim() : pay === 'wallet' ? content.pay.wallet.holder.trim() : '';
 
     const rows = useMemo(
         () =>
@@ -57,7 +73,7 @@ export function CheckoutPage() {
     const subtotal = rows.reduce((s, r) => s + r.product.price * r.line.qty, 0);
     const shipping = rows.length === 0 ? 0 : SHIPPING;
     const total = subtotal + shipping;
-    const errors = validate(form);
+    const errors = validate(form, pay, ref);
 
     useEffect(() => {
         window.scrollTo(0, 0);
@@ -67,6 +83,7 @@ export function CheckoutPage() {
         const draft: OrderDraft = {
             customer: form,
             payment_method: pay,
+            payment_ref: pay === 'cod' ? '' : cleanRef(ref),
             items: rows.map((r) => ({ product_id: r.line.id, variant: r.line.variant, qty: r.line.qty, unit_price: r.product.price })),
             subtotal,
             shipping,
@@ -79,7 +96,7 @@ export function CheckoutPage() {
         } catch {}
         setOrder({ no, draft });
         setStep(3);
-        // the row is written in the background; the screen never waits on it
+        // السطر بيتكتب في الخلفية؛ الشاشة ما بتستناش الرد
         const names: Record<string, string> = {};
         rows.forEach((r) => {
             names[r.line.id] = r.product.name;
@@ -88,7 +105,20 @@ export function CheckoutPage() {
         cart.clear();
     };
 
-    const now = new Date();
+    const copy = async () => {
+        try {
+            await navigator.clipboard.writeText(target);
+            setCopied(true);
+            window.setTimeout(() => setCopied(false), 2200);
+        } catch {
+            setCopied(false);
+        }
+    };
+
+    const transfer = pay !== 'cod';
+    const payLine = transfer
+        ? `${PAY_LABEL[pay]} · رقم العملية ${cleanRef(ref)}`
+        : PAY_LABEL.cod;
 
     return (
         <main className="rk-co" dir="rtl">
@@ -109,11 +139,17 @@ export function CheckoutPage() {
                     <div className="rk-coh">اتسجل الأوردر</div>
                     <p className="rk-coorder">{order.no}</p>
                     <p className="rk-plede">
-                        هنتواصل معاك قبل التسليم لتأكيد التوصيل.
+                        {order.draft.payment_method === 'cod'
+                            ? 'هنتواصل معاك قبل التسليم لتأكيد التوصيل، وتدفع كاش لما يوصلك.'
+                            : `مستنيين تأكيد التحويل. اتأكد إنك حوّلت المبلغ وبعت رقم العملية ${order.draft.payment_ref}، وهنراجع التحويل ونتواصل معاك قبل التسليم.`}
                     </p>
                     <div className="rk-conote">
                         <b>دي نسخة تجريبية</b>
-                        <p>مفيش دفع حقيقي. الأوردر ده اتسجل كطلب تجريبي عشان نجرّب الشكل، ومش هيتنفذ ولا هيتبعت منه حاجة.</p>
+                        <p>
+                            {order.draft.payment_method === 'cod'
+                                ? 'مفيش دفع حقيقي. الأوردر ده اتسجل كطلب تجريبي عشان نجرّب الشكل، ومش هيتنفذ ولا هيتبعت منه حاجة.'
+                                : 'المنتجات والأسعار هنا مؤقتة. الأوردر بيتسجل للمتجر فعلًا عشان نجرّب طريقة التحويل، ومش هيتشحن منه حاجة.'}
+                        </p>
                     </div>
                     <Link to="/shop" className="rk-pill rk-pill-dark">
                         كمّل تسوّق
@@ -147,7 +183,8 @@ export function CheckoutPage() {
                             <p>{form.address}</p>
                             {form.notes && <p className="rk-plede">ملاحظات: {form.notes}</p>}
                             <div className="rk-coh">طريقة الدفع</div>
-                            <p>{pay === 'cod' ? 'الدفع عند الاستلام' : 'كارت عند الاستلام (تجريبي)'}</p>
+                            <p>{payLine}</p>
+                            {transfer && <p className="rk-plede">حوّلت على {target}</p>}
                         </div>
                         <div className="rk-corow">
                             <button type="button" className="rk-pill" onClick={() => setStep(1)}>
@@ -197,16 +234,55 @@ export function CheckoutPage() {
                     </label>
 
                     <h2>طريقة الدفع</h2>
-                    <div className="rk-copay">
-                        <button type="button" className={pay === 'cod' ? 'on' : ''} onClick={() => setPay('cod')}>
-                            <b>الدفع عند الاستلام</b>
-                            <i>تدفع كاش لما الأوردر يوصلك</i>
-                        </button>
-                        <button type="button" className={pay === 'card_on_delivery' ? 'on' : ''} onClick={() => setPay('card_on_delivery')}>
-                            <b>كارت عند الاستلام</b>
-                            <i>المنادي معاه ماكينة، تجريبي</i>
-                        </button>
-                    </div>
+                    {methods.length === 0 ? (
+                        <p className="rk-copayoff">الدفع مش متاح دلوقتي. كلّمنا ونكمّل معاك الأوردر.</p>
+                    ) : (
+                        <div className="rk-copay">
+                            {methods.map((m) => (
+                                <button key={m} type="button" className={pay === m ? 'on' : ''} onClick={() => setPay(m)} aria-pressed={pay === m}>
+                                    <b>{PAY_LABEL[m]}</b>
+                                    <i>
+                                        {m === 'cod'
+                                            ? 'تدفع كاش لما الأوردر يوصلك'
+                                            : m === 'instapay'
+                                              ? 'حوّل على إنستا باي واكتب رقم العملية'
+                                              : 'حوّل على المحفظة واكتب رقم العملية'}
+                                    </i>
+                                </button>
+                            ))}
+                        </div>
+                    )}
+
+                    {transfer && (
+                        <div className="rk-copaybox">
+                            <div className="rk-copayto">
+                                <span>{pay === 'instapay' ? 'حوّل على إنستا باي' : 'حوّل على المحفظة'}</span>
+                                <b dir="ltr">{target}</b>
+                                {holder && <i>{holder}</i>}
+                                <button type="button" className="rk-copybtn" onClick={copy}>
+                                    {copied ? 'اتنسخ' : 'انسخ الرقم'}
+                                </button>
+                            </div>
+                            <ol className="rk-copysteps">
+                                <li>حوّل {money(total)} ج.م على {pay === 'instapay' ? 'العنوان' : 'الرقم'} اللي فوق.</li>
+                                <li>خد رقم العملية من التطبيق بعد التحويل.</li>
+                                <li>اكتبه هنا تحت، وبعدها كمّل الطلب.</li>
+                            </ol>
+                            <label className={'rk-cofield' + (touched && errors.ref ? ' bad' : '')}>
+                                <span>رقم العملية</span>
+                                <input
+                                    value={ref}
+                                    onChange={(e) => setRef(cleanRef(e.target.value))}
+                                    placeholder="مثال 0231784592"
+                                    inputMode="numeric"
+                                    dir="ltr"
+                                    autoComplete="off"
+                                />
+                                {touched && errors.ref && <i>{errors.ref}</i>}
+                            </label>
+                            <p className="rk-plede">الأوردر هيتسجل «بانتظار تأكيد التحويل» لحد ما نراجعه.</p>
+                        </div>
+                    )}
 
                     <div className="rk-cosum">
                         <span>{rows.length} منتج · {money(total)} ج.م</span>
@@ -215,7 +291,7 @@ export function CheckoutPage() {
                         </button>
                     </div>
                     <p className="rk-conote rk-conote-sm">
-                        <b>نسخة تجريبية</b> — مفيش دفع حقيقي، والأوردر بيتسجل كتجربة بس.
+                        <b>نسخة تجريبية</b> — المنتجات والأسعار هنا مؤقتة، والأوردر بيتسجل للمتجر عشان نجرّب الشكل.
                     </p>
                 </section>
             )}

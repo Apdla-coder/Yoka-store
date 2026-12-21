@@ -34,8 +34,16 @@ export type Seasonal = {
     theme: boolean;
 };
 
+/* طرق الدفع: الدفع عند الاستلام مالوش رقم، والتحويل محتاج رقم مظبوط عشان يظهر */
+export type Pay = {
+    cod: boolean;
+    instapay: { on: boolean; handle: string; holder: string };
+    wallet: { on: boolean; number: string; holder: string };
+};
+
 export type Content = {
     cats: Cat[];
+    pay: Pay;
     docs: Record<string, Doc>;
     texts: Texts;
     hero: HeroCopy;
@@ -67,6 +75,7 @@ export const DEFAULTS: Content = {
         { id: 'perfume', label: 'عطور' },
     ],
     docs: DOC_DEFAULTS,
+    pay: { cod: true, instapay: { on: false, handle: '', holder: '' }, wallet: { on: false, number: '', holder: '' } },
     texts: {
         social: [],
         trust: [
@@ -90,6 +99,15 @@ export const DEFAULTS: Content = {
     offers: { on: false, title: 'عروض الأسبوع', items: [] },
     seasonal: { on: false, title: '', body: '', ids: [], snow: false, heroLine: '', giftIds: [], ribbon: false, theme: false },
 };
+
+/* طريقة الدفع تظهر للعميل بس لو مفتوحة ورقمها مظبوط */
+export function payReady(p: Pay) {
+    return {
+        cod: p.cod === true,
+        instapay: p.instapay.on === true && p.instapay.handle.trim().length >= 4,
+        wallet: p.wallet.on === true && p.wallet.number.replace(/\D/g, '').length >= 10,
+    };
+}
 
 export const mergeContent = (row: Record<string, unknown>): Content => {
     const next: Content = { ...DEFAULTS };
@@ -136,6 +154,24 @@ export const mergeContent = (row: Record<string, unknown>): Content => {
             .filter((c): c is Cat => Boolean(c && typeof c.id === 'string' && c.id.trim() && typeof c.label === 'string' && c.label.trim()))
             .map((c) => ({ id: c.id.trim(), label: c.label.trim() }));
         if (list.length > 0) next.cats = list;
+    }
+    if (row.pay && typeof row.pay === 'object') {
+        const p = row.pay as Partial<Pay>;
+        const str = (v: unknown) => (typeof v === 'string' ? v : '');
+        const on = (v: unknown, fallback: boolean) => (typeof v === 'boolean' ? v : fallback);
+        next.pay = {
+            cod: on(p.cod, DEFAULTS.pay.cod),
+            instapay: {
+                on: on(p.instapay?.on, false),
+                handle: str(p.instapay?.handle),
+                holder: str(p.instapay?.holder),
+            },
+            wallet: {
+                on: on(p.wallet?.on, false),
+                number: str(p.wallet?.number),
+                holder: str(p.wallet?.holder),
+            },
+        };
     }
     if (row.hero && typeof row.hero === 'object') next.hero = { ...DEFAULTS.hero, ...(row.hero as HeroCopy) };
     if (Array.isArray(row.order)) next.order = (row.order as string[]).filter((k) => k in SECTION_LABEL);

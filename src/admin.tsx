@@ -10,6 +10,7 @@ import { clearContentCache, mergeContent } from './data/content';
 import { DEFAULTS, SECTION_LABEL, type Cat, type Content, type Doc } from './data/content';
 import { DOC_SLUGS } from './pages';
 import { getCategories, getFeatured } from './data/index';
+import { PAY_LABEL, PAY_STATUS_LABEL, readPay, withPayStatus, type PayStatus } from './data/pay';
 
 const URL = 'https://pzzurpnmcreiulrokqih.supabase.co';
 const KEY = 'sb_publishable_MeGwp37lV-gqvDCgRbz8pA_99RYl2x0';
@@ -896,6 +897,28 @@ function OrdersTab({
         }
     };
 
+    const payOf = (o: OrderRow) => readPay(o.notes);
+
+    const setPayStatus = async (o: OrderRow, status: PayStatus) => {
+        setErr(null);
+        setBusy(true);
+        const notes = withPayStatus(o.notes, status);
+        try {
+            await api(`/rest/v1/orders?id=eq.${o.id}`, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+                body: JSON.stringify({ notes }),
+            });
+            await reload();
+            setNote(status === 'paid' ? 'اتأكد التحويل' : 'التحويل رجع بانتظار التأكيد');
+            setOpen({ ...o, notes });
+        } catch (e) {
+            setErr((e as Error).message);
+        } finally {
+            setBusy(false);
+        }
+    };
+
     const remove = async (o: OrderRow) => {
         setErr(null);
         setBusy(true);
@@ -945,6 +968,12 @@ function OrdersTab({
                             <span className="rk-adm-status" data-s={o.status}>
                                 {STATUS.find((s) => s.id === o.status)?.label || o.status}
                             </span>
+                            {payOf(o).method !== 'cod' && (
+                                <span className="rk-adm-pay" data-s={payOf(o).status}>
+                                    {PAY_LABEL[payOf(o).method]}
+                                    {payOf(o).status === 'pending' ? ' · بانتظار التأكيد' : payOf(o).status === 'paid' ? ' · اتأكد' : ''}
+                                </span>
+                            )}
                             <button type="button" onClick={() => setOpen(open?.id === o.id ? null : o)}>
                                 {open?.id === o.id ? 'إغلاق' : 'تفاصيل'}
                             </button>
@@ -952,7 +981,33 @@ function OrdersTab({
                         {open?.id === o.id && (
                             <div className="rk-adm-detail">
                                 <p className="rk-adm-addr">{o.address}</p>
-                                {o.notes && <p className="rk-adm-addr">ملاحظات: {o.notes}</p>}
+                                {payOf(o).note && <p className="rk-adm-addr">ملاحظات: {payOf(o).note}</p>}
+                                <div className="rk-adm-paybox">
+                                    <div className="rk-adm-payrow">
+                                        <span>طريقة الدفع</span>
+                                        <b>{PAY_LABEL[payOf(o).method]}</b>
+                                    </div>
+                                    {payOf(o).method !== 'cod' && (
+                                        <>
+                                            <div className="rk-adm-payrow">
+                                                <span>رقم العملية</span>
+                                                <b dir="ltr">{payOf(o).ref || '—'}</b>
+                                            </div>
+                                            <div className="rk-adm-payrow">
+                                                <span>حالة التحويل</span>
+                                                <b>{PAY_STATUS_LABEL[payOf(o).status]}</b>
+                                            </div>
+                                            <div className="rk-adm-statusrow">
+                                                <button type="button" data-on={payOf(o).status === 'paid' ? '1' : '0'} onClick={() => setPayStatus(o, 'paid')} disabled={busy}>
+                                                    اتأكد التحويل
+                                                </button>
+                                                <button type="button" data-on={payOf(o).status === 'pending' ? '1' : '0'} onClick={() => setPayStatus(o, 'pending')} disabled={busy}>
+                                                    لسه ما اتأكدش
+                                                </button>
+                                            </div>
+                                        </>
+                                    )}
+                                </div>
                                 <ul className="rk-adm-items">
                                     {(byOrder.get(o.id) || []).map((i) => (
                                         <li key={i.id}>
@@ -1058,7 +1113,7 @@ function ContentTab({
     setErr: (s: string | null) => void;
 }) {
     const [content, setContent] = useState<Content>(DEFAULTS);
-    const [sub, setSub] = useState<'hero' | 'layout' | 'home' | 'winter' | 'pages' | 'texts'>('hero');
+    const [sub, setSub] = useState<'hero' | 'layout' | 'home' | 'winter' | 'pay' | 'pages' | 'texts'>('hero');
     const [names, setNames] = useState<{ id: string; name: string }[]>([]);
     /* النص اللي ظاهر فعلاً في الهيرو دلوقتي — بنعرضه في الحقول بدل ما تكون فاضية */
     const [heroLive, setHeroLive] = useState({ kicker: '', title: '', sub: '', name: '' });
@@ -1160,6 +1215,7 @@ function ContentTab({
         { id: 'layout', label: 'الترتيب' },
         { id: 'home', label: 'الأقسام' },
         { id: 'winter', label: 'الشتاء' },
+        { id: 'pay', label: 'الدفع' },
         { id: 'pages', label: 'الصفحات' },
         { id: 'texts', label: 'نصوص' },
     ];
@@ -1359,6 +1415,82 @@ function ContentTab({
                         حفظ القسم
                     </button>
                 </div>
+            </div>
+
+            <div className="rk-adm-card rk-adm-form" hidden={sub !== 'pay'}>
+                <h2>طرق الدفع</h2>
+                <p>اللي تقفله بيختفي من صفحة الدفع، والطريقة اللي من غير رقم مظبوط مش بتظهر للعميل أصلًا. مفيش بوابة دفع: التحويل يدوي، والأوردر بيتسجل «بانتظار تأكيد التحويل» لحد ما تأكده من تاب الأوردرات.</p>
+                <label className="rk-adm-check">
+                    <input type="checkbox" checked={content.pay.cod} onChange={(e) => setContent({ ...content, pay: { ...content.pay, cod: e.target.checked } })} />
+                    <span>الدفع عند الاستلام</span>
+                </label>
+
+                <h2 style={{ marginTop: 8 }}>إنستا باي</h2>
+                <label className="rk-adm-check">
+                    <input
+                        type="checkbox"
+                        checked={content.pay.instapay.on}
+                        onChange={(e) => setContent({ ...content, pay: { ...content.pay, instapay: { ...content.pay.instapay, on: e.target.checked } } })}
+                    />
+                    <span>التحويل على إنستا باي متاح</span>
+                </label>
+                <div className="rk-adm-grid">
+                    <label>
+                        <span>عنوان إنستا باي</span>
+                        <input
+                            dir="ltr"
+                            value={content.pay.instapay.handle}
+                            placeholder="name@instapay"
+                            onChange={(e) => setContent({ ...content, pay: { ...content.pay, instapay: { ...content.pay.instapay, handle: e.target.value } } })}
+                        />
+                    </label>
+                    <label>
+                        <span>اسم صاحب الحساب</span>
+                        <input
+                            value={content.pay.instapay.holder}
+                            placeholder="الاسم زي ما هو على الحساب"
+                            onChange={(e) => setContent({ ...content, pay: { ...content.pay, instapay: { ...content.pay.instapay, holder: e.target.value } } })}
+                        />
+                    </label>
+                </div>
+                {content.pay.instapay.on && content.pay.instapay.handle.trim().length < 4 && <p className="rk-adm-note">مفيش عنوان مكتوب، فاختيار إنستا باي مش هيظهر للعميل.</p>}
+
+                <h2 style={{ marginTop: 8 }}>محفظة إلكترونية</h2>
+                <label className="rk-adm-check">
+                    <input
+                        type="checkbox"
+                        checked={content.pay.wallet.on}
+                        onChange={(e) => setContent({ ...content, pay: { ...content.pay, wallet: { ...content.pay.wallet, on: e.target.checked } } })}
+                    />
+                    <span>التحويل على المحفظة متاح</span>
+                </label>
+                <div className="rk-adm-grid">
+                    <label>
+                        <span>رقم المحفظة</span>
+                        <input
+                            dir="ltr"
+                            inputMode="tel"
+                            value={content.pay.wallet.number}
+                            placeholder="01xxxxxxxxx"
+                            onChange={(e) => setContent({ ...content, pay: { ...content.pay, wallet: { ...content.pay.wallet, number: e.target.value } } })}
+                        />
+                    </label>
+                    <label>
+                        <span>اسم صاحب المحفظة</span>
+                        <input
+                            value={content.pay.wallet.holder}
+                            onChange={(e) => setContent({ ...content, pay: { ...content.pay, wallet: { ...content.pay.wallet, holder: e.target.value } } })}
+                        />
+                    </label>
+                </div>
+                {content.pay.wallet.on && content.pay.wallet.number.replace(/\D/g, '').length < 10 && <p className="rk-adm-note">رقم المحفظة ناقص، فاختيار المحفظة مش هيظهر للعميل.</p>}
+
+                <div className="rk-adm-actions">
+                    <button type="button" className="rk-adm-primary" onClick={() => save('pay', content.pay)} disabled={busy}>
+                        حفظ الدفع
+                    </button>
+                </div>
+                <p className="rk-adm-note">لو فعّلت التحويل، عدّل سطر «الدفع عند الاستلام» في تاب «نصوص» عشان مايقولش إن مفيش دفع أونلاين.</p>
             </div>
 
             <div className="rk-adm-card rk-adm-form" hidden={sub !== 'pages'}>

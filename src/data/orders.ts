@@ -4,6 +4,7 @@
    is a demo screen, and a customer must never see an error from the backend. */
 
 import type { OrderDraft } from '../checkout';
+import { writePay } from './pay';
 
 const URL = 'https://pzzurpnmcreiulrokqih.supabase.co';
 const KEY = 'sb_publishable_MeGwp37lV-gqvDCgRbz8pA_99RYl2x0';
@@ -30,7 +31,12 @@ export async function placeOrder(draft: OrderDraft, names: Record<string, string
             phone: draft.customer.phone.trim(),
             address: draft.customer.address.trim(),
             city: draft.customer.governorate,
-            notes: draft.customer.notes.trim(),
+            notes: writePay({
+                method: draft.payment_method,
+                status: draft.payment_method === 'cod' ? 'cod' : 'pending',
+                ref: draft.payment_ref,
+                note: draft.customer.notes,
+            }),
             subtotal: draft.subtotal,
             shipping: draft.shipping,
             total: draft.total,

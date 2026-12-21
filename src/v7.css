@@ -1510,6 +1510,61 @@
     font-size: 11.5px;
     opacity: 0.72;
 }
+.rk-copayoff {
+    margin: 0 0 14px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: rgb(0 0 0 / 0.2);
+    font-size: 12.5px;
+}
+.rk-copaybox {
+    display: grid;
+    gap: 12px;
+    margin: 0 0 16px;
+    padding: 14px;
+    border-radius: 18px;
+    background: rgb(255 255 255 / 0.07);
+    border: 1px solid rgb(255 255 255 / 0.12);
+}
+.rk-copayto {
+    display: grid;
+    gap: 3px;
+    justify-items: start;
+}
+.rk-copayto span {
+    font-size: 11.5px;
+    opacity: 0.75;
+}
+.rk-copayto b {
+    font-size: 19px;
+    letter-spacing: 0.02em;
+}
+.rk-copayto i {
+    font-style: normal;
+    font-size: 11.5px;
+    opacity: 0.75;
+}
+.rk-copybtn {
+    margin-top: 6px;
+    padding: 7px 13px;
+    border-radius: 999px;
+    border: 1px solid rgb(255 255 255 / 0.28);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+}
+.rk-copysteps {
+    margin: 0;
+    padding-inline-start: 18px;
+    font-size: 12.5px;
+    line-height: 1.85;
+    opacity: 0.9;
+}
+.rk-copaybox .rk-cofield {
+    margin-bottom: 0;
+}
 .rk-cosum {
     display: flex;
     align-items: center;
@@ -3015,6 +3070,39 @@
 .rk-adm-status[data-s='cancelled'] {
     background: #f7e8e9;
     color: #a4262c;
+}
+.rk-adm-pay {
+    font-size: 11px;
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: #f3eee6;
+    color: #7a5a3a;
+}
+.rk-adm-pay[data-s='pending'] {
+    background: #fdf1dc;
+    color: #8a5a12;
+}
+.rk-adm-pay[data-s='paid'] {
+    background: #e8f2ec;
+    color: #2f6b45;
+}
+.rk-adm-paybox {
+    display: grid;
+    gap: 6px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: #fbf5f1;
+}
+.rk-adm-payrow {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 12.5px;
+    color: #6b5560;
+}
+.rk-adm-payrow b {
+    color: #3b1a28;
+    font-weight: 600;
 }
 .rk-adm-detail {
     flex: 1 0 100%;
