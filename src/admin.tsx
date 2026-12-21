@@ -467,6 +467,48 @@ function ProductsTab({
         }
     };
 
+    /* صورة غلاف للفيديو: بناخد أول لقطة منه ونرفعها كصورة، عشان الجاليري
+       يبان فيه صورة قبل التشغيل بدل مربع أسود. لو فشلت، بنكمل من غيرها. */
+    const posterFor = async (f: File, slug: string): Promise<string | undefined> => {
+        try {
+            const src = URL.createObjectURL(f);
+            const v = document.createElement('video');
+            v.src = src;
+            v.muted = true;
+            v.playsInline = true;
+            v.preload = 'auto';
+            await new Promise((ok, no) => {
+                v.onloadeddata = ok;
+                v.onerror = no;
+            });
+            v.currentTime = 0.1;
+            await new Promise((ok) => {
+                v.onseeked = ok;
+            });
+            const w = 720;
+            const h = v.videoHeight ? Math.round((v.videoHeight / v.videoWidth) * w) : w;
+            const c = document.createElement('canvas');
+            c.width = w;
+            c.height = h;
+            const ctx = c.getContext('2d');
+            if (!ctx) return undefined;
+            ctx.drawImage(v, 0, 0, w, h);
+            const blob = await new Promise<Blob | null>((ok) => c.toBlob(ok, 'image/jpeg', 0.82));
+            URL.revokeObjectURL(src);
+            if (!blob) return undefined;
+            const path = `${slug}-poster-${Date.now()}.jpg`;
+            const up = await api(`/storage/v1/object/${BUCKET}/${path}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'image/jpeg', 'x-upsert': 'true' },
+                body: blob,
+            });
+            if (!up.ok) return undefined;
+            return `${URL}/storage/v1/object/public/${BUCKET}/${path}`;
+        } catch {
+            return undefined;
+        }
+    };
+
     /* رفع عنصر ميديا: الصور على الباكت القديم، والفيديو على باكت الفيديو.
        أي فشل بيظهر برسالة السيرفر نفسه عشان نعرف السبب بالظبط. */
     const uploadMedia = async (files: FileList | null, kind: 'image' | 'video') => {
@@ -491,7 +533,13 @@ function ProductsTab({
                     const body = await res.text().catch(() => '');
                     throw new Error(`الرفع فشل (${res.status}): ${body.slice(0, 180) || 'مفيش تفاصيل'}`);
                 }
-                list.push({ t: kind, url: `${URL}/storage/v1/object/public/${bucket}/${path}` });
+                const url = `${URL}/storage/v1/object/public/${bucket}/${path}`;
+                if (kind === 'video') {
+                    const poster = await posterFor(f, (edit.id || 'product').toLowerCase());
+                    list.push(poster ? { t: kind, url, poster } : { t: kind, url });
+                } else {
+                    list.push({ t: kind, url });
+                }
             }
             const firstImage = list.find((m) => m.t === 'image');
             setEdit({ ...edit, media: list, image: firstImage ? firstImage.url : edit.image });
