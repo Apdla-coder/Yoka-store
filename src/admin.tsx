@@ -38,6 +38,21 @@ type Row = {
 
 type MediaRow = { t: 'image' | 'video'; url: string; poster?: string };
 
+/* الصف في الداتابيز بيتخزن مختصر (t/u/p)؛ بنفكّه لشكل واحد للوحة */
+function normMedia(raw: unknown): MediaRow[] {
+    if (!Array.isArray(raw)) return [];
+    const out: MediaRow[] = [];
+    raw.forEach((x) => {
+        if (!x || typeof x !== 'object') return;
+        const o = x as { t?: unknown; u?: unknown; url?: unknown; p?: unknown; poster?: unknown };
+        const url = typeof o.url === 'string' ? o.url : typeof o.u === 'string' ? o.u : '';
+        if (!url) return;
+        const poster = typeof o.poster === 'string' ? o.poster : typeof o.p === 'string' ? o.p : undefined;
+        out.push(o.t === 'video' ? { t: 'video', url, poster } : { t: 'image', url });
+    });
+    return out;
+}
+
 type OrderRow = {
     id: string;
     created_at: string;
@@ -222,7 +237,8 @@ export function AdminPage() {
     const loadProducts = useCallback(async () => {
         if (!session) return;
         const res = await api('/rest/v1/products?select=*&order=sort.asc');
-        setRows((await res.json()) as Row[]);
+        const list = (await res.json()) as Row[];
+        setRows(list.map((r) => ({ ...r, media: normMedia(r.media) })));
     }, [api, session]);
 
     const loadOrders = useCallback(async () => {
@@ -695,7 +711,13 @@ function ProductsTab({
                             {(edit.media || []).map((m, i) => (
                                 <div className="rk-adm-mitem" key={m.url}>
                                     <div className="rk-adm-mpic">
-                                        {m.t === 'image' ? <img src={m.url} alt="" loading="lazy" /> : <span className="rk-adm-mvid">▶ فيديو</span>}
+                                        {m.t === 'image' ? (
+                                            <img src={m.url} alt="" loading="lazy" />
+                                        ) : m.poster ? (
+                                            <img src={m.poster} alt="" loading="lazy" />
+                                        ) : (
+                                            <span className="rk-adm-mvid">▶ فيديو</span>
+                                        )}
                                     </div>
                                     <div className="rk-adm-macts">
                                         <button type="button" onClick={() => moveMedia(i, -1)} disabled={busy || i === 0} aria-label="قدّم">
