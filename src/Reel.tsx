@@ -432,6 +432,8 @@ function Editorial() {
 
 export function Shop() {
     const { products, cats } = useCatalogue();
+    const reviewRows = useReviews();
+    const scoreMap = useMemo(() => scores(reviewRows), [reviewRows]);
     const xmas = useXmas();
     const [cat, setCat] = useState<string>(() => {
         const m = /[?&]cat=([^&]+)/.exec(typeof window === 'undefined' ? '' : window.location.search);
