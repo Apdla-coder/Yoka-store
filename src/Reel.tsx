@@ -9,7 +9,7 @@ import { StorePage, DOCS } from './pages';
 import { Footer } from './footer';
 import { useWishlist, HeartIcon } from './wishlist';
 import { useMeta } from './meta';
-import { FREE_OVER, SHIPPING, money, toView } from './data';
+import { SHIPPING, money, toView } from './data';
 import { pdpRenders } from './data/products';
 import { useCatalogue, useProduct } from './data/useCatalogue';
 import { BUDGETS, GOALS, SKINS, consult, detect, replyTo, type Budget, type Concern, type Goal, type Skin } from './consult';
@@ -136,10 +136,10 @@ function slidesFrom(featured: ReturnType<typeof useCatalogue>['featured']): Hero
 }
 
 const TRUST = [
-    ['توصيل لكل المحافظات', 'من 2 لـ 5 أيام'],
-    ['الدفع عند الاستلام', 'أو بالكارت'],
-    ['استبدال 14 يوم', 'لو المنتج مقفول'],
-    ['شحن مجاني', 'فوق 600 ج.م'],
+    ['شحن لكل المحافظات', 'للعنوان اللي تكتبه'],
+    ['الدفع عند الاستلام', 'مفيش دفع أونلاين'],
+    ['منتجات مختارة', 'بأسعار مكتوبة'],
+    ['استبدال لو فيه مشكلة', 'كلّمنا عليه'],
 ];
 
 function Essentials({ slides }: { slides: HeroSlide[] }) {
@@ -330,12 +330,12 @@ export function Shop() {
 
             <section className="rk-hcards" aria-label="قبل ما تشتري">
                 <Link to="/about" className="rk-hcard">
-                    <b>من إحنا</b>
-                    <span>سبع منتجات مختارة، والكاتالوج بيكبر بالراحة.</span>
+                    <b>من نحن؟</b>
+                    <span>مستحضرات تجميل مختارة بعناية.</span>
                 </Link>
                 <Link to="/shipping" className="rk-hcard">
                     <b>الشحن والتوصيل</b>
-                    <span>لكل المحافظات، من 2 لـ 5 أيام، ومجاني فوق 600 ج.م.</span>
+                    <span>بنشحن لكل المحافظات، والدفع عند الاستلام.</span>
                 </Link>
                 <Link to="/faq" className="rk-hcard">
                     <b>الأسئلة الشائعة</b>
@@ -508,12 +508,12 @@ export function Home() {
         cards: (
             <section className="rk-hcards" aria-label="قبل ما تشتري">
                 <Link to="/about" className="rk-hcard">
-                    <b>من إحنا</b>
-                    <span>سبع منتجات مختارة، والكاتالوج بيكبر بالراحة.</span>
+                    <b>من نحن؟</b>
+                    <span>مستحضرات تجميل مختارة بعناية.</span>
                 </Link>
                 <Link to="/shipping" className="rk-hcard">
                     <b>الشحن والتوصيل</b>
-                    <span>لكل المحافظات، من 2 لـ 5 أيام، ومجاني فوق 600 ج.م.</span>
+                    <span>بنشحن لكل المحافظات، والدفع عند الاستلام.</span>
                 </Link>
                 <Link to="/faq" className="rk-hcard">
                     <b>الأسئلة الشائعة</b>
@@ -1035,7 +1035,7 @@ function ProductPage({ id }: { id: string }) {
                         <div className="rk-pdp-r">
                             <span>الشحن</span>
                             <b>
-                                {SHIPPING} ج.م · مجاني فوق {FREE_OVER} ج.م
+                                {SHIPPING} ج.م
                             </b>
                         </div>
                         <div className="rk-pdp-r">
@@ -1118,12 +1118,12 @@ function ProductPage({ id }: { id: string }) {
 
             <section className="rk-hcards" aria-label="قبل ما تشتري">
                 <Link to="/about" className="rk-hcard">
-                    <b>من إحنا</b>
-                    <span>سبع منتجات مختارة، والكاتالوج بيكبر بالراحة.</span>
+                    <b>من نحن؟</b>
+                    <span>مستحضرات تجميل مختارة بعناية.</span>
                 </Link>
                 <Link to="/shipping" className="rk-hcard">
                     <b>الشحن والتوصيل</b>
-                    <span>لكل المحافظات، من 2 لـ 5 أيام، ومجاني فوق 600 ج.م.</span>
+                    <span>بنشحن لكل المحافظات، والدفع عند الاستلام.</span>
                 </Link>
                 <Link to="/faq" className="rk-hcard">
                     <b>الأسئلة الشائعة</b>
@@ -1151,10 +1151,9 @@ export function CartPanel() {
         .filter((row): row is { line: { id: string; variant: string; qty: number }; product: Product } => row !== null);
 
     const subtotal = rows.reduce((sum, r) => sum + r.product.price * r.line.qty, 0);
-    const shipping = rows.length === 0 || subtotal >= FREE_OVER ? 0 : SHIPPING;
+    const shipping = rows.length === 0 ? 0 : SHIPPING;
     const total = subtotal + shipping;
     const pieces = rows.reduce((n, r) => n + r.line.qty, 0);
-    const toFree = Math.max(0, FREE_OVER - subtotal);
 
     return (
         <div className="rk-cartlayer">
@@ -1203,7 +1202,6 @@ export function CartPanel() {
                             ))}
                         </ul>
 
-                        {toFree > 0 && <p className="rk-pfree">باقي {money(toFree)} ج.م عشان الشحن يبقى مجاني.</p>}
 
                         <div className="rk-psum">
                             <div>

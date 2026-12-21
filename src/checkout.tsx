@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from './kit';
 import { useCart } from './cart';
-import { FREE_OVER, SHIPPING, money } from './data';
+import { SHIPPING, money } from './data';
 import { useCatalogue } from './data/useCatalogue';
 import { placeOrder } from './data/orders';
 
@@ -56,7 +56,7 @@ export function CheckoutPage() {
     );
 
     const subtotal = rows.reduce((s, r) => s + r.product.price * r.line.qty, 0);
-    const shipping = rows.length === 0 || subtotal >= FREE_OVER ? 0 : SHIPPING;
+    const shipping = rows.length === 0 ? 0 : SHIPPING;
     const total = subtotal + shipping;
     const errors = validate(form);
 
