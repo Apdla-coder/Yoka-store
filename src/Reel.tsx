@@ -1169,6 +1169,7 @@ function Related({ p }: { p: ProductView }) {
     const scoreMap = useMemo(() => scores(reviewRows), [reviewRows]);
     const [show, setShow] = useState(false);
     const host = useRef<HTMLElement | null>(null);
+    const items = useMemo(() => products.filter((x) => x.id !== p.id && x.cat === p.cat).slice(0, 4), [products, p]);
     useEffect(() => {
         const el = host.current;
         if (!el || show) return;
@@ -1183,7 +1184,6 @@ function Related({ p }: { p: ProductView }) {
         io.observe(el);
         return () => io.disconnect();
     }, [show, items.length]);
-    const items = useMemo(() => products.filter((x) => x.id !== p.id && x.cat === p.cat).slice(0, 4), [products, p]);
     if (items.length === 0) return null;
     return (
         <section className="rk-cloud rk-cloud-tight" ref={host}>
