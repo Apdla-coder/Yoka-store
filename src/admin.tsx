@@ -15,6 +15,7 @@ import { PAY_LABEL, PAY_STATUS_LABEL, readPay, withPayStatus, type PayStatus } f
 const URL = 'https://pzzurpnmcreiulrokqih.supabase.co';
 const KEY = 'sb_publishable_MeGwp37lV-gqvDCgRbz8pA_99RYl2x0';
 const BUCKET = 'product-images';
+const VIDEO_BUCKET = 'product-video';
 const SESSION = 'yoka:admin';
 
 type Session = { token: string; refresh: string; email: string; at: number };
@@ -32,7 +33,10 @@ type Row = {
     compare_at?: number | null;
     badge?: string | null;
     features?: { label: string; value: string }[] | null;
+    media?: MediaRow[] | null;
 };
+
+type MediaRow = { t: 'image' | 'video'; url: string; poster?: string };
 
 type OrderRow = {
     id: string;
@@ -388,6 +392,8 @@ function ProductsTab({
     const [busy, setBusy] = useState(false);
     const [q, setQ] = useState('');
     const file = useRef<HTMLInputElement | null>(null);
+    const imgPick = useRef<HTMLInputElement | null>(null);
+    const vidPick = useRef<HTMLInputElement | null>(null);
 
     const blank = (): Editor => ({ id: '', name: '', category: cats[0]?.id || 'skincare', price: 0, description: '', image: '', stock: 0, sort: rows.length + 1, active: true });
 
@@ -415,7 +421,10 @@ function ProductsTab({
                 compare_at: edit.compare_at ? Number(edit.compare_at) : null,
                 badge: (edit.badge || '').trim() || null,
                 features: (edit.features || []).filter((f) => f.label || f.value),
+                media: (edit.media || []).map((m) => (m.t === 'video' ? { t: 'video', u: m.url, p: m.poster } : { t: 'image', u: m.url })),
             };
+            const cover = (edit.media || []).find((m) => m.t === 'image');
+            if (cover) body.image = cover.url;
             if (!body.id || !body.name || body.price <= 0) throw new Error('لازم ID واسم وسعر أكبر من صفر');
             const exists = rows.some((r) => r.id === body.id);
             /* return=representation عشان نعرف إن الصف اتكتب فعلاً، مش بس إن الطلب عدّى */
@@ -456,6 +465,62 @@ function ProductsTab({
         } finally {
             setBusy(false);
         }
+    };
+
+    /* رفع عنصر ميديا: الصور على الباكت القديم، والفيديو على باكت الفيديو.
+       أي فشل بيظهر برسالة السيرفر نفسه عشان نعرف السبب بالظبط. */
+    const uploadMedia = async (files: FileList | null, kind: 'image' | 'video') => {
+        if (!edit || !files || files.length === 0) return;
+        setErr(null);
+        setBusy(true);
+        try {
+            const bucket = kind === 'video' ? VIDEO_BUCKET : BUCKET;
+            const list = [...(edit.media || [])];
+            const picked = Array.from(files).slice(0, kind === 'video' ? 1 : 5);
+            for (const f of picked) {
+                if (kind === 'image' && list.filter((m) => m.t === 'image').length >= 5) break;
+                if (kind === 'video' && list.some((m) => m.t === 'video')) break;
+                const ext = (f.name.split('.').pop() || (kind === 'video' ? 'mp4' : 'jpg')).toLowerCase();
+                const path = `${(edit.id || 'product').toLowerCase()}-${kind}-${Date.now()}-${list.length}.${ext}`;
+                const res = await api(`/storage/v1/object/${bucket}/${path}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': f.type || (kind === 'video' ? 'video/mp4' : 'image/jpeg'), 'x-upsert': 'true' },
+                    body: f,
+                });
+                if (!res.ok) {
+                    const body = await res.text().catch(() => '');
+                    throw new Error(`الرفع فشل (${res.status}): ${body.slice(0, 180) || 'مفيش تفاصيل'}`);
+                }
+                list.push({ t: kind, url: `${URL}/storage/v1/object/public/${bucket}/${path}` });
+            }
+            const firstImage = list.find((m) => m.t === 'image');
+            setEdit({ ...edit, media: list, image: firstImage ? firstImage.url : edit.image });
+            setNote(kind === 'video' ? 'اترفع الفيديو' : 'اترفعت الصورة');
+        } catch (e) {
+            setErr((e as Error).message);
+        } finally {
+            setBusy(false);
+        }
+    };
+
+    const moveMedia = (i: number, d: -1 | 1) => {
+        if (!edit) return;
+        const list = [...(edit.media || [])];
+        const j = i + d;
+        if (i < 0 || j < 0 || j >= list.length) return;
+        [list[i], list[j]] = [list[j], list[i]];
+        const firstImage = list.find((m) => m.t === 'image');
+        setEdit({ ...edit, media: list, image: firstImage ? firstImage.url : edit.image });
+    };
+
+    /* المسح بيشيل العنصر من المنتج بس؛ الملف بيفضل في التخزين لحد ما نمسحه من
+       الداشبورد. أحسن من إننا نمسح ملف لسه مستخدم في منتج تاني. */
+    const dropMedia = (i: number) => {
+        if (!edit) return;
+        const list = [...(edit.media || [])];
+        list.splice(i, 1);
+        const firstImage = list.find((m) => m.t === 'image');
+        setEdit({ ...edit, media: list, image: firstImage ? firstImage.url : edit.image });
     };
 
     const toggleActive = async (r: Row) => {
@@ -575,13 +640,71 @@ function ProductsTab({
                         <span>الوصف</span>
                         <textarea rows={3} value={edit.description || ''} onChange={(e) => setEdit({ ...edit, description: e.target.value })} />
                     </label>
+                    <h2 style={{ marginTop: 8 }}>صور وفيديو المنتج</h2>
+                    <p>لحد ٥ صور + فيديو واحد. الترتيب اللي تحت هو ترتيب الجاليري في صفحة المنتج، وأول صورة هي غلاف المنتج في المتجر.</p>
+                    {(edit.media || []).length > 0 && (
+                        <div className="rk-adm-media">
+                            {(edit.media || []).map((m, i) => (
+                                <div className="rk-adm-mitem" key={m.url}>
+                                    <div className="rk-adm-mpic">
+                                        {m.t === 'image' ? <img src={m.url} alt="" loading="lazy" /> : <span className="rk-adm-mvid">▶ فيديو</span>}
+                                    </div>
+                                    <div className="rk-adm-macts">
+                                        <button type="button" onClick={() => moveMedia(i, -1)} disabled={busy || i === 0} aria-label="قدّم">
+                                            ↑
+                                        </button>
+                                        <button type="button" onClick={() => moveMedia(i, 1)} disabled={busy || i === (edit.media || []).length - 1} aria-label="أخّر">
+                                            ↓
+                                        </button>
+                                        <button type="button" className="rk-adm-danger" onClick={() => dropMedia(i)} disabled={busy}>
+                                            مسح
+                                        </button>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+                    <div className="rk-adm-madd">
+                        <button type="button" onClick={() => imgPick.current?.click()} disabled={busy || (edit.media || []).filter((m) => m.t === 'image').length >= 5}>
+                            + صورة
+                        </button>
+                        <button type="button" onClick={() => vidPick.current?.click()} disabled={busy || (edit.media || []).some((m) => m.t === 'video')}>
+                            + فيديو
+                        </button>
+                        <span className="rk-adm-mcount">
+                            {(edit.media || []).filter((m) => m.t === 'image').length} / ٥ صور
+                            {(edit.media || []).some((m) => m.t === 'video') ? ' · فيديو واحد' : ''}
+                        </span>
+                        <input
+                            ref={imgPick}
+                            type="file"
+                            accept="image/*"
+                            multiple
+                            hidden
+                            onChange={(e) => {
+                                void uploadMedia(e.target.files, 'image');
+                                e.target.value = '';
+                            }}
+                        />
+                        <input
+                            ref={vidPick}
+                            type="file"
+                            accept="video/mp4,video/webm,video/quicktime"
+                            hidden
+                            onChange={(e) => {
+                                void uploadMedia(e.target.files, 'video');
+                                e.target.value = '';
+                            }}
+                        />
+                    </div>
+
                     <div className="rk-adm-img">
                         <div className="rk-adm-thumb">
                             {edit.image || pdpRenders[edit.id] ? <img src={edit.image || pdpRenders[edit.id]} alt="" /> : <span>مفيش صورة</span>}
                         </div>
                         <div>
                             <button type="button" onClick={() => file.current?.click()} disabled={busy}>
-                                ارفع صورة
+                                ارفع صورة الغلاف
                             </button>
                             <input
                                 ref={file}

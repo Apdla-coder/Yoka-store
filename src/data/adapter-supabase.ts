@@ -29,7 +29,25 @@ type Row = {
     compare_at?: number | null;
     badge?: string | null;
     features?: { label: string; value: string }[] | null;
+    media?: unknown;
 };
+
+/* الميديا بتيجي من الداتابيز زي ما هي؛ بنقبل الصور والفيديو بس، وبنتجاهل أي
+   عنصر مش مفهوم بدل ما نكسر الصفحة */
+function readMedia(raw: unknown): { t: 'image' | 'video'; url: string; poster?: string }[] {
+    if (!Array.isArray(raw)) return [];
+    const out: { t: 'image' | 'video'; url: string; poster?: string }[] = [];
+    raw.forEach((x) => {
+        if (!x || typeof x !== 'object') return;
+        const o = x as { t?: unknown; u?: unknown; url?: unknown; p?: unknown; poster?: unknown };
+        const url = typeof o.u === 'string' ? o.u : typeof o.url === 'string' ? o.url : '';
+        if (!/^https?:\/\//i.test(url)) return;
+        const t = o.t === 'video' ? 'video' : 'image';
+        const poster = typeof o.p === 'string' ? o.p : typeof o.poster === 'string' ? o.poster : undefined;
+        out.push(t === 'video' ? { t, url, poster } : { t, url });
+    });
+    return out;
+}
 
 let cache: { at: number; rows: Row[] | null } | null = null;
 
@@ -39,7 +57,7 @@ async function readRows(): Promise<Row[] | null> {
     const ctl = new AbortController();
     const timer = setTimeout(() => ctl.abort(), TIMEOUT_MS);
     try {
-        const res = await fetch(`${URL}/rest/v1/products?select=id,name,category,price,description,image,stock,sort,active,compare_at,badge,features&active=eq.true&order=sort.asc`, {
+        const res = await fetch(`${URL}/rest/v1/products?select=id,name,category,price,description,image,stock,sort,active,compare_at,badge,features,media&active=eq.true&order=sort.asc`, {
             headers: { apikey: KEY, Accept: 'application/json' },
             signal: ctl.signal,
         });
@@ -81,6 +99,7 @@ function fromRow(r: Row, order: number): Product {
         order,
         facts: [],
         badge: null,
+        media: readMedia(r.media),
     };
 }
 
@@ -101,6 +120,7 @@ function merge(rows: Row[]): Product[] {
             compareAt: typeof r.compare_at === 'number' && r.compare_at > 0 ? r.compare_at : p.compareAt,
             badge: r.badge?.trim() || p.badge,
             facts: Array.isArray(r.features) && r.features.length > 0 ? r.features : p.facts,
+            media: readMedia(r.media),
         });
     }
     // products that exist only in the database (added from the admin page)

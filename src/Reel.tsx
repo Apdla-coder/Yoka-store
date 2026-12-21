@@ -902,11 +902,19 @@ function NotFound() {
 export /* ---------- product gallery ----------
    One fixed frame, photos stacked inside it, so changing photo never moves the
    page. RTL: the right arrow goes back, the left one goes forward. */
-function Gallery({ images, alt }: { images: { url: string; alt: string }[]; alt: string }) {
+type GalItem = { t: 'image' | 'video'; url: string; alt: string; poster?: string };
+
+function Gallery({ items, alt }: { items: GalItem[]; alt: string }) {
     const [at, setAt] = useState(0);
+    /* الفيديو بيتركّب في الصفحة بس لما يتفتح، وقبل كده صورة غلاف وزرار تشغيل */
+    const [play, setPlay] = useState<number | null>(null);
     const startX = useRef<number | null>(null);
-    const many = images.length > 1;
-    const step = (d: number) => setAt((v) => (v + d + images.length) % images.length);
+    const many = items.length > 1;
+    const go = (k: number) => {
+        setPlay(null);
+        setAt(((k % items.length) + items.length) % items.length);
+    };
+    const step = (d: number) => go(at + d);
     return (
         <div className="rk-gal">
             <div
@@ -924,39 +932,73 @@ function Gallery({ images, alt }: { images: { url: string; alt: string }[]; alt:
                     step(dx > 0 ? -1 : 1);
                 }}
             >
-                {images.map((im, k) => (
-                    <img
-                        key={im.url}
-                        src={im.url}
-                        alt={k === 0 ? alt : im.alt}
-                        className={k === at ? 'is-on' : ''}
-                        draggable={false}
-                        loading={k === 0 ? 'eager' : 'lazy'}
-                    />
-                ))}
+                {items.map((it, k) =>
+                    it.t === 'image' ? (
+                        <img
+                            key={it.url}
+                            src={it.url}
+                            alt={k === 0 ? alt : it.alt}
+                            className={k === at ? 'is-on' : ''}
+                            draggable={false}
+                            loading={k === 0 ? 'eager' : 'lazy'}
+                        />
+                    ) : (
+                        <div key={it.url} className={'rk-gal-vid' + (k === at ? ' is-on' : '')}>
+                            {play === k ? (
+                                <video src={it.url} poster={it.poster} controls autoPlay playsInline preload="none" />
+                            ) : (
+                                <button
+                                    type="button"
+                                    className="rk-gal-vplay"
+                                    aria-label="شغّل فيديو المنتج"
+                                    onClick={() => {
+                                        setAt(k);
+                                        setPlay(k);
+                                    }}
+                                >
+                                    {it.poster ? <img src={it.poster} alt="" loading="lazy" /> : <span className="rk-gal-vblank" />}
+                                    <span className="rk-gal-vbtn" aria-hidden="true">
+                                        <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
+                                            <path d="M8 5.5v13l11-6.5z" />
+                                        </svg>
+                                    </span>
+                                </button>
+                            )}
+                        </div>
+                    ),
+                )}
                 {many && (
                     <>
-                        <button type="button" className="rk-gal-arrow rk-gal-back" aria-label="الصورة السابقة" onClick={() => step(-1)}>
+                        <button type="button" className="rk-gal-arrow rk-gal-back" aria-label="السابق" onClick={() => step(-1)}>
                             ›
                         </button>
-                        <button type="button" className="rk-gal-arrow rk-gal-fwd" aria-label="الصورة التالية" onClick={() => step(1)}>
+                        <button type="button" className="rk-gal-arrow rk-gal-fwd" aria-label="التالي" onClick={() => step(1)}>
                             ‹
                         </button>
                     </>
                 )}
             </div>
             {many && (
-                <div className="rk-gal-dots" role="tablist" aria-label="صور المنتج">
-                    {images.map((im, k) => (
+                <div className="rk-gal-thumbs" role="tablist" aria-label="صور وفيديو المنتج">
+                    {items.map((it, k) => (
                         <button
-                            key={im.url}
+                            key={it.url}
                             type="button"
                             role="tab"
                             aria-selected={k === at}
-                            aria-label={`صورة ${k + 1}`}
+                            aria-label={it.t === 'video' ? 'فيديو المنتج' : `صورة ${k + 1}`}
                             className={k === at ? 'is-on' : ''}
-                            onClick={() => setAt(k)}
-                        />
+                            onClick={() => go(k)}
+                        >
+                            {it.t === 'image' ? (
+                                <img src={it.url} alt="" loading="lazy" draggable={false} />
+                            ) : (
+                                <span className="rk-gal-tvid">
+                                    {it.poster ? <img src={it.poster} alt="" loading="lazy" draggable={false} /> : <span className="rk-gal-vblank" />}
+                                    <i aria-hidden="true">▶</i>
+                                </span>
+                            )}
+                        </button>
                     ))}
                 </div>
             )}
@@ -990,6 +1032,19 @@ function ProductPage({ id }: { id: string }) {
         );
     }
 
+    /* الجاليري: صورة المنتج الأساسية الأول، وبعدها اللي مرفوع من اللوحة بالترتيب،
+       والفيديو في مكانه. أي لينك مكرر بيتشال. */
+    const gallery: GalItem[] = [];
+    const seen = new Set<string>();
+    const push = (item: GalItem) => {
+        if (!item.url || seen.has(item.url)) return;
+        seen.add(item.url);
+        gallery.push(item);
+    };
+    push({ t: 'image', url: pdpRenders[p.id] || p.render || p.photo, alt: p.alt });
+    if (p.photo && p.photo !== p.render) push({ t: 'image', url: p.photo, alt: p.name });
+    (p.media || []).forEach((m) => push({ t: m.t, url: m.url, alt: p.name, poster: m.poster }));
+
     return (
         <>
             <Head />
@@ -1011,13 +1066,7 @@ function ProductPage({ id }: { id: string }) {
                 </div>
 
                 <div className="rk-pdp-card rk-pdp-gal">
-                    <Gallery
-                        alt={p.alt}
-                        images={[
-                            { url: pdpRenders[p.id] || p.render || p.photo, alt: p.alt },
-                            ...(p.photo && p.photo !== p.render ? [{ url: p.photo, alt: p.name }] : []),
-                        ]}
-                    />
+                    <Gallery alt={p.alt} items={gallery} />
                 </div>
 
                 <div className="rk-pdp-card">

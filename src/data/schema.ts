@@ -32,6 +32,9 @@ export type ImageAsset = {
 
 export type Fact = { label: string; value: string };
 
+/* عنصر في جاليري المنتج: صورة أو فيديو واحد، بالترتيب اللي يختاره من اللوحة */
+export type MediaItem = { t: 'image' | 'video'; url: string; poster?: string };
+
 export type Product = {
     id: string;
     slug: string;
@@ -53,6 +56,7 @@ export type Product = {
     order: number; // sort order inside the shop
     facts: Fact[];
     badge: string | null;
+    media?: MediaItem[];
 };
 
 export type ProductQuery = {

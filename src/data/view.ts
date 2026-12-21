@@ -1,7 +1,7 @@
 /* Presentation view of a product. Derived from the canonical schema only:
    nothing here invents a field the admin page cannot set. */
 
-import { type Category, type Product } from './schema';
+import { type Category, type MediaItem, type Product } from './schema';
 
 export type ProductView = {
     id: string;
@@ -24,6 +24,7 @@ export type ProductView = {
     short: string;
     long: string;
     facts: { label: string; value: string }[];
+    media: MediaItem[];
     colorway: Product['colorway'];
 };
 
@@ -51,6 +52,7 @@ export function toView(p: Product, categories: Category[]): ProductView {
         short: p.short,
         long: p.description,
         facts: p.facts,
+        media: p.media ?? [],
         colorway: p.colorway,
     };
 }
