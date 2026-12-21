@@ -1452,15 +1452,6 @@ function ContentTab({
                             onChange={(e) => setContent({ ...content, pay: { ...content.pay, instapay: { ...content.pay.instapay, holder: e.target.value } } })}
                         />
                     </label>
-                    <label className="rk-adm-wide">
-                        <span>لينك الدفع (اختياري)</span>
-                        <input
-                            dir="ltr"
-                            value={content.pay.instapay.link}
-                            placeholder="https://ipn.eg/..."
-                            onChange={(e) => setContent({ ...content, pay: { ...content.pay, instapay: { ...content.pay.instapay, link: e.target.value } } })}
-                        />
-                    </label>
                 </div>
                 {content.pay.instapay.on && content.pay.instapay.handle.trim().length < 4 && <p className="rk-adm-note">مفيش عنوان مكتوب، فاختيار إنستا باي مش هيظهر للعميل.</p>}
 

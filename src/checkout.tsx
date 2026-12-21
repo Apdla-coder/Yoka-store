@@ -25,6 +25,34 @@ const GOVS = ['القاهرة','الجيزة','الإسكندرية','القلي
 
 const orderNo = () => 'YK-' + String(Math.floor(100000 + Math.random() * 899999));
 
+/* أيقونة صغيرة لكل طريقة دفع: كاش، تحويل، محفظة. خطوط بس، من غير صور. */
+function PayIcon({ m }: { m: PayMethod }) {
+    const common = { width: 17, height: 17, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.7, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true };
+    if (m === 'cod') {
+        return (
+            <svg {...common}>
+                <rect x="2.5" y="6" width="19" height="12" rx="2.6" />
+                <circle cx="12" cy="12" r="2.8" />
+            </svg>
+        );
+    }
+    if (m === 'instapay') {
+        return (
+            <svg {...common}>
+                <path d="M4 9.5h13.5l-3.2-3.2" />
+                <path d="M20 14.5H6.5l3.2 3.2" />
+            </svg>
+        );
+    }
+    return (
+        <svg {...common}>
+            <rect x="3" y="6.2" width="18" height="11.6" rx="2.6" />
+            <path d="M15.6 12h3.6" />
+            <circle cx="15.2" cy="12" r=".9" fill="currentColor" stroke="none" />
+        </svg>
+    );
+}
+
 type Errors = Partial<Record<'name' | 'phone' | 'governorate' | 'address' | 'ref', string>>;
 
 function validate(f: OrderDraft['customer'], method: PayMethod, ref: string): Errors {
@@ -58,9 +86,6 @@ export function CheckoutPage() {
 
     const target = pay === 'instapay' ? content.pay.instapay.handle.trim() : pay === 'wallet' ? content.pay.wallet.number.trim() : '';
     const holder = pay === 'instapay' ? content.pay.instapay.holder.trim() : pay === 'wallet' ? content.pay.wallet.holder.trim() : '';
-    /* لينك الدفع: بنفتحه بس لو http/https، أي حاجة تانية بتتجاهل */
-    const rawLink = pay === 'instapay' ? content.pay.instapay.link.trim() : '';
-    const payLink = /^https?:\/\//i.test(rawLink) ? rawLink : '';
 
     const rows = useMemo(
         () =>
@@ -243,14 +268,26 @@ export function CheckoutPage() {
                         <div className="rk-copay">
                             {methods.map((m) => (
                                 <button key={m} type="button" className={pay === m ? 'on' : ''} onClick={() => setPay(m)} aria-pressed={pay === m}>
-                                    <b>{PAY_LABEL[m]}</b>
-                                    <i>
-                                        {m === 'cod'
-                                            ? 'تدفع كاش لما الأوردر يوصلك'
-                                            : m === 'instapay'
-                                              ? 'حوّل على إنستا باي واكتب رقم العملية'
-                                              : 'حوّل على المحفظة واكتب رقم العملية'}
-                                    </i>
+                                    <span className="rk-payico">
+                                        <PayIcon m={m} />
+                                    </span>
+                                    <span className="rk-paytxt">
+                                        <b>{PAY_LABEL[m]}</b>
+                                        {pay === m && (
+                                            <i>
+                                                {m === 'cod'
+                                                    ? 'تدفع كاش لما الأوردر يوصلك'
+                                                    : m === 'instapay'
+                                                      ? 'حوّل على إنستا باي واكتب رقم العملية'
+                                                      : 'حوّل على المحفظة واكتب رقم العملية'}
+                                            </i>
+                                        )}
+                                    </span>
+                                    <span className="rk-paytick" aria-hidden="true">
+                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                                            <path d="M4 12.5l5 5L20 6.5" />
+                                        </svg>
+                                    </span>
                                 </button>
                             ))}
                         </div>
@@ -258,24 +295,19 @@ export function CheckoutPage() {
 
                     {transfer && (
                         <div className="rk-copaybox">
-                            <div className="rk-copayto">
-                                <span>{pay === 'instapay' ? 'حوّل على إنستا باي' : 'حوّل على المحفظة'}</span>
-                                <b dir="ltr">{target}</b>
-                                {holder && <i>{holder}</i>}
-                                <button type="button" className="rk-copybtn" onClick={copy}>
-                                    {copied ? 'اتنسخ' : 'انسخ الرقم'}
-                                </button>
-                                {payLink && (
-                                    <a className="rk-copybtn rk-copygo" href={payLink} target="_blank" rel="noopener noreferrer">
-                                        افتح إنستا باي
-                                    </a>
-                                )}
+                            <div className="rk-payaddr">
+                                <span>{pay === 'instapay' ? 'عنوان إنستا باي' : 'رقم المحفظة'}</span>
+                                <div className="rk-payline">
+                                    <b dir="ltr">{target}</b>
+                                    <button type="button" className="rk-copybtn" onClick={copy}>
+                                        {copied ? 'اتنسخ' : 'انسخ'}
+                                    </button>
+                                </div>
                             </div>
-                            <ol className="rk-copysteps">
-                                <li>حوّل {money(total)} ج.م على {pay === 'instapay' ? 'العنوان' : 'الرقم'} اللي فوق.</li>
-                                <li>خد رقم العملية من التطبيق بعد التحويل.</li>
-                                <li>اكتبه هنا تحت، وبعدها كمّل الطلب.</li>
-                            </ol>
+                            {holder && <p className="rk-payholder">{holder}</p>}
+                            <p className="rk-payhint">
+                                حوّل {money(total)} ج.م على {pay === 'instapay' ? 'العنوان' : 'الرقم'} ده، وبعدها اكتب رقم العملية تحت.
+                            </p>
                             <label className={'rk-cofield' + (touched && errors.ref ? ' bad' : '')}>
                                 <span>رقم العملية</span>
                                 <input
@@ -288,7 +320,7 @@ export function CheckoutPage() {
                                 />
                                 {touched && errors.ref && <i>{errors.ref}</i>}
                             </label>
-                            <p className="rk-plede">الأوردر هيتسجل «بانتظار تأكيد التحويل» لحد ما نراجعه.</p>
+                            <p className="rk-paynote">الأوردر بيتسجل «بانتظار تأكيد التحويل» لحد ما نراجعه.</p>
                         </div>
                     )}
 
