@@ -568,23 +568,26 @@ export function Shop() {
                             style={
                                 {
                                     background: p.colorway.field,
+                                    '--field': p.colorway.field,
                                     '--ink': p.colorway.ink,
                                     '--glow': p.colorway.glow,
                                     '--d': i * 45 + 'ms',
                                 } as React.CSSProperties
                             }
                         >
-                            <CardMedia p={p} />
-                            {p.badge ? (
-                                <span className="rk-gcard-badge" data-hot={/الأكثر|best/i.test(p.badge) ? '1' : undefined}>
-                                    {p.badge}
-                                </span>
-                            ) : null}
-                            {stockOf(p.stock).label && stockOf(p.stock).tone !== 'in' ? (
-                                <span className="rk-gcard-stock" data-t={stockOf(p.stock).tone}>
-                                    {stockOf(p.stock).label}
-                                </span>
-                            ) : null}
+                            <span className="rk-gcard-media">
+                                <CardMedia p={p} />
+                                {p.badge ? (
+                                    <span className="rk-gcard-badge" data-hot={/الأكثر|best/i.test(p.badge) ? '1' : undefined}>
+                                        {p.badge}
+                                    </span>
+                                ) : null}
+                                {stockOf(p.stock).label && stockOf(p.stock).tone !== 'in' ? (
+                                    <span className="rk-gcard-stock" data-t={stockOf(p.stock).tone}>
+                                        {stockOf(p.stock).label}
+                                    </span>
+                                ) : null}
+                            </span>
                             <span className="rk-gcard-foot">
                                 <span className="rk-gcard-name">{p.name}</span>
                                 {scoreMap.get(p.id) ? (
@@ -653,23 +656,26 @@ export function Home() {
             style={
                 {
                     background: p.colorway.field,
+                    '--field': p.colorway.field,
                     '--ink': p.colorway.ink,
                     '--glow': p.colorway.glow,
                     '--d': i * 45 + 'ms',
                 } as React.CSSProperties
             }
         >
-            <CardMedia p={p} />
-            {p.badge ? (
-                <span className="rk-gcard-badge" data-hot={/الأكثر|best/i.test(p.badge) ? '1' : undefined}>
-                    {p.badge}
-                </span>
-            ) : null}
-            {stockOf(p.stock).label && stockOf(p.stock).tone !== 'in' ? (
-                <span className="rk-gcard-stock" data-t={stockOf(p.stock).tone}>
-                    {stockOf(p.stock).label}
-                </span>
-            ) : null}
+            <span className="rk-gcard-media">
+                <CardMedia p={p} />
+                {p.badge ? (
+                    <span className="rk-gcard-badge" data-hot={/الأكثر|best/i.test(p.badge) ? '1' : undefined}>
+                        {p.badge}
+                    </span>
+                ) : null}
+                {stockOf(p.stock).label && stockOf(p.stock).tone !== 'in' ? (
+                    <span className="rk-gcard-stock" data-t={stockOf(p.stock).tone}>
+                        {stockOf(p.stock).label}
+                    </span>
+                ) : null}
+            </span>
             <span className="rk-gcard-foot">
                 <span className="rk-gcard-name">{p.name}</span>
                 {scoreMap.get(p.id) ? (
@@ -1000,10 +1006,12 @@ function Strip({
                         key={it.id + i}
                         to={'/product/' + p.slug}
                         className="rk-gcard"
-                        style={{ background: p.colorway.field, '--ink': p.colorway.ink, '--glow': p.colorway.glow } as React.CSSProperties}
+                        style={{ background: p.colorway.field, '--field': p.colorway.field, '--ink': p.colorway.ink, '--glow': p.colorway.glow } as React.CSSProperties}
                     >
-                        <span className="rk-gcard-img">
-                            <Tile src={p.render || p.photo} alt={p.alt} />
+                        <span className="rk-gcard-media">
+                            <span className="rk-gcard-img">
+                                <Tile src={p.render || p.photo} alt={p.alt} />
+                            </span>
                         </span>
                         <span className="rk-gcard-foot">
                             <span className="rk-gcard-name">{p.name}</span>
@@ -1255,20 +1263,23 @@ function Related({ p }: { p: ProductView }) {
                               style={
                                   {
                                       background: x.colorway.field,
+                                      '--field': x.colorway.field,
                                       '--ink': x.colorway.ink,
                                       '--d': i * 45 + 'ms',
                                   } as React.CSSProperties
                               }
                           >
-                              <CardMedia p={x} />
-                              {scoreMap.get(x.id) ? (
-                                  <span className="rk-gcard-rate">
-                                      <Stars value={scoreMap.get(x.id)!.avg} size={11} />
-                                      <i>{scoreMap.get(x.id)!.count}</i>
-                                  </span>
-                              ) : null}
+                              <span className="rk-gcard-media">
+                                  <CardMedia p={x} />
+                              </span>
                               <span className="rk-gcard-foot">
                                   <span className="rk-gcard-name">{x.name}</span>
+                                  {scoreMap.get(x.id) ? (
+                                      <span className="rk-gcard-rate">
+                                          <Stars value={scoreMap.get(x.id)!.avg} size={11} />
+                                          <i>{scoreMap.get(x.id)!.count}</i>
+                                      </span>
+                                  ) : null}
                                   <span className="rk-gcard-price">
                                       {money(x.price)} <i>ج.م</i>
                                   </span>
