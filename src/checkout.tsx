@@ -286,7 +286,7 @@ export function CheckoutPage() {
 
                     <div className="rk-cosum">
                         <span>{rows.length} منتج · {money(total)} ج.م</span>
-                        <button type="button" className="rk-bar rk-bar-inline" onClick={() => { setTouched(true); if (Object.keys(errors).length === 0) setStep(2); }}>
+                        <button type="button" className="rk-bar rk-bar-inline" disabled={methods.length === 0} onClick={() => { setTouched(true); if (Object.keys(errors).length === 0) setStep(2); }}>
                             <span>كمّل للمراجعة</span>
                         </button>
                     </div>
