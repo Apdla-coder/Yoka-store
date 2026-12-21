@@ -21,7 +21,6 @@ export type OrderDraft = {
 
 const GOVS = ['القاهرة','الجيزة','الإسكندرية','القليوبية','الدقهلية','الشرقية','الغربية','المنوفية','البحيرة','كفر الشيخ','دمياط','بورسعيد','الإسماعيلية','السويس','شمال سيناء','جنوب سيناء','بني سويف','الفيوم','المنيا','أسيوط','سوهاج','قنا','الأقصر','أسوان','البحر الأحمر','الوادي الجديد','مطروح'];
 
-const dayName = (d: Date) => new Intl.DateTimeFormat('ar-EG', { weekday: 'long', day: 'numeric', month: 'long' }).format(d);
 const orderNo = () => 'YK-' + String(Math.floor(100000 + Math.random() * 899999));
 
 type Errors = Partial<Record<'name' | 'phone' | 'governorate' | 'address', string>>;
@@ -90,8 +89,6 @@ export function CheckoutPage() {
     };
 
     const now = new Date();
-    const from = new Date(now.getTime() + 2 * 864e5);
-    const to = new Date(now.getTime() + 4 * 864e5);
 
     return (
         <main className="rk-co" dir="rtl">
@@ -112,9 +109,7 @@ export function CheckoutPage() {
                     <div className="rk-coh">اتسجل الأوردر</div>
                     <p className="rk-coorder">{order.no}</p>
                     <p className="rk-plede">
-                        التوصيل المتوقع من {dayName(from)} لـ {dayName(to)}.
-                        <br />
-                        هنتواصل معاك على {order.draft.customer.phone} قبل التسليم.
+                        هنتواصل معاك على {order.draft.customer.phone} لتأكيد التوصيل.
                     </p>
                     <div className="rk-conote">
                         <b>دي نسخة تجريبية</b>
