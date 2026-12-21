@@ -1,8 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from './kit';
 import { money } from './data';
-import { Snow } from './xmas';
 import { HeroPine } from './xmasphoto';
+import snowman from './photos/mascot-snowman.webp';
 
 export type HeroSlide = {
     id: string;
@@ -241,7 +241,13 @@ export function Hero({ slides, copy }: { slides: HeroSlide[]; copy?: Partial<Her
             </div>
 
             {copy?.theme ? <HeroPine /> : null}
-            {copy?.snow ? <Snow /> : null}
+            {/* تلج ثابت: نقط مرسومة في الخلفية، مش عناصر متحركة */}
+            {copy?.snow ? <div className="rk-h2-frost" aria-hidden="true" /> : null}
+            {copy?.theme ? (
+                <div className="rk-h2-mascot" aria-hidden="true">
+                    <img src={snowman} alt="" draggable={false} decoding="async" />
+                </div>
+            ) : null}
 
             <div className="rk-h2-track" ref={track}>
                 {slides.map((sl, i) => (

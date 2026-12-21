@@ -146,7 +146,6 @@
     animation: rk-float 6s ease-in-out infinite;
 }
 .rk-h2-tilt {
-    animation: rk-tilt 8s ease-in-out infinite;
     transform-origin: 50% 82%;
 }
 .rk-h2-shadow {
@@ -158,7 +157,6 @@
     margin-inline-start: -23%;
     background: radial-gradient(50% 50% at 50% 50%, rgb(0 0 0 / 0.55), transparent 72%);
     filter: blur(7px);
-    animation: rk-shadow 6s ease-in-out infinite;
 }
 
 /* copy block */
@@ -319,9 +317,6 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-    .rk-h2-pool {
-        animation: rk-breathe 5.5s ease-in-out infinite;
-    }
     .rk-h2.is-boot .rk-h2-word {
         animation: rk-h2-word-in 0.95s cubic-bezier(0.16, 0.9, 0.24, 1) 0.08s both;
     }
@@ -3301,40 +3296,23 @@
 }
 
 /* ---------- أجواء الشتاء: تلج في الهيرو، وقسم هدايا بلونه ---------- */
-.rk-snow {
+/* تلج ثابت: نقط مرسومة مرة واحدة في الخلفية. مفيش عنصر متحرك ولا canvas. */
+.rk-h2-frost {
     position: absolute;
     inset: 0;
-    overflow: hidden;
-    pointer-events: none;
-    /* تحت الكلام: الكلمة ٣، المنتج ٤، النص ٥ — التلج ٢ فمش بيعدّي على أي حرف */
     z-index: 2;
-}
-.rk-snow[data-paused='1'] i {
-    animation-play-state: paused;
-}
-.rk-snow i {
-    position: absolute;
-    top: -6%;
-    border-radius: 50%;
-    background: #fbf5f1;
-    animation-name: rk-flake;
-    animation-timing-function: linear;
-    animation-iteration-count: infinite;
-    will-change: transform;
-}
-.rk-snow .f1 {
-    filter: blur(0.5px);
-}
-.rk-snow .f3 {
-    box-shadow: 0 0 9px rgb(251 245 241 / 0.5);
-}
-@keyframes rk-flake {
-    from {
-        transform: translate3d(0, -28px, 0);
-    }
-    to {
-        transform: translate3d(12px, 106svh, 0);
-    }
+    pointer-events: none;
+    background-image:
+        radial-gradient(circle at 9% 22%, rgb(255 255 255 / 0.55) 0 1.5px, transparent 2px),
+        radial-gradient(circle at 17% 61%, rgb(255 255 255 / 0.4) 0 1.2px, transparent 1.7px),
+        radial-gradient(circle at 27% 35%, rgb(255 255 255 / 0.45) 0 1.6px, transparent 2.1px),
+        radial-gradient(circle at 38% 78%, rgb(255 255 255 / 0.35) 0 1.3px, transparent 1.8px),
+        radial-gradient(circle at 52% 18%, rgb(255 255 255 / 0.4) 0 1.4px, transparent 1.9px),
+        radial-gradient(circle at 64% 66%, rgb(255 255 255 / 0.32) 0 1.2px, transparent 1.7px),
+        radial-gradient(circle at 76% 30%, rgb(255 255 255 / 0.45) 0 1.7px, transparent 2.2px),
+        radial-gradient(circle at 88% 74%, rgb(255 255 255 / 0.38) 0 1.3px, transparent 1.8px),
+        radial-gradient(circle at 94% 44%, rgb(255 255 255 / 0.32) 0 1.2px, transparent 1.7px),
+        linear-gradient(to top, rgb(255 255 255 / 0.14), transparent 24%);
 }
 .rk-h2-line {
     margin: 10px 0 0;
@@ -3709,7 +3687,6 @@
 .rk-trim-sway {
     transform-box: view-box;
     transform-origin: 50% 4%;
-    animation: rk-trim-sway 6s ease-in-out infinite;
 }
 @keyframes rk-trim-sway {
     0%, 100% { transform: rotate(-2.6deg); }
@@ -3791,12 +3768,7 @@
 }
 
 /* ثيم الشتاء على كل الصفحات */
-.rk-snow-fixed {
-    position: fixed;
-    inset: 0;
-    z-index: 30;
-    pointer-events: none;
-}
+
 .rk-route.is-xmas {
     min-height: 100vh;
     min-height: 100dvh;
@@ -4117,4 +4089,125 @@
     padding: 18px 0 6px;
     display: flex;
     gap: 8px;
+}
+
+/* ---------- منيو التوجل (هامبرجر) ---------- */
+.rk-burger {
+    display: inline-grid;
+    place-content: center;
+    gap: 4px;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    border: 1px solid var(--hair);
+    border-radius: 999px;
+    background: transparent;
+    cursor: pointer;
+}
+.rk-burger i {
+    display: block;
+    width: 15px;
+    height: 1.6px;
+    border-radius: 2px;
+    background: #8c2a4a;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+}
+.rk-burger[data-on='1'] i:nth-child(1) {
+    transform: translateY(5.6px) rotate(45deg);
+}
+.rk-burger[data-on='1'] i:nth-child(2) {
+    opacity: 0;
+}
+.rk-burger[data-on='1'] i:nth-child(3) {
+    transform: translateY(-5.6px) rotate(-45deg);
+}
+.rk-menu-wrap {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+}
+.rk-menu-veil {
+    position: absolute;
+    inset: 0;
+    border: 0;
+    padding: 0;
+    background: rgb(42 22 32 / 0.42);
+    cursor: pointer;
+}
+.rk-menu {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: min(84vw, 320px);
+    padding: 18px 20px 28px;
+    overflow-y: auto;
+    background: #fbf5f1;
+    border-inline-end: 1px solid rgb(140 42 74 / 0.14);
+    display: grid;
+    gap: 4px;
+    align-content: start;
+    animation: rk-menu-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes rk-menu-in {
+    from {
+        transform: translateX(-100%);
+    }
+    to {
+        transform: none;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .rk-menu {
+        animation: none;
+    }
+    .rk-head {
+        transition: none;
+    }
+}
+.rk-menu-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 12px;
+    margin-bottom: 6px;
+    border-bottom: 1px solid rgb(140 42 74 / 0.14);
+}
+.rk-menu-head span {
+    font-size: 10px;
+    letter-spacing: 0.34em;
+    color: #8c2a4a;
+}
+.rk-menu-x {
+    width: 30px;
+    height: 30px;
+    border: 1px solid rgb(140 42 74 / 0.2);
+    border-radius: 999px;
+    background: transparent;
+    color: #6e2438;
+    font-size: 12px;
+    line-height: 1;
+    cursor: pointer;
+}
+.rk-menu-k {
+    margin: 14px 0 2px;
+    font-size: 10.5px;
+    letter-spacing: 0.1em;
+    color: #8c2a4a;
+    opacity: 0.7;
+}
+.rk-menu-links {
+    display: grid;
+    gap: 2px;
+}
+.rk-menu-links a {
+    display: block;
+    padding: 11px 2px;
+    border-bottom: 1px solid rgb(140 42 74 / 0.09);
+    color: #2a1620;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+}
+.rk-menu-links a:active {
+    color: #8c2a4a;
 }

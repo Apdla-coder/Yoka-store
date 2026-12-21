@@ -1597,9 +1597,13 @@ body {
     align-items: center;
     gap: 16px;
     padding: 12px 18px;
-    background: rgb(251 245 241 / 0.88);
-    backdrop-filter: blur(14px);
+    /* مفيش backdrop-filter: البلور مع السكرول هو اللي بيهنّج التليفونات الضعيفة */
+    background: rgb(251 245 241 / 0.97);
     border-bottom: 1px solid var(--hair);
+    transition: transform 0.24s ease;
+}
+.rk-head.is-hide {
+    transform: translateY(-104%);
 }
 .rk-mark {
     display: inline-flex;

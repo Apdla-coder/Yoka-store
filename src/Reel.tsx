@@ -16,7 +16,7 @@ import { BUDGETS, GOALS, SKINS, consult, detect, replyTo, type Budget, type Conc
 import { askModel, compose, modelReady, read, type Turn } from './advisor';
 import { AdminPage } from './admin';
 import { useContent } from './data/content';
-import { Snow, StarIcon, useXmas } from './xmas';
+import { StarIcon, useXmas } from './xmas';
 import bandPhoto from './photos/xmas-band.webp';
 import treePhoto from './photos/mascot-tree.webp';
 
@@ -85,10 +85,57 @@ function Tile({ src, alt, className }: { src: string; alt: string; className?: s
     );
 }
 
+/* منيو التوجل: بيتفتح من الشمال، فيه المتجر والفئات والصفحات */
 function Head() {
     const { count } = useCart();
+    const { cats } = useContent();
+    const path = usePath();
+    const [open, setOpen] = useState(false);
+    const [hide, setHide] = useState(false);
+
+    /* الشريط بينزل مع السكرول لتحت ويرجع لما تطلع لفوق */
+    useEffect(() => {
+        let last = window.scrollY;
+        let raf = 0;
+        const upd = () => {
+            raf = 0;
+            const y = window.scrollY;
+            const d = y - last;
+            if (Math.abs(d) > 6) {
+                setHide(y > 140 && d > 0);
+                last = y;
+            }
+        };
+        const onScroll = () => {
+            if (!raf) raf = requestAnimationFrame(upd);
+        };
+        window.addEventListener('scroll', onScroll, { passive: true });
+        return () => {
+            window.removeEventListener('scroll', onScroll);
+            if (raf) cancelAnimationFrame(raf);
+        };
+    }, []);
+
+    useEffect(() => {
+        setOpen(false);
+    }, [path]);
+
+    useEffect(() => {
+        if (!open) return;
+        const onKey = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') setOpen(false);
+        };
+        const prev = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+        window.addEventListener('keydown', onKey);
+        return () => {
+            document.body.style.overflow = prev;
+            window.removeEventListener('keydown', onKey);
+        };
+    }, [open]);
+
     return (
-        <header className="rk-head">
+        <header className={'rk-head' + (hide && !open ? ' is-hide' : '')}>
             <Link to="/" className="rk-mark">
                 <BrandSeal size={22} />
                 <span>
@@ -102,10 +149,61 @@ function Head() {
                     </Link>
                 ))}
             </nav>
+            <button
+                type="button"
+                className="rk-burger"
+                aria-label={open ? 'اقفل المنيو' : 'افتح المنيو'}
+                aria-expanded={open}
+                aria-controls="rk-menu"
+                data-on={open ? '1' : '0'}
+                onClick={() => setOpen((v) => !v)}
+            >
+                <i />
+                <i />
+                <i />
+            </button>
             <Link to="/cart" className="rk-bag" aria-label={count > 0 ? 'السلة، فيها ' + count + ' قطعة' : 'السلة'}>
                 <Ico name="bag" />
                 {count > 0 && <b>{count}</b>}
             </Link>
+            {open && (
+                <div className="rk-menu-wrap">
+                    <button type="button" className="rk-menu-veil" aria-label="اقفل المنيو" onClick={() => setOpen(false)} />
+                    <div className="rk-menu" id="rk-menu" role="dialog" aria-modal="true" aria-label="منيو المتجر">
+                        <div className="rk-menu-head">
+                            <span>YOKA STORE</span>
+                            <button type="button" className="rk-menu-x" onClick={() => setOpen(false)} aria-label="اقفل المنيو">
+                                ✕
+                            </button>
+                        </div>
+
+                        <p className="rk-menu-k">المتجر</p>
+                        <div className="rk-menu-links">
+                            <Link to="/shop">كل المنتجات</Link>
+                            <Link to="/wishlist">المفضلة</Link>
+                            <Link to="/cart">السلة{count > 0 ? ' · ' + count : ''}</Link>
+                        </div>
+
+                        <p className="rk-menu-k">الفئات</p>
+                        <div className="rk-menu-links">
+                            {cats.map((c) => (
+                                <Link key={c.id} to={'/shop?cat=' + c.id}>
+                                    {c.label}
+                                </Link>
+                            ))}
+                        </div>
+
+                        <p className="rk-menu-k">الصفحات</p>
+                        <div className="rk-menu-links">
+                            <Link to="/about">من نحن؟</Link>
+                            <Link to="/shipping">الشحن والتوصيل</Link>
+                            <Link to="/returns">الاسترجاع</Link>
+                            <Link to="/faq">أسئلة شائعة</Link>
+                            <Link to="/contact">كلمنا</Link>
+                        </div>
+                    </div>
+                </div>
+            )}
         </header>
     );
 }
