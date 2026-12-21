@@ -109,7 +109,7 @@ export function CheckoutPage() {
                     <div className="rk-coh">اتسجل الأوردر</div>
                     <p className="rk-coorder">{order.no}</p>
                     <p className="rk-plede">
-                        هنتواصل معاك على {order.draft.customer.phone} لتأكيد التوصيل.
+                        هنتواصل معاك قبل التسليم لتأكيد التوصيل.
                     </p>
                     <div className="rk-conote">
                         <b>دي نسخة تجريبية</b>
