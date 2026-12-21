@@ -123,7 +123,7 @@ function fromRow(r: Row, order: number): Product {
         description: r.description || '',
         category: r.category || 'skincare',
         price: r.price ?? 0,
-        compareAt: null,
+        compareAt: typeof r.compare_at === 'number' && r.compare_at > 0 ? r.compare_at : null,
         currency: 'EGP',
         images: r.image ? [{ url: r.image, alt: r.name || r.id, role: 'photo' }] : [],
         colorway: { field: '#8C2A4A', fieldDeep: '#1F0F18', ink: '#E9A6BB', glow: '#F2A8BE', word: 'YOKA' },
@@ -133,8 +133,8 @@ function fromRow(r: Row, order: number): Product {
         stock: r.stock ?? 0,
         featured: false,
         order,
-        facts: [],
-        badge: null,
+        facts: Array.isArray(r.features) ? r.features : [],
+        badge: r.badge?.trim() || null,
         media: readMedia(r.media),
     };
 }
